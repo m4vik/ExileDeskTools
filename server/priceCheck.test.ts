@@ -117,7 +117,9 @@ test('trade2Stats.json и trade2Leagues.json содержат обязатель
   assert.ok(statCatalog.stats.length >= 40);
 
   assert.ok(leagueCatalog.source.startsWith('https://'));
-  assert.ok(leagueCatalog.leagues.length >= 3);
+  assert.match(leagueCatalog.verifiedAt, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(leagueCatalog.leagues.includes('Standard'));
+  assert.ok(leagueCatalog.leagues.includes('Hardcore'));
 });
 
 test('прайс-чек: свои минимумы, онлайн, ilvl, качество, гнёзда и порча попадают в запрос Trade 2', async () => {
