@@ -1403,3 +1403,13 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 .flip-hint { white-space: nowrap; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .flip-hint > .muted:first-child { display: inline-block; min-width: 3.2em; font-family: var(--font); }
 @media (max-width: 1100px) { .flip .flip-narrow-hide { display: none; } }
+
+/* Workspace → Bulk buy switch (PoE Bulk Buyer extension on the embedded trade page). */
+.ws-chip.ws-bulk { background: none; cursor: pointer; font: inherit; font-size: 11px; gap: 6px; }
+.ws-chip.ws-bulk:hover { color: var(--ink); border-color: var(--line-strong); }
+.ws-chip.ws-bulk.on { color: var(--gold); border-color: rgba(var(--accent-rgb),.45); }
+.ws-chip.ws-bulk.on:hover { background: rgba(var(--accent-rgb),.08); }
+.ws-chip.ws-bulk:focus-visible { outline: 2px solid rgba(var(--accent-rgb),.6); outline-offset: 1px; }
+.ws-chip.ws-bulk:disabled { opacity: .6; cursor: progress; }
+.ws-bulk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.ws-chip.ws-bulk.on .ws-bulk-dot { background: var(--gold); }

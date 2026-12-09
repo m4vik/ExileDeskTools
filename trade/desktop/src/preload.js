@@ -90,6 +90,11 @@ contextBridge.exposeInMainWorld('poe2desktop', {
   // clipboard and returns ONLY the classification. ws: main asks for a flush before quitting.
   diag: { log: (marker, line) => ipcRenderer.invoke('diag:log', { marker, line }) },
   clipboard: { classify: () => ipcRenderer.invoke('clipboard:classify') },
+  // PoE Bulk Buyer extension on the embedded trade site: { available, enabled, loaded }.
+  bulkBuyer: {
+    get: () => ipcRenderer.invoke('bulk:get'),
+    set: (enabled) => ipcRenderer.invoke('bulk:set', Boolean(enabled)),
+  },
   // Global focus hotkey config (desktop-only).
   hotkey: {
     get: () => ipcRenderer.invoke('hotkey:get'),

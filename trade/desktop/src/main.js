@@ -45,7 +45,7 @@ const isPoeUrl = (url) => /^https:\/\/([a-z0-9-]+\.)*pathofexile\.com\//i.test(S
 const isAuthUrl = (url) =>
   isPoeUrl(url) || /^https:\/\/([a-z0-9-]+\.)*(steamcommunity|steampowered)\.com\//i.test(String(url))
 const LOCAL_BACKEND_PORT = 8210
-const DEFAULTS = { betaChannel: false, theme: 'vault' }
+const DEFAULTS = { betaChannel: false, theme: 'vault', bulkBuyer: true }
 // DEV ONLY: where an unpackaged launch without a bundled binary finds a backend.
 const DEV_BACKEND_URL = process.env.ARBITER_DEV_BACKEND_URL || 'http://127.0.0.1:8080'
 // The window backdrop is painted before any CSS loads, keyed by the UI theme preset the renderer last
@@ -55,7 +55,7 @@ const BACKDROP = { get window() { return windowBackdrop(settings) }, trade: '#0c
 // Carry an upstream Arbiter install's settings/data over on first launch (see migrate-userdata.js).
 require('./migrate-userdata.js').migrateUserData(app, (...a) => console.log(...a))
 const settingsPath = () => path.join(app.getPath('userData'), 'desktop-settings.json')
-/** @type {{ betaChannel: boolean, theme: string, customBackdrop?: string, focusHotkey?: string }} */
+/** @type {{ betaChannel: boolean, theme: string, customBackdrop?: string, focusHotkey?: string, bulkBuyer: boolean }} */
 const settings = loadSettings(settingsPath, DEFAULTS)
 // Changes and saves settings now (synchronous: a change made just before quit is kept). False when the
 // write failed; the settings then keep their old values, so memory never claims what the disk does not hold.
@@ -414,6 +414,28 @@ ipcMain.handle('open-trade', (_e, url) => {
   return true
 })
 
+// ------------------------------------------------------------ bulk buyer
+// The vendored PoE Bulk Buyer extension on the embedded trade site; on by default, one switch.
+let bulkBuyer = null
+async function setupBulkBuyer() {
+  const { makeBulkBuyer, extensionDir } = require('./bulk-buyer.js')
+  bulkBuyer = makeBulkBuyer({
+    session: session.defaultSession,
+    dir: extensionDir({ resourcesPath: process.resourcesPath, appRoot: path.join(__dirname, '..') }),
+    log: (...a) => console.log(...a),
+    onChange: reloadTradeWebviews,
+  })
+  if (settings.bulkBuyer !== false) await bulkBuyer.set(true)
+}
+const bulkState = () => ({ available: Boolean(bulkBuyer?.available()), enabled: settings.bulkBuyer !== false, loaded: Boolean(bulkBuyer?.loaded()) })
+ipcMain.handle('bulk:get', () => bulkState())
+ipcMain.handle('bulk:set', async (_e, enabled) => {
+  const on = Boolean(enabled)
+  changeSettings({ bulkBuyer: on })
+  if (bulkBuyer) await bulkBuyer.set(on)
+  return bulkState()
+})
+
 // ---------------------------------------------------------------- updates
 // Renderer-driven, seamless: auto-download in the background with progress, then the
 // in-app Update button installs in place (quitAndInstall) — no download page, no
@@ -713,6 +735,8 @@ if (!app.requestSingleInstanceLock()) {
 app.whenReady().then(async () => {
   nativeTheme.themeSource = 'dark'
   if (!await boot(startupEnv, { launch: launchBackend, ready: backendReady, serve: startUiServer })) return   // quitting
+  // PoE Bulk Buyer: loaded into the trade session before any trade page opens (see bulk-buyer.js).
+  await setupBulkBuyer()
   buildMenu()
   win = new BrowserWindow({
     width: 1500, height: 950, minWidth: 900, minHeight: 600,

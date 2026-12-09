@@ -1,0 +1,410 @@
+{
+  "manifest_version": 3,
+  "name": "PoE Bulk Buyer",
+  "short_name": "PoE Bulk Buyer",
+  "version": "0.8.0",
+  "description": "Fast bulk buying on Path of Exile and Path of Exile 2 trade: see who sells the most of what you need and buy in one click. Mod tiers, +/- mod filters and ORIGINAL button on both sites.",
+  "homepage_url": "https://poebulkbuyer.evgen.blog/",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.pathofexile.com/trade*"
+      ],
+      "js": [
+        "src/hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.pathofexile.com/trade*"
+      ],
+      "js": [
+        "src/original-data.js",
+        "src/panel.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.pathofexile.com/trade*",
+        "https://pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods/en.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://ru.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods/ru.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://br.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods/pt.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://th.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods/th.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://de.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods/de.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://fr.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods/fr.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://es.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods/es.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://jp.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods/ja.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.pathofexile.com/trade2*",
+        "https://pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods2/en.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://ru.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods2/ru.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://br.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods2/pt.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://th.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods2/th.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://de.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods2/de.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://fr.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods2/fr.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://es.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods2/es.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://jp.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/mods2/ja.js",
+        "src/modfilter.js",
+        "src/tierpick.js",
+        "src/original-data.js",
+        "src/original.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.pathofexile.com/trade*",
+        "https://pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/dust/en.js",
+        "src/dust.js",
+        "src/tier/en.js",
+        "src/tier.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://ru.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/dust/ru.js",
+        "src/dust.js",
+        "src/tier/ru.js",
+        "src/tier.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://br.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/dust/pt.js",
+        "src/dust.js",
+        "src/tier/pt.js",
+        "src/tier.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://th.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/dust/th.js",
+        "src/dust.js",
+        "src/tier/th.js",
+        "src/tier.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://de.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/dust/de.js",
+        "src/dust.js",
+        "src/tier/de.js",
+        "src/tier.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://fr.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/dust/fr.js",
+        "src/dust.js",
+        "src/tier/fr.js",
+        "src/tier.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://es.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/dust/es.js",
+        "src/dust.js",
+        "src/tier/es.js",
+        "src/tier.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://jp.pathofexile.com/trade*"
+      ],
+      "exclude_matches": [
+        "https://*.pathofexile.com/trade2*"
+      ],
+      "js": [
+        "src/dust/ja.js",
+        "src/dust.js",
+        "src/tier/ja.js",
+        "src/tier.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

@@ -50,5 +50,6 @@ interface Window {
     diag: { log: DesktopCall<[string, string]> }
     clipboard: { classify: DesktopCall }
     hotkey: { get: DesktopCall; set: DesktopCall<[string]> }
+    bulkBuyer: { get: DesktopCall; set: DesktopCall<[boolean]> }
   }
 }

@@ -20,6 +20,7 @@ import { saveHistoryPrefs, clearHistoryWithUndo } from '../lib/ee2History.js'
 import { useStatus } from '../lib/statusStore.js'
 import { useReprice } from '../lib/useReprice.js'
 import { useRelax } from '../lib/useRelax.js'
+import { useBulkBuyer } from '../lib/useBulkBuyer.js'
 
 // The Trading workspace: a file-tree of saved searches on the left, the live trade site
 // embedded on the right. Press + → a new entry is created and the trade window opens; you
@@ -162,6 +163,7 @@ export default function WorkspaceView({ league, visible = true }) {
   // Reprice in the cheapest currency (docs/reprice-design.md): at most one chip in the strip above the window.
   const remountKey = `${activeId}:${wvNonce}:${rerunTick}`
   const shownNode = useWorkspace(s => (s.activeId ? s.nodeById(s.activeId) : null))
+  const bulk = useBulkBuyer()
   const reprice = useReprice({ wv, node: shownNode, navUrl: navState.url, inHistory: shownNode ? inHistory(shownNode.id) : false, remountKey, league, visible })
   const relax = useRelax({
     node: shownNode, league, visible, remountKey,
@@ -544,6 +546,13 @@ export default function WorkspaceView({ league, visible = true }) {
                   </>
                 : <span className="ws-chip">build your search — it captures automatically</span>)}
               <span className="spacer" />
+              {bulk.supported && bulk.available && (
+                <button type="button" className={`ws-chip ws-bulk ${bulk.enabled ? 'on' : ''}`} disabled={bulk.busy} aria-pressed={bulk.enabled}
+                  title={bulk.enabled ? 'Bulk buyer is on: the trade page shows who sells the most and buys in one click. Click to turn off.' : 'Bulk buyer is off. Click to show the bulk-buy panel on the trade page.'}
+                  onClick={bulk.toggle}>
+                  <span className="ws-bulk-dot" aria-hidden="true" />Bulk buy
+                </button>
+              )}
               {activeUrl && <button type="button" className="ws-mini on" title="Copy link" aria-label="Copy link" onClick={() => copyText(activeUrl)}>⧉</button>}
               {activeUrl && <button type="button" className="ws-mini on" title="Open in window" aria-label="Open in window" onClick={() => openTrade(activeUrl)}>↗</button>}
               <button type="button" className="ws-mini on" title="Reload" aria-label="Reload" onClick={() => setWvNonce(n => n + 1)}>↻</button>
