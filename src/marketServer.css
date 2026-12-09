@@ -49,3 +49,5 @@
 }
 .investment-history-progress progress::-webkit-progress-bar { background: var(--ui-bg-deep); }
 .investment-history-progress progress::-webkit-progress-value { background: var(--ui-accent); border-radius: 3px; }
+.market-server-bar > span:not(.market-server-dot) { flex: 1; }
+.market-server-dot[data-off] { background: var(--ui-faint); box-shadow: none; }

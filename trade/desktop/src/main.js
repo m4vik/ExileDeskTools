@@ -45,6 +45,9 @@ const isPoeUrl = (url) => /^https:\/\/([a-z0-9-]+\.)*pathofexile\.com\//i.test(S
 const isAuthUrl = (url) =>
   isPoeUrl(url) || /^https:\/\/([a-z0-9-]+\.)*(steamcommunity|steampowered)\.com\//i.test(String(url))
 const LOCAL_BACKEND_PORT = 8210
+// Launched by Exile Desk, which docks the main window into its own (the docking itself lives in
+// exile-desk src-tauri/src/trade_app.rs). Only changes how the window first appears.
+const EMBEDDED = process.argv.includes('--exiledesk-embedded')
 const DEFAULTS = { betaChannel: false, theme: 'vault', bulkBuyer: true }
 // DEV ONLY: where an unpackaged launch without a bundled binary finds a backend.
 const DEV_BACKEND_URL = process.env.ARBITER_DEV_BACKEND_URL || 'http://127.0.0.1:8080'
@@ -727,7 +730,9 @@ ipcMain.handle('dev:client-log-line', (_e, line) => {
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_e, argv) => {
+    // A plain launch while an embedded window still waits off-screen for Exile Desk: bring it on screen.
+    if (win && !argv.includes('--exiledesk-embedded')) { const [x, y] = win.getPosition(); if (x <= -30000 || y <= -30000) win.center() }
     if (win) { if (win.isMinimized()) { win.restore() } win.focus() }
   })
 }
@@ -741,6 +746,10 @@ app.whenReady().then(async () => {
   win = new BrowserWindow({
     width: 1500, height: 950, minWidth: 900, minHeight: 600,
     title: 'ExileDesk Trade',
+    // Started by Exile Desk to be docked into its Trade page (src-tauri/src/trade_app.rs): open off-screen
+    // so it never flashes on the desktop before Exile Desk reparents it. NOT show:false — a window
+    // that Electron believes hidden is never painted, even after Win32 shows it.
+    ...(EMBEDDED ? { x: -32000, y: -32000 } : {}),
     backgroundColor: BACKDROP.window,
     autoHideMenuBar: true,   // hide the Dashboard/Edit/View/Window bar by default (Win/Linux); tap Alt to reveal
     webPreferences: {
@@ -749,6 +758,8 @@ app.whenReady().then(async () => {
       zoomFactor: 1,      // never inherit a persisted per-origin zoom (see menu.js)
     },
   })
+  // Exile Desk finds this window by its title ("ExileDesk Trade"): never let the page rename it.
+  win.on('page-title-updated', (e) => e.preventDefault())
   startClientLogWatcher() // tails PoE 2 Client.txt if present; starts before loadURL so client-log:status awaits it
   win.loadURL(uiUrl)
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' } })

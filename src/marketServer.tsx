@@ -5,15 +5,15 @@ import './marketServer.css';
 type ServerState = {enabled: boolean; running: boolean};
 
 /**
- * On/off switch for the bundled market server. When it is off the market page is not mounted at
- * all, so nothing polls 127.0.0.1 and the server does no GGG/poe.ninja traffic.
+ * On/off switch for the bundled market server (Settings → Market server). Off = nothing polls
+ * 127.0.0.1 and the server does no GGG/poe.ninja traffic. Prices for Vaal Street, info bars,
+ * price check and crafting come from this server, so it stays its own setting.
  * In browser mode the server is started by hand (`npm run market`), so there is no switch.
  */
-export function MarketServerGate({children}: {children: (revision: number) => React.ReactNode}) {
+export function MarketServerSwitch() {
   const [state, setState] = useState<ServerState>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -25,7 +25,6 @@ export function MarketServerGate({children}: {children: (revision: number) => Re
     setError('');
     try {
       setState(await call<ServerState>('set_market_server', {enabled}));
-      if (enabled) setRevision(value => value + 1);
     } catch (issue) {
       setError(String(issue));
     } finally {
@@ -33,31 +32,13 @@ export function MarketServerGate({children}: {children: (revision: number) => Re
     }
   }
 
-  if (!isTauri()) return <>{children(revision)}</>;
-  if (!state) return error ? <p role="alert">{error}</p> : null;
-
-  if (!state.enabled) {
-    return <section className="market-server-off">
-      <h2>Market server is off</h2>
-      <p>Rates, history and investments are paused. It uses no CPU or network while off.</p>
-      <button type="button" className="primary" disabled={busy} onClick={() => void toggle(true)}>
-        {busy ? 'Starting…' : 'Turn on market server'}
-      </button>
-      {error && <p role="alert">{error}</p>}
-    </section>;
-  }
-
-  return <>
-    <div className="market-server-bar">
-      <span className="market-server-dot" aria-hidden="true"/>
-      <span>Market server {state.running ? 'running' : 'enabled'}</span>
-      <small>Low priority, one archive file at a time</small>
-      <button type="button" disabled={busy} onClick={() => void toggle(false)}
-        title="Stop the local market server so it uses no CPU or network">
-        {busy ? 'Stopping…' : 'Turn off server'}
-      </button>
-    </div>
+  if (!isTauri() || !state) return error ? <p role="alert">{error}</p> : null;
+  return <div className="market-server-bar">
+    <span className="market-server-dot" aria-hidden="true" data-off={state.enabled ? undefined : ''}/>
+    <span>Bundled server {state.enabled ? (state.running ? 'running' : 'enabled') : 'off'}</span>
+    <button type="button" className={state.enabled ? undefined : 'primary'} disabled={busy} onClick={() => void toggle(!state.enabled)}>
+      {busy ? '…' : state.enabled ? 'Turn off' : 'Turn on'}
+    </button>
     {error && <p role="alert">{error}</p>}
-    {children(revision)}
-  </>;
+  </div>;
 }

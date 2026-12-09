@@ -32,6 +32,7 @@ import {regexCategoryCommands} from '../shared/regexLibrary';
 import {sameRoute} from './reference';
 import {UiIcon} from './ui/icons';
 import {Card} from './ui/components';
+import {MarketServerSwitch} from './marketServer';
 import './style.css';
 import './overlay.css';
 
@@ -40,7 +41,7 @@ const MiniGuide = lazy(() => import('./miniGuide').then(m => ({default: m.MiniGu
 const FarmStrategies = lazy(() => import('./farmStrategies').then(m => ({default: m.FarmStrategies})));
 const BandSettings = lazy(() => import('./helperBands').then(m => ({default: m.BandSettings})));
 const Instilling = lazy(() => import('./instilling').then(m => ({default: m.Instilling})));
-const MarketPage = lazy(() => import('./market').then(m => ({default: m.MarketPage})));
+const TradePage = lazy(() => import('./tradePage').then(m => ({default: m.TradePage})));
 const QuickPrice = lazy(() => import('./quickPrice').then(m => ({default: m.QuickPrice})));
 const ReferencesPage = lazy(() => import('./references').then(m => ({default: m.ReferencesPage})));
 const Ritual = lazy(() => import('./ritual').then(m => ({default: m.Ritual})));
@@ -66,7 +67,7 @@ const TABS = [
   {id: 'Builds', icon: 'regal', desc: 'Active build for the info bars and guide import'},
   {id: 'Info bars', icon: 'exalted', desc: 'Strip HUD in the free space of F2 / Ctrl+F2: hints, tooltips, hotkeys'},
   {id: 'Reward prices', icon: 'divine', desc: 'Price tags on Expedition, vendor and Ritual rewards'},
-  {id: 'Market', icon: 'divine', desc: 'Exchange history, flip math and Trade search'},
+  {id: 'Trade', icon: 'divine', desc: 'ExileDesk Trade: live search, bulk buy, flips and arbitrage · Atlas search · journal'},
   {id: 'Vaal Street', icon: 'vaal', desc: 'Panel over the in-game Currency Exchange, trade log, rates and calculator'},
   {id: 'Conveyor', icon: 'chaos', desc: 'Batch stash pricing and a Tablet/Waystone rolling helper'},
   {id: 'Craft', icon: 'regal', desc: 'Recipes, practice, shopping list and item comparison'},
@@ -80,13 +81,13 @@ const TABS = [
 
 const NAV_GROUPS: {label: string; ids: readonly string[]}[] = [
   {label: 'In game', ids: ['Campaign', 'Builds', 'Info bars', 'Reward prices', 'Library']},
-  {label: 'Trade & craft', ids: ['Market', 'Vaal Street', 'Conveyor', 'Craft', 'Ritual', 'Instilling','Farming']},
+  {label: 'Trade & craft', ids: ['Trade','Vaal Street', 'Conveyor', 'Craft', 'Ritual', 'Instilling','Farming']},
   {label: 'Reference', ids: ['References', 'Notes']},
 ];
 
 /** Old Russian page ids saved in localStorage → current English ids. */
 const LEGACY_PAGES: Record<string, string> = {
-  'Кампания': 'Campaign', 'Рынок': 'Market', 'Конвейер': 'Conveyor', 'Крафт': 'Craft', 'Предметы': 'Craft',
+  'Кампания': 'Campaign', 'Рынок': 'Trade', 'Market': 'Trade', 'Конвейер': 'Conveyor', 'Крафт': 'Craft', 'Предметы': 'Craft',
   'Библиотека': 'Library', 'Ритуал': 'Ritual', 'Зачарование': 'Instilling', 'Справочники': 'References',
   'Фарм': 'Farming', 'Заметки': 'Notes', 'Инструменты': 'Tools',
 };
@@ -158,8 +159,25 @@ function initialSavedPage(): string {
   return 'Campaign';
 }
 
+const UNPINNED_KEY = 'exile-desk:nav-unpinned';
+function initialUnpinned(): string[] {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(UNPINNED_KEY) || '[]');
+    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 function App() {
   const [page, setPage] = useState(initialSavedPage);
+  // Sections taken off the sidebar; they stay one click away in "All sections".
+  const [unpinned, setUnpinned] = useState<string[]>(initialUnpinned);
+  const togglePinned = (id: string) => setUnpinned(prev => {
+    const next = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
+    try { window.localStorage.setItem(UNPINNED_KEY, JSON.stringify(next)); } catch { /* ignore storage errors */ }
+    return next;
+  });
   const tradeWhispers = useTradeWhispers();
   useEffect(() => {
     try {
@@ -549,25 +567,33 @@ function App() {
             <span>Exile Desk<small>Path of Exile 2</small></span>
           </button>
           <nav aria-label="App sections">
-            {NAV_GROUPS.map(group => (
+            {NAV_GROUPS.map(group => {
+              const shown = TABS.filter(tab => group.ids.includes(tab.id) && !unpinned.includes(tab.id));
+              return shown.length > 0 && (
               <div className="nav-group" key={group.label}>
                 <small className="nav-label">{group.label}</small>
-                {TABS.filter(tab => group.ids.includes(tab.id)).map(tab => (
-                  <button
-                    key={tab.id}
-                    className={page === tab.id && !config ? 'nav on' : 'nav'}
-                    aria-current={page === tab.id && !config ? 'page' : undefined}
-                    onClick={() => {
-                      setPage(tab.id);
-                      setConfig(false);
-                    }}
-                  >
-                    <CurrencyIcon id={tab.icon} size={18} />
-                    <span>{tab.id}</span>
-                  </button>
+                {shown.map(tab => (
+                  <div className="nav-item" key={tab.id}>
+                    <button
+                      className={page === tab.id && !config ? 'nav on' : 'nav'}
+                      aria-current={page === tab.id && !config ? 'page' : undefined}
+                      onClick={() => {
+                        setPage(tab.id);
+                        setConfig(false);
+                      }}
+                    >
+                      <CurrencyIcon id={tab.icon} size={18} />
+                      <span>{tab.id}</span>
+                    </button>
+                    <button type="button" className="nav-unpin" title={`Unpin ${tab.id} from the sidebar (pin it back in All sections)`}
+                      aria-label={`Unpin ${tab.id} from the sidebar`} onClick={() => togglePinned(tab.id)}>
+                      <UiIcon name="close" size={12}/>
+                    </button>
+                  </div>
                 ))}
               </div>
-            ))}
+              );
+            })}
           </nav>
           <button className={config ? 'settings on' : 'settings'} onClick={() => setConfig(!config)}>
             <UiIcon name="settings" size={18}/>
@@ -575,7 +601,7 @@ function App() {
           </button>
         </aside>
 
-        <main key={config ? "config" : page === "Market" ? "market" : league}>
+        <main key={config ? "config" : page === "Trade" ? "trade" : league} className={!config && page === 'Trade' ? 'main-wide' : undefined}>
           <header>
             <div>
               <h1>{config ? 'Settings' : page === 'Tools' ? 'All sections' : page}</h1>
@@ -647,6 +673,7 @@ function App() {
 
               <Card title="Market server" sub="Prices, history and item cards"
                 help={<p>The bundled server runs on this PC (127.0.0.1:4178). Point to another address only if you host your own; remote addresses must use HTTPS.</p>}>
+                <MarketServerSwitch/>
                 <div className="settings-grid">
                   <label>Address<input value={host} onChange={e => setHost(e.target.value)}/></label>
                   <label>Access key<input type="password" value={token} onChange={e => setToken(e.target.value)} placeholder="Not needed locally"/></label>
@@ -685,18 +712,26 @@ function App() {
                   <span className="ui-label">{group.label}</span>
                   <div className="tiles">
                     {TABS.filter(tab => group.ids.includes(tab.id)).map(tab => (
-                      <button key={tab.id} onClick={() => setPage(tab.id)}>
-                        <CurrencyIcon id={tab.icon} size={36} />
-                        <span><strong>{tab.id}</strong><small>{tab.desc}</small></span>
-                      </button>
+                      <div className="tile-item" key={tab.id}>
+                        <button onClick={() => setPage(tab.id)}>
+                          <CurrencyIcon id={tab.icon} size={36} />
+                          <span><strong>{tab.id}</strong><small>{tab.desc}</small></span>
+                        </button>
+                        <button type="button" className={unpinned.includes(tab.id) ? 'tile-pin' : 'tile-pin on'}
+                          aria-pressed={!unpinned.includes(tab.id)}
+                          title={unpinned.includes(tab.id) ? 'Pin to the sidebar' : 'Unpin from the sidebar'}
+                          onClick={() => togglePinned(tab.id)}>
+                          <UiIcon name="pin" size={14}/>
+                        </button>
+                      </div>
                     ))}
                   </div>
                 </section>
               ))}
             </div>
           ) : page === 'Vaal Street' ? <Suspense fallback={LoadingFallback}><VaalStreetPage bindings={bindings} onBindings={setBindings}/></Suspense>
-          : page === 'Market' ? (
-            <Suspense fallback={LoadingFallback}><MarketPage host={host} token={token} /></Suspense>
+          : page === 'Trade' ? (
+            <Suspense fallback={LoadingFallback}><TradePage league={league} docked={!overlayWindow} /></Suspense>
           ) : page === 'Instilling' ? (
             <Suspense fallback={LoadingFallback}><Instilling host={host} token={token} /></Suspense>
           ) : page === 'Ritual' ? (

@@ -19,6 +19,7 @@ const PATHS = {
   play: <path d="M7 4v16l13-8z"/>,
   pause: <path d="M8 4v16M16 4v16"/>,
   keyboard: <><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></>,
+  pin: <><path d="M9 3h6l-1 6 3 3H7l3-3z"/><path d="M12 12v9"/></>,
 } as const;
 
 export type UiIconName = keyof typeof PATHS;

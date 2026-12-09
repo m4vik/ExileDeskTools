@@ -2734,3 +2734,39 @@ textarea[spellcheck='false'] {
 
 
 
+
+/* Sidebar pin/unpin: a small unpin button shows on hover; unpinned sections stay in All sections. */
+.nav-item { position: relative; }
+.nav-item > .nav { padding-right: 28px; }
+.nav-unpin {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 20px; height: 20px; padding: 0;
+  border: 0; border-radius: 5px; background: none; color: var(--ui-faint);
+  opacity: 0; transition: opacity 120ms var(--ui-ease);
+}
+.nav-item:hover > .nav-unpin, .nav-unpin:focus-visible { opacity: 1; }
+.nav-unpin:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.tile-item { position: relative; display: grid; }
+.tiles .tile-item > button:first-child { padding-right: 36px; }
+.tiles .tile-pin {
+  position: absolute; top: 6px; right: 6px; display: grid; place-items: center;
+  width: 24px; height: 24px; padding: 0; grid-template-columns: none;
+  background: none; border: 1px solid transparent; color: var(--ui-faint);
+}
+.tiles .tile-pin.on { color: var(--ui-accent); }
+.tiles .tile-pin:hover { background: var(--ui-surface-hover); border-color: var(--ui-line); color: var(--ui-text); }
+
+/* Trade page: full-width; ExileDesk Trade is docked into .trade-dock (a native child window). */
+.app > main.main-wide { max-width: none; padding-bottom: 16px; }
+.trade-page { display: grid; gap: 12px; }
+.trade-views { justify-self: start; }
+.trade-dock-wrap { display: grid; gap: 8px; }
+.trade-dock-bar { display: flex; align-items: center; gap: 8px; }
+.trade-dock-bar button { display: inline-flex; align-items: center; gap: 6px; }
+.trade-dock-spacer { flex: 1; }
+.trade-dock {
+  height: calc(100vh - 210px); min-height: 420px;
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-deep); display: grid; place-items: center; overflow: hidden;
+}
+.trade-dock.live { border-color: var(--ui-line-strong); }
