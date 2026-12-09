@@ -95,6 +95,26 @@ export function parseClientLogLine(line: string): string | null {
 }
 
 /**
+ * Follows zone entries line by line like the desktop engine (tracked_zone in src-tauri/src/main.rs):
+ * the language-independent area ID from "Generating level … area" wins, and the localized arrival line
+ * right after it ("Вы вошли в область …") is not a second, differently named entry.
+ */
+export function createZoneFollower(): (line: string) => string | null {
+  let awaiting = false;
+  return line => {
+    const zone = parseClientLogLine(line);
+    if (!zone) return null;
+    if (line.includes('Generating level ')) {
+      awaiting = true;
+      return zone;
+    }
+    const localized = awaiting && line.includes('Вы вошли в область ');
+    awaiting = false;
+    return localized ? null : zone;
+  };
+}
+
+/**
  * Exile UI-style automatic progression resolver.
  *
  * Returns the target step index to complete up to (inclusive) when `observedZone` is entered,
@@ -123,13 +143,17 @@ export function resolveZoneAdvance(
   }
 
   const observedIsTown = isTownZone(observed);
+  // Back in a zone this run already split on (portal back after selling, the same instance re-entered):
+  // not progress, so it may not jump over zones still to visit (Grelwood → town → Grelwood used to skip
+  // the Red Vale to "Return to the Grelwood"). Same rule as resolve_advance in src-tauri/src/zones.rs.
+  const revisit = steps.slice(0, completedCount).some(step => !!step.zone.trim() && zoneMatches(step.zone, observed));
   const limit = Math.min(steps.length - 1, completedCount + maxLookahead);
 
   for (let idx = completedCount + 1; idx <= limit; idx++) {
     const candidate = steps[idx];
     if (!candidate.zone || !zoneMatches(candidate.zone, observed)) continue;
 
-    if (observedIsTown) {
+    if (observedIsTown || revisit) {
       // Allow auto-advancing across a single unzoned boss/quest milestone into town,
       // but never skip ahead across field zones just because the player used a Portal Scroll.
       const onlyUnzonedBetween = steps

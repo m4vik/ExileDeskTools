@@ -156,6 +156,8 @@ export type BuildGuide = {
   summary?: string;
   /** Built-in builds ship with the app; imported ones live in user storage and can be removed. */
   origin?: 'builtin' | 'imported';
+  /** Id of the pack (pack.ts) this build came with; removing the pack removes the build. */
+  pack?: string;
   zones?: Record<string, BuildZoneNotes>;
   acts?: Record<string, BuildActNotes>;
   breakpoints?: Breakpoint[];

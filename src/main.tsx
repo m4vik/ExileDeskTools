@@ -31,6 +31,7 @@ import {RegexMenu, RegexSettings, useRegexLibrary} from './regexLibrary';
 import {regexCategoryCommands} from '../shared/regexLibrary';
 import {sameRoute} from './reference';
 import {UiIcon} from './ui/icons';
+import {WindowTitleBar} from './ui/titleBar';
 import {Card} from './ui/components';
 import {MarketServerSwitch, TradeAutostartSwitch} from './marketServer';
 import './style.css';
@@ -61,6 +62,9 @@ const hudMode = guideMode || skillsMode || new URLSearchParams(location.search).
 const overlayWindow = new URLSearchParams(location.search).has('overlay');
 if (hudMode || overlayWindow) document.documentElement.dataset.window = 'overlay';
 if (hudMode) document.documentElement.dataset.hud = '1';
+// The main desktop window has no system frame (tauri.conf.json): it draws its own title bar.
+const framedWindow = isTauri() && !hudMode && !overlayWindow && !new URLSearchParams(location.search).has('band');
+if (framedWindow) document.documentElement.dataset.titlebar = '1';
 
 const TABS = [
   {id: 'Campaign', icon: 'waystone', desc: 'Act route, zone tracking and HUD'},
@@ -203,6 +207,13 @@ function App() {
   const [ready, setReady] = useState(false);
   const [host, setHost] = useState('http://127.0.0.1:4178');
   const [token, setToken] = useState('');
+  // Closing the unpinned ExileDesk Trade window docks it back (trade_app.rs watch()): show it there.
+  useEffect(() => {
+    if (!framedWindow) return;
+    let off: (() => void) | undefined, live = true;
+    void subscribe('trade-returned', () => { setPage('Trade'); setConfig(false); }).then(fn => { if (live) off = fn; else fn(); });
+    return () => { live = false; off?.(); };
+  }, []);
   useEffect(() => {
     if (hudMode) return;
     let live = true;
@@ -546,6 +557,7 @@ function App() {
   return (
     <>
       {isTauri() && !overlayWindow && <DesktopCloseDialog />}
+      {framedWindow && <WindowTitleBar section={config ? 'Settings' : page === 'Tools' ? 'All sections' : page}/>}
       {overlayWindow && wheelOpen && (
         <QuickWheel tools={WHEEL_TOOLS} open={openWheelTool} onClose={() => overlayLayout('hide')} />
       )}

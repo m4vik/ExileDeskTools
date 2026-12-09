@@ -45,7 +45,7 @@ mod imp {
     use windows_sys::Win32::{
         Foundation::{HWND, LPARAM, RECT},
         UI::WindowsAndMessaging::{
-            EnumWindows, GetClassNameW, GetWindowLongPtrW, GetWindowRect, GetWindowTextW, IsWindow,
+            EnumWindows, GetClassNameW, GetWindowLongPtrW, GetWindowRect, GetWindowTextW, IsWindow, IsWindowVisible,
             PostMessageW, SetForegroundWindow, SetParent, SetWindowLongPtrW, SetWindowPos, ShowWindow,
             GWL_EXSTYLE, GWL_STYLE, HWND_TOP, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE,
             SW_RESTORE, SW_SHOWNA, WM_CLOSE, WS_CAPTION, WS_CHILD, WS_EX_APPWINDOW, WS_MAXIMIZEBOX,
@@ -237,6 +237,17 @@ mod imp {
             snapshot(&s)
         }
 
+        /// Cheap check for the watcher thread: an unpinned Trade that hid itself (its close button)
+        /// is docked back even while the Trade page isn't open. Returns true when it was.
+        pub fn poll_return(&self) -> bool {
+            let mut s = self.lock();
+            if s.hwnd == 0 || s.pinned {
+                return false;
+            }
+            refresh(&mut s);
+            s.pinned
+        }
+
         pub fn set_pinned(&self, pinned: bool) -> TradeState {
             let mut s = self.lock();
             refresh(&mut s);
@@ -264,6 +275,8 @@ mod imp {
                 if s.pinned {
                     undock(&mut s, ours == false);
                 }
+                // From now on its close button closes it again (unpinned, it hides to come back to us).
+                unsafe { tell(s.hwnd as HWND, DOCK_RELEASE) };
                 if ours {
                     unsafe { PostMessageW(s.hwnd as HWND, WM_CLOSE, 0, 0) };
                 }
@@ -287,6 +300,13 @@ mod imp {
     fn refresh(s: &mut Inner) {
         if s.hwnd != 0 && !alive(s.hwnd) {
             s.hwnd = 0;
+        }
+        // Unpinned Trade hides itself when its close button is pressed (window-chrome.js): that means
+        // "back into Exile Desk", so dock it again. The page reads `pinned` from the state and follows.
+        if s.hwnd != 0 && !s.pinned && s.parent != 0 && unsafe { IsWindowVisible(s.hwnd as HWND) } == 0 {
+            s.pinned = true;
+            dock(s);
+            apply(s);
         }
         if let Some(child) = s.child.as_mut() {
             if let Ok(Some(status)) = child.try_wait() {
@@ -342,8 +362,13 @@ mod imp {
     /// Trade draws its own title bar (window buttons, drag area); docked it must not. A private
     /// message tells it which it is (trade/desktop/src/window-chrome.js, WM_DOCK_STATE).
     const WM_DOCK_STATE: u32 = 0x8000 + 0x2D1;
+    /// wParam of WM_DOCK_STATE: Exile Desk is going away, so close really closes from now on.
+    const DOCK_RELEASE: usize = 2;
     unsafe fn tell_docked(h: HWND, docked: bool) {
-        PostMessageW(h, WM_DOCK_STATE, docked as usize, 0);
+        tell(h, docked as usize);
+    }
+    unsafe fn tell(h: HWND, value: usize) {
+        PostMessageW(h, WM_DOCK_STATE, value, 0);
     }
 
     fn undock(s: &mut Inner, show: bool) {
@@ -402,7 +427,26 @@ impl TradeApp {
     pub fn start(&self, _: &tauri::AppHandle) -> Result<TradeState, String> { Ok(self.state()) }
     pub fn place(&self, _: Option<(i32, i32, i32, i32)>, _: bool) -> TradeState { self.state() }
     pub fn set_pinned(&self, _: bool) -> TradeState { self.state() }
+    pub fn poll_return(&self) -> bool { false }
     pub fn shutdown(&self) {}
+}
+
+/// Watches for an unpinned Trade window being closed (it hides instead, see window-chrome.js) and
+/// docks it back, then tells the main window so an open Trade page shows it again.
+pub fn watch(app: tauri::AppHandle) {
+    use tauri::{Emitter, Manager};
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(350));
+        if app.state::<TradeApp>().poll_return() {
+            // Back where it lives: bring Exile Desk forward on its Trade page (main.tsx listens).
+            if let Some(main) = app.get_webview_window("main") {
+                let _ = main.unminimize();
+                let _ = main.show();
+                let _ = main.set_focus();
+            }
+            let _ = app.emit_to("main", "trade-returned", ());
+        }
+    });
 }
 
 /// Starts ExileDesk Trade in the background when Exile Desk opens: its backend is the market source

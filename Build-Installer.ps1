@@ -40,6 +40,12 @@ New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared') | Out-Nu
 foreach ($file in 'package.json','package-lock.json','server/main.ts','server/store.ts','shared/market.ts','shared/marketBar.ts','shared/investments.ts','shared/flipIdeas.ts','shared/itemInfo.ts','shared/trade2Leagues.json','shared/tradeRateLimit.ts','shared/tradeFeed.ts') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $runtime $file) -Force
 }
+# The guide-pack MCP server (server/mcp.ts) and what it imports: an AI client runs it with the bundled
+# node.exe (docs/PACK-AUTHORING.md). Pure TypeScript run by Node's type stripping, no npm packages.
+New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared/guide'), (Join-Path $runtime 'shared/guideData') | Out-Null
+foreach ($file in 'server/mcp.ts','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $runtime $file) -Force
+}
 # New id for every build. The app stops a market server left running by an older install when the id differs.
 [guid]::NewGuid().ToString() | Set-Content -LiteralPath (Join-Path $runtime 'build-id.txt') -Encoding ascii -NoNewline
 npm.cmd ci --prefix $runtime --omit=dev --ignore-scripts --no-audit --no-fund --prefer-offline

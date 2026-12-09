@@ -36,16 +36,26 @@
 .run-compare { display:flex; align-items:center; gap:var(--ui-space-2); }
 .run-compare > small, .run-compare-empty { color:var(--ui-muted); font-size:var(--ui-text-sm); }
 
-.run-hero-main { display:grid; grid-template-columns:minmax(240px,1fr) minmax(300px,1.3fr); gap:var(--ui-space-5); align-items:start; }
-.run-clock { display:grid; gap:var(--ui-space-2); align-content:start; }
-.run-clock .timer { color:var(--ui-text-strong); }
-.run-pace { display:flex; align-items:baseline; gap:var(--ui-space-2); flex-wrap:wrap; }
-.run-pace strong { font-family:var(--ui-mono); font-variant-numeric:tabular-nums; font-size:26px; letter-spacing:-.03em; }
-.run-pace span { color:var(--ui-muted); font-size:var(--ui-text-md); }
+/* Clock in the header row: big enough to read at a glance, no box of its own. */
+.run-clock { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px var(--ui-space-3); margin-inline-start:auto; }
+.run-timer { font-family:var(--ui-mono); font-variant-numeric:tabular-nums; font-weight:650; letter-spacing:-.03em; font-size:30px; line-height:1; color:var(--ui-text-strong); }
+.run-timer em { font-size:.5em; color:var(--ui-muted); font-style:normal; }
+.run-hero[data-state='running'] .run-timer { color:var(--ui-accent-strong); }
+.run-pace { display:inline-flex; align-items:baseline; gap:6px; }
+.run-pace strong { font-family:var(--ui-mono); font-variant-numeric:tabular-nums; font-size:18px; letter-spacing:-.02em; }
+.run-pace span { color:var(--ui-muted); font-size:var(--ui-text-sm); }
 .run-pace[data-trend='ahead'] strong { color:var(--ui-positive); }
 .run-pace[data-trend='behind'] strong { color:var(--ui-negative); }
-.run-pace-empty { font-size:var(--ui-text-md); }
-.run-facts { margin-top:var(--ui-space-1); }
+.run-facts { display:inline-flex; gap:var(--ui-space-3); font-size:var(--ui-text-sm); }
+.run-facts small { color:var(--ui-muted); font-size:var(--ui-text-sm); }
+.run-facts b { color:var(--ui-text); font-weight:600; }
+
+/* Current step and the next one: side by side when there is room. */
+.run-hero-main { display:grid; }
+.run-hero-main .exile-objective-col { grid-template-columns:minmax(0,1fr); align-content:start; }
+@media (min-width: 1180px) {
+  .run-hero-main .exile-objective-col { grid-template-columns:minmax(0,1fr) minmax(220px,300px); align-items:start; }
+}
 .run-step-clock { display:flex; align-items:baseline; gap:var(--ui-space-2); margin:-2px 0 6px; }
 .run-step-clock .mono { font-size:17px; font-weight:650; color:var(--ui-accent-strong); }
 .run-step-clock small { color:var(--ui-muted); }
@@ -59,7 +69,8 @@
 .run-acts-bar [data-status='active'] small { color:var(--ui-text-strong); font-weight:650; }
 
 .run-actions { margin:0; display:flex; flex-wrap:wrap; gap:var(--ui-space-2); align-items:center; }
-.run-actions .run-reset { margin-inline-start:auto; }
+.run-actions .run-compare { margin-inline-start:auto; }
+.run-actions .run-reset { margin-inline-start:var(--ui-space-2); }
 
 .sim-zone-pills { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .sim-zone-pills small { color:var(--ui-faint); }
@@ -120,12 +131,29 @@
 .pace-row[data-status='current'] .zone-bar i { background:var(--ui-accent); }
 
 @media (max-width: 860px) {
-  .run-hero-main { grid-template-columns:minmax(0,1fr); }
+  .run-clock { margin-inline-start:0; }
   .pace-row { grid-template-columns:minmax(0,1fr) 92px 92px; gap:6px; }
 }
 @media (max-width: 520px) {
   .pace-row { grid-template-columns:minmax(0,1fr) 84px; }
   .pace-row > :nth-child(3) { display:none; }
+}
+
+/* Wide screens (1800 px and up, e.g. 2560 full screen): the run and the act tiles on the left,
+   the step list beside them, instead of one column stretched across the whole width. */
+@media (min-width: 1800px) {
+  .campaign-shell { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); align-items:start;
+    grid-template-rows:auto auto auto auto auto 1fr;
+    /* The last, flexible row takes any extra height of the step list, so the left cards never spread apart. */
+    grid-template-areas:'start start' 'hero detail' 'acts detail' 'presets detail' 'more detail' '. detail'; }
+  .campaign-shell > .campaign-start { grid-area:start; }
+  .campaign-shell > .run-hero { grid-area:hero; }
+  .campaign-shell > .act-strip { grid-area:acts; }
+  .campaign-shell > .preset-grid-section { grid-area:presets; }
+  .campaign-shell > .secondary-tools { grid-area:more; }
+  .campaign-shell > .act-detail { grid-area:detail; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
+  .zone-bar { max-width:none; }
+  .pace-name .muted, .pace-name .hud-build { max-width:none; }
 }
 
 /* Rewards guide: neutral in "all" mode, coloured by speedrun call in "speed" mode. */
@@ -240,3 +268,11 @@
 .reward .reward-icon[data-rarity='magic'] { --k:#4d7cfe; }
 .reward .reward-icon[data-rarity='rare'] { --k:#e8c547; }
 .reward .reward-icon[data-rarity='unique'] { --k:#c77a3a; }
+
+/* Zone objectives (zoneObjectives.tsx): checkbox and text on one line, reward and hint under it. */
+.zone-objectives { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.zone-objectives li { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); background: var(--ui-surface-2); }
+.zone-objectives label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ui-text); font-weight: 600; }
+.zone-objectives label input { width: auto; margin: 0; flex: none; }
+.zone-objectives strong { margin-left: 24px; color: var(--ui-accent-strong); font-size: var(--ui-text-sm); }
+.zone-objectives small { margin-left: 24px; color: var(--ui-muted); }

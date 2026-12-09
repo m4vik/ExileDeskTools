@@ -236,7 +236,8 @@ a:focus-visible {
 
 main {
   padding: 22px clamp(18px, 3vw, 40px) 48px;
-  max-width: 1380px;
+  /* No width cap: pages grow with the window (2K/4K included); each page decides its own columns. */
+  max-width: none;
   width: 100%;
   min-width: 0;
 }
@@ -2756,17 +2757,51 @@ textarea[spellcheck='false'] {
 .tiles .tile-pin.on { color: var(--ui-accent); }
 .tiles .tile-pin:hover { background: var(--ui-surface-hover); border-color: var(--ui-line); color: var(--ui-text); }
 
-/* Trade page: full-width; ExileDesk Trade is docked into .trade-dock (a native child window). */
-.app > main.main-wide { max-width: none; padding-bottom: 16px; }
+/* Trade page: full-width; ExileDesk Trade is docked into .trade-dock (a native child window).
+   While the dock shows, the page is exactly one window tall and the dock takes every pixel left:
+   views and the dock's status/pin bar share one row, the dock fills the rest (it follows resizes). */
+.app > main.main-wide { max-width: none; padding-bottom: 12px; }
+.app > main.main-wide:has(.trade-dock-wrap) {
+  display: flex; flex-direction: column; height: calc(100vh - var(--titlebar-h, 0px)); overflow: auto;
+}
+.app > main.main-wide:has(.trade-dock-wrap) > header { margin-bottom: 12px; }
 .trade-page { display: grid; gap: 12px; }
+.trade-page:has(> .trade-dock-wrap) {
+  flex: 1; min-height: 0;
+  grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px 12px;
+}
 .trade-views { justify-self: start; }
-.trade-dock-wrap { display: grid; gap: 8px; }
-.trade-dock-bar { display: flex; align-items: center; gap: 8px; }
+.trade-page:has(> .trade-dock-wrap) > .trade-views { grid-column: 1; grid-row: 1; }
+.trade-dock-wrap { display: contents; }
+.trade-dock-bar { display: flex; align-items: center; gap: 8px; grid-column: 2; grid-row: 1; min-width: 0; }
+.trade-dock-wrap > [role=alert] { grid-column: 1 / -1; grid-row: 2; }
 .trade-dock-bar button { display: inline-flex; align-items: center; gap: 6px; }
 .trade-dock-spacer { flex: 1; }
 .trade-dock {
-  height: calc(100vh - 210px); min-height: 420px;
+  grid-column: 1 / -1; grid-row: 3; min-height: 360px;
   border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm);
   background: var(--ui-bg-deep); display: grid; place-items: center; overflow: hidden;
 }
 .trade-dock.live { border-color: var(--ui-line-strong); }
+
+/* Main window title bar (src/ui/titleBar.tsx): the window has no system frame, this bar replaces it. */
+html[data-titlebar] { --titlebar-h: 32px; }
+html[data-titlebar] .app { padding-top: var(--titlebar-h); }
+html[data-titlebar] .app aside { top: var(--titlebar-h); height: calc(100vh - var(--titlebar-h)); }
+.window-titlebar {
+  position: fixed; inset: 0 0 auto 0; height: var(--titlebar-h, 32px); z-index: 900;
+  display: flex; align-items: center; gap: 8px; padding-left: 10px;
+  background: var(--ui-bg-deep); border-bottom: 1px solid var(--ui-line); user-select: none;
+}
+.window-titlebar-icon { width: 18px; height: 18px; flex: none; pointer-events: auto; }
+.window-titlebar-name { font-size: 12.5px; font-weight: 650; color: var(--ui-text-strong); letter-spacing: 0.01em; }
+.window-titlebar-section { font-size: 12px; color: var(--ui-muted); padding-left: 8px; border-left: 1px solid var(--ui-line-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.window-titlebar-fill { flex: 1; align-self: stretch; }
+.window-controls { display: flex; align-self: stretch; }
+.window-titlebar .window-btn {
+  width: 46px; height: 100%; min-height: 0; padding: 0; margin: 0; display: grid; place-items: center;
+  border: 0; border-radius: 0; background: transparent; color: var(--ui-muted);
+}
+.window-titlebar .window-btn:hover { background: var(--ui-surface-hover); color: var(--ui-accent-strong); }
+.window-titlebar .window-btn.close:hover { background: #b3261e; color: #fff; }
+.window-titlebar .window-btn:focus-visible { outline-offset: -2px; }

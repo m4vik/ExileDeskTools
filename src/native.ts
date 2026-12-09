@@ -2,7 +2,8 @@ import React from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import {emit as tauriEmit, listen as tauriListen} from '@tauri-apps/api/event';
 import {getCurrentWindow} from '@tauri-apps/api/window';
-import {parseClientLogLine, resolveZoneAdvance, shouldAutoStart} from '../shared/campaignTracker';
+import {createZoneFollower, resolveZoneAdvance, shouldAutoStart} from '../shared/campaignTracker';
+import {zoneMatches} from '../shared/campaignZoneMatch';
 import {createLogLineBuffer} from '../shared/clientLogTail';
 import {enterLocation, type LocationTiming} from '../shared/campaignLocationTimes';
 import {regexLibraryKey} from '../shared/regexLibrary';
@@ -138,7 +139,13 @@ function webSplit(): void {
 function webHandleZoneEvent(zone: string): void {
   const clean = zone.trim();
   if (!clean) return;
+  // The same arrival twice ("Generating … G1_4", then "You have entered The Grelwood.") is one entry.
+  const samePlace = !!webEngine.zone.trim() && zoneMatches(webEngine.zone, clean);
   webEngine.zone = clean;
+  if (samePlace) {
+    emitLocal('changed');
+    return;
+  }
 
   if (webEngine.run.running) {
     enterLocation(webEngine.run, clean, Math.round(webElapsed()));
@@ -207,8 +214,9 @@ export async function attachBrowserClientLogFile(): Promise<string> {
   browserLogOffset = initialFile.size;
   const tailSlice = initialFile.slice(Math.max(0, initialFile.size - 65536));
   const tailText = await tailSlice.text();
-  const lines = tailText.split(/\r?\n/).reverse();
-  const lastZone = lines.map(parseClientLogLine).find((z): z is string => !!z);
+  const tailFollower = createZoneFollower();
+  let lastZone: string | undefined;
+  for (const line of tailText.split(/\r?\n/)) lastZone = tailFollower(line) ?? lastZone;
   webEngine.log = handle.name + ' (live monitoring)';
   webEngine.logError = null;
   if (lastZone) {
@@ -223,6 +231,7 @@ export async function attachBrowserClientLogFile(): Promise<string> {
 
   // Lines and UTF-8 characters split across reads are carried over; ticks never overlap.
   const lineBuffer = createLogLineBuffer();
+  const follow = createZoneFollower();
   let busy = false;
   browserLogTimer = window.setInterval(async () => {
     if (busy) return;
@@ -238,7 +247,7 @@ export async function attachBrowserClientLogFile(): Promise<string> {
       const bytes = new Uint8Array(await file.slice(browserLogOffset, end).arrayBuffer());
       browserLogOffset = end;
       for (const line of lineBuffer.push(bytes)) {
-        const z = parseClientLogLine(line);
+        const z = follow(line);
         if (z) webHandleZoneEvent(z);
       }
       if (webEngine.logError) {

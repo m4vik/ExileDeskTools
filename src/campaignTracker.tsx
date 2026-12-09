@@ -339,33 +339,26 @@ export function CampaignTracker({
               {logState === 'error' ? 'Client.txt: error' : logState === 'on' ? `Client.txt · ${snap?.zone ? displayZone(snap.zone) : 'waiting for a zone change'}` : 'Client.txt not connected'}
             </span>
           </div>
-          {comparisons.length > 0 ? <div className="run-compare">
-            <small>Compare with</small>
-            <div className="ui-segmented" role="group" aria-label="Compare against">
-              {comparisons.map(item => <button key={item.id} type="button" title={`${item.hint} · ${short(item.run.elapsed)}`}
-                aria-pressed={item === comparison} onClick={() => setComparisonId(item.id)}>{item.label}</button>)}
-            </div>
-          </div> : <span className="run-compare run-compare-empty">No comparison yet <Help>Finish a run or import reference splits (More → History) to see your pace.</Help></span>}
+          {/* The run clock sits in the header row: one line instead of a big box of its own. */}
+          <div className="run-clock" aria-label="Run time">
+            <span className="run-timer">
+              {clock(liveElapsed)}
+              <em>.{String(Math.floor(liveElapsed / 10) % 100).padStart(2, '0')}</em>
+            </span>
+            {(comparison && (active || run?.finished)) && <span className="run-pace" data-trend={pace === null ? 'none' : pace <= 0 ? 'ahead' : 'behind'}>
+              {pace === null ? <span className="run-pace-empty">pace after the first split</span> : <>
+                <strong>{pace <= 0 ? '−' : '+'}{short(pace)}</strong>
+                <span>{pace <= 0 ? 'ahead' : 'behind'}</span>
+              </>}
+            </span>}
+            {comparison && <span className="run-facts">
+              <span><small>{comparison.label}</small> <b className="mono">{short(comparison.run.elapsed)}</b></span>
+              {pace !== null && !run?.finished && <span><small>Projected</small> <b className="mono">{short(comparison.run.elapsed + pace)}</b></span>}
+            </span>}
+          </div>
         </div>
 
         <div className="run-hero-main">
-          <div className="run-clock">
-            <div className="timer">
-              {clock(liveElapsed)}
-              <em>.{String(Math.floor(liveElapsed / 10) % 100).padStart(2, '0')}</em>
-            </div>
-            {(comparison && (active || run?.finished)) && <div className="run-pace" data-trend={pace === null ? 'none' : pace <= 0 ? 'ahead' : 'behind'}>
-              {pace === null ? <span className="run-pace-empty">Pace appears after the first split</span> : <>
-                <strong>{pace <= 0 ? '−' : '+'}{short(pace)}</strong>
-                <span>{pace <= 0 ? 'ahead' : 'behind'} · vs {comparison?.label.toLowerCase()}</span>
-              </>}
-            </div>}
-            {comparison && <div className="ui-stats run-facts">
-              <div className="ui-stat"><small>{comparison.label}</small><b>{short(comparison.run.elapsed)}</b></div>
-              {pace !== null && !run?.finished && <div className="ui-stat"><small>Projected finish</small><b>{short(comparison.run.elapsed + pace)}</b></div>}
-            </div>}
-          </div>
-
           <div className="exile-objective-col">
             <div className="exile-current-card">
               <div className="exile-obj-header">
@@ -414,13 +407,20 @@ export function CampaignTracker({
             <button type="button" disabled={!run?.running} onClick={() => onAction('split')}>Manual split</button>
             <button type="button" disabled={!run?.times.length} onClick={() => onAction('undo')}>Undo split</button>
             <button type="button" onClick={onOpenHud}><UiIcon name="timer" size={15}/>In-game HUD</button>
-            <button type="button" className="run-reset danger" onClick={() => {if (confirm('Reset the current attempt?')) onAction('reset');}}>Reset</button>
           </> : <>
             <button type="button" className="primary" disabled={!ready || editor} onClick={() => onAction('start')}><UiIcon name="play" size={15}/>Start run</button>
             <button type="button" onClick={onOpenHud}><UiIcon name="timer" size={15}/>In-game HUD</button>
             {logState !== 'on' && <button type="button" onClick={handleAutoConnectLog}>{isTauri() ? 'Find Client.txt' : 'Connect Client.txt'}</button>}
             <Help>The run also starts by itself when you enter the route's first zone. Splits follow zone changes in Client.txt.</Help>
           </>}
+          {comparisons.length > 0 ? <div className="run-compare">
+            <small>Compare with</small>
+            <div className="ui-segmented" role="group" aria-label="Compare against">
+              {comparisons.map(item => <button key={item.id} type="button" title={`${item.hint} · ${short(item.run.elapsed)}`}
+                aria-pressed={item === comparison} onClick={() => setComparisonId(item.id)}>{item.label}</button>)}
+            </div>
+          </div> : <span className="run-compare run-compare-empty">No comparison yet <Help>Finish a run or import reference splits (More → History) to see your pace.</Help></span>}
+          {active && <button type="button" className="run-reset danger" onClick={() => {if (confirm('Reset the current attempt?')) onAction('reset');}}>Reset</button>}
         </div>
         {logNotice && <small role="status">{logNotice}</small>}
         {!isTauri() && upcomingZonedChoices.length > 0 && <div className="sim-zone-pills" role="group" aria-label="Simulate entering a location">

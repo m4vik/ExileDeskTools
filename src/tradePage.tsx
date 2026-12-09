@@ -67,6 +67,14 @@ function TradeDock() {
   const [pinned, setPinnedState] = useState(storedPinned);
   const [error, setError] = useState('');
   const last = useRef('');
+  const pinnedRef = useRef(pinned);
+  const pinBusy = useRef(false);
+  // The page's pin follows the window: saved for the next start, mirrored in a ref for the poll.
+  function adoptPinned(next: boolean) {
+    pinnedRef.current = next;
+    setPinnedState(next);
+    try { localStorage.setItem(PIN_KEY, next ? '1' : '0'); } catch { /* ignore */ }
+  }
 
   // Where the dock is, in physical pixels of the window's client area, and whether it may show.
   const measure = useCallback(() => {
@@ -93,7 +101,11 @@ function TradeDock() {
     let alive = true;
     (async () => {
       try {
-        await call<TradeState>('trade_pin', {pinned});
+        // A running Trade knows where it is (closing its own window docks it back): follow it.
+        // Otherwise apply the saved choice before it starts.
+        const now = await call<TradeState>('trade_state');
+        if (now.running) adoptPinned(now.pinned);
+        else await call<TradeState>('trade_pin', {pinned});
         const s = await call<TradeState>('trade_start');
         if (alive) setState(s);
       } catch (e) { if (alive) setError(String(e)); }
@@ -108,7 +120,13 @@ function TradeDock() {
     // Poll: the window appears seconds after launch, and modal dialogs open without an event we can hear.
     const timer = window.setInterval(async () => {
       await sync();
-      try { const s = await call<TradeState>('trade_state'); if (alive) setState(s); } catch { /* ignore */ }
+      try {
+        const s = await call<TradeState>('trade_state');
+        if (!alive) return;
+        setState(s);
+        // Docked back by Exile Desk (the window's close button), or unpinned elsewhere.
+        if (s.running && !pinBusy.current && s.pinned !== pinnedRef.current) { adoptPinned(s.pinned); void sync(true); }
+      } catch { /* ignore */ }
     }, 400);
     return () => {
       alive = false;
@@ -126,9 +144,10 @@ function TradeDock() {
   useLayoutEffect(() => { if (state?.running) void sync(true); }, [state?.running, sync]);
 
   async function setPinned(next: boolean) {
-    setPinnedState(next);
-    try { localStorage.setItem(PIN_KEY, next ? '1' : '0'); } catch { /* ignore */ }
+    adoptPinned(next);
+    pinBusy.current = true;
     try { setState(await call<TradeState>('trade_pin', {pinned: next})); void sync(true); } catch (e) { setError(String(e)); }
+    finally { pinBusy.current = false; }
   }
 
   async function start() {
