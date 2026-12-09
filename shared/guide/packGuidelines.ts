@@ -11,9 +11,16 @@ export const PACK_GUIDELINES = `# Exile Desk guide pack — authoring rules
 You write ONE JSON file in the format "${PACK_FORMAT}" for Exile Desk, a Path of Exile 2 campaign companion.
 The app shows hints in bars over the game for the zone the player is in (read from the game's Client.txt).
 
+For a timer or speedrun route, put the ordered splits in routes[].steps. "zone" is the DESTINATION that triggers
+the split. For an unknown destination, leave it "" to split manually. For manual Act 5/6 milestones prefix the name
+with "Act 5" or "Act 6". Each route needs a unique name. Pack import adds a preset under Campaign → Route.
+In generic.zones, "zone" instead names the place where the player reads the hint. For a confirmed reward,
+include text, kind, optional quest name, scope ("optional", "story" or "league"), permanent (boolean) and source URL.
+If a reward or destination for 1.0 lacks a source, omit it. Never fabricate Client.txt ids, quest names or values.
+
 ## Two layers
 - generic: campaign hints for EVERY build (what to do in a zone, rewards, how to read the map). The app
-  already ships a full generic route; a pack only adds to it or replaces parts of it.
+  ships the Acts 1–4 guide and empty Act 5/6 sections. Packs can add or replace hints in any act.
 - builds: what changes because of the build (gems, supports, gear, breakpoints, vendor regex, boss tactics).
   A build NEVER repeats generic route steps ("kill the boss, take the waypoint"): the generic layer shows them.
 
@@ -22,8 +29,9 @@ The app shows hints in bars over the game for the zone the player is in (read fr
   "format": "${PACK_FORMAT}",
   "id": "lowercase-id",                 // a-z 0-9 . _ - ; stable: re-importing the same id replaces the pack
   "name": "Human readable name",
-  "author": "…", "version": "1", "patch": "0.5.5", "updated": "YYYY-MM-DD", "source": "https://…",
+  "author": "…", "version": "1", "patch": "1.0.0", "updated": "YYYY-MM-DD", "source": "https://…",
   "description": "one line",
+  "routes": [{"name": "My Act 5", "steps": [{"name": "Act 5 · Manual template", "zone": "", "hint": "Split manually."}]}],
   "generic": { "zones": [ ZonePatch, … ] },   // optional
   "builds": [ Build, … ],                      // optional
   "entities": { "kind:slug": Entity, … }       // optional, tooltips for [[kind:slug]] markup
@@ -40,7 +48,7 @@ ZonePatch: {"act": "act1", "zone": "The Grelwood", "areaId": "G1_4", "visit": 2,
 Build ("${BUILD_FORMAT}"; "format" may be left out inside a pack):
 {
   "id": "my-build", "name": "…", "className": "Sorceress", "ascendancy": "Stormweaver",
-  "author": "…", "source": "https://mobalytics.gg/…", "patch": "0.5.5", "updated": "YYYY-MM-DD",
+  "author": "…", "source": "https://mobalytics.gg/…", "patch": "1.0.0", "updated": "YYYY-MM-DD",
   "summary": "one line: what the build is and what it needs from the campaign",
   "acts": {"act1": {"summary": "…", "notes": ["…"], "tree": "passive path"}},
   "zones": {"The Riverbank": {"gems": ["Uncut Skill Gem (Lv 1) → Ice Nova"], "notes": ["…"], "regex": [{"label": "…", "regex": "…"}]}},
@@ -56,7 +64,8 @@ Build ("${BUILD_FORMAT}"; "format" may be left out inside a pack):
                         "targets": {"act1": [["Main skill", "Support 1", "Support 2"]]},
                         "swaps": {"act1": ["what moves where", "what to look for on the weapon"]}}}
 }
-Act ids: act1, act2, act3, act4, act5, act6, interlude1, interlude2, interlude3 (loadouts may also use "interlude").
+Campaign acts: act1 through act6. Acts 5 and 6 are empty templates until sourced.
+Ignore retired Interlude quests; never move them to these acts just because a level or name is similar.
 
 ## Rules
 1. Output ONLY the JSON (no comments, no trailing commas). Validate it (MCP validate_pack, or import it in the app) and fix every error.

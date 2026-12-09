@@ -101,7 +101,10 @@ export function zoneHints(request: HintRequest): Hint[] {
     const note = /^(?:Tip|Warning|Note):\s*/i.exec(text);
     hints.push(note ? {layer: 'generic', kind: 'note', text: text.slice(note[0].length)} : {layer: 'generic', kind: 'step', text});
   }
-  for (const reward of location?.zone.rewards ?? []) hints.push({layer: 'generic', kind: 'reward', text: reward.text});
+  for (const reward of location?.zone.rewards ?? []) {
+    const labels = [reward.scope, reward.permanent ? 'permanent' : undefined].filter(Boolean).join(' · ');
+    hints.push({layer: 'generic', kind: 'reward', text: [reward.quest, reward.text, labels].filter(Boolean).join(' · ')});
+  }
   for (const cue of location?.zone.cues ?? []) hints.push({layer: 'generic', kind: 'note', text: cue});
 
   if (!build) return hints;

@@ -2,8 +2,7 @@
 
 **Where:** Exile Desk → In game → **Campaign**.
 
-A guide and a speedrun timer in one. It follows your run through the route to the Atlas (acts 1–4, the
-interludes and the path into endgame), tells you what to do in each zone, which rewards are there, and
+A guide and a speedrun timer in one. It follows your run through Acts 1–4 and the manual Act 5 and Act 6 templates, tells you what to do in each zone, which rewards are there, and
 times every step.
 
 ![A run in progress](img/campaign-running.png)
@@ -12,7 +11,7 @@ times every step.
 
 1. **Connect the game**: Exile Desk finds your `Client.txt` log (Find automatically, or set the path in
    Settings → Game log). Zone changes and your level come from that log.
-2. **Pick a route**: the full campaign, a single act, the interludes, or a short drill (Grelwood).
+2. **Pick a route**: the full campaign, a single act, an imported pack route, or a short drill (Grelwood).
 3. **Start run**. The timer starts when you enter the first zone, and each zone change splits
    automatically when it matches the next step.
 

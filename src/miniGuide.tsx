@@ -7,7 +7,7 @@ import {stepHere} from '../shared/guide/position';
 import {useCampaignPosition} from './campaignPosition';
 import {BuildZoneLines} from './buildNow';
 
-const names:Record<ActId,string>={act1:'Act I',act2:'Act II',act3:'Act III',act4:'Act IV',interlude:'Interludes',act56:'Acts V–VI',custom:'Route'};
+const names:Record<ActId,string>={act1:'Act I',act2:'Act II',act3:'Act III',act4:'Act IV',interlude:'Interludes',act5:'Act V',act6:'Act VI',custom:'Route'};
 function area(raw:string){const first=raw.split('|')[0].trim();return zones[first as keyof typeof zones]??first}
 
 export function MiniGuide({steps,defaults,index,observed,finished,logStatus,onSplit}:{steps:Step[];defaults:Step[];index:number;observed:string;finished:boolean;logStatus?:string;onSplit?:()=>void}){
@@ -33,7 +33,7 @@ export function MiniGuide({steps,defaults,index,observed,finished,logStatus,onSp
  const i=Math.max(0,Math.min(browse??live,route.length-1)), step=route[i];
  if(!step)return <p>No campaign route selected.</p>;
  const act=tags[i], groups=Array.from(new Set(tags)), group=groups.indexOf(act);
- const here=area(sources[i]);
+ const here=area(sources[i]) || step.name;
  const matched=defaults.find(s=>s.name===step.name && s.zone===step.zone);
  const brief=step.mini || matched?.mini;
  const target=area(step.zone);

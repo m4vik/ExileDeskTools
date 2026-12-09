@@ -67,7 +67,7 @@ export const iceNovaStages: LevelingStage[] = [
     tree: 'After Climate Change move through Roil to Echoing Frost / Thunder / Flames and Hastening Barrier. Pick up INT on the way for Ice Nova and Frost Wall levels.',
   },
   {
-    title: 'Interludes',
+    title: 'Early Access archive · Interludes',
     act: 'interlude',
     summary: '100 Spirit after Lythara unlocks a second permanent reservation.',
     actions: [

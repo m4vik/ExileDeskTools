@@ -77,7 +77,7 @@ const tools: Tool[] = [
   {
     name: 'get_generic_hints',
     description: 'The built-in generic hints (steps, cues, rewards) for an act or a zone, so a pack does not repeat them.',
-    inputSchema: {type: 'object', properties: {act: {type: 'string', description: 'act1…act4, interludes'}, zone: {type: 'string', description: 'English zone name (substring match)'}}},
+    inputSchema: {type: 'object', properties: {act: {type: 'string', description: 'act1…act6'}, zone: {type: 'string', description: 'English zone name (substring match)'}}},
     run: args => {
       const act = typeof args.act === 'string' ? args.act : '';
       const zone = typeof args.zone === 'string' ? args.zone.toLowerCase() : '';
@@ -98,7 +98,7 @@ const tools: Tool[] = [
         ok: result.ok,
         errors: result.ok ? [] : result.errors,
         warnings: result.warnings,
-        ...(result.ok ? {summary: {id: result.pack.id, name: result.pack.name, builds: result.pack.builds?.map(b => b.name) ?? [], genericZones: result.pack.generic?.zones.length ?? 0}} : {}),
+        ...(result.ok ? {summary: {id: result.pack.id, name: result.pack.name, builds: result.pack.builds?.map(b => b.name) ?? [], genericZones: result.pack.generic?.zones.length ?? 0, routes: result.pack.routes?.map(r => r.name) ?? []}} : {}),
       }, !result.ok);
     },
   },
@@ -136,7 +136,7 @@ const tools: Tool[] = [
       const packs = readdirSync(dir).filter(name => name.toLowerCase().endsWith('.json')).map(name => {
         const result = readPack(readFileSync(join(dir, name), 'utf8'), name);
         return result.ok
-          ? {file: name, id: result.pack.id, name: result.pack.name, builds: result.pack.builds?.map(b => b.name) ?? [], genericZones: result.pack.generic?.zones.length ?? 0}
+          ? {file: name, id: result.pack.id, name: result.pack.name, builds: result.pack.builds?.map(b => b.name) ?? [], genericZones: result.pack.generic?.zones.length ?? 0, routes: result.pack.routes?.map(r => r.name) ?? []}
           : {file: name, invalid: formatIssues(result.errors, 5)};
       });
       return text({dir, packs});

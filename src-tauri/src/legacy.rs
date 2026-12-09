@@ -6,7 +6,7 @@ use std::{collections::BTreeMap,fs,path::Path};
 
 fn step(line:&str)->Step{
  let (zone,hint)=line.split_once('|').unwrap_or(("",line));
- Step{pob_actions:None,name:if zone.trim().is_empty(){hint.trim()}else{zone.trim()}.into(),zone:zone.trim().into(),hint:hint.trim().into()}
+ Step{mini:None,pob_actions:None,name:if zone.trim().is_empty(){hint.trim()}else{zone.trim()}.into(),zone:zone.trim().into(),hint:hint.trim().into()}
 }
 fn hash(text:&str)->String{format!("{:X}",Sha256::digest(text.as_bytes()))}
 fn ms(text:&str)->Option<u64>{

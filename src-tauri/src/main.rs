@@ -27,7 +27,11 @@ mod zones;
 mod widescreen;
 
 #[derive(Default,Clone,Serialize,Deserialize)]
-struct Step { name:String,zone:String,hint:String, #[serde(default,rename="pobActions",skip_serializing_if="Option::is_none")] pob_actions:Option<serde_json::Value> }
+struct Step {
+ name:String, zone:String, hint:String,
+ #[serde(default,skip_serializing_if="Option::is_none")] mini:Option<String>,
+ #[serde(default,rename="pobActions",skip_serializing_if="Option::is_none")] pob_actions:Option<serde_json::Value>,
+}
 #[derive(Default,Clone,Serialize,Deserialize)]
 #[serde(rename_all="camelCase")]
 struct Run {

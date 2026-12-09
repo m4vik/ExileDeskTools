@@ -46,7 +46,7 @@ export function gemActForLevel(level: number, gemName: string): number {
   if (level <= 8) return 2;
   if (level <= 12) return 3;
   if (level <= 15) return 4;
-  return 5; // Interludes / Endgame
+  return 5; // Late progression
 }
 
 export function parsePobBuildXml(xml: string): PobBuildProfile {

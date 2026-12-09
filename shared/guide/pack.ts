@@ -44,6 +44,11 @@ export type GenericZonePatch = {
   next?: string;
 };
 
+export type PackRoute = {
+  name: string;
+  steps: {name: string; zone: string; hint: string; mini?: string}[];
+};
+
 export type GuidePack = {
   format: typeof PACK_FORMAT;
   id: string;
@@ -55,6 +60,7 @@ export type GuidePack = {
   source?: string;
   description?: string;
   generic?: {zones: GenericZonePatch[]};
+  routes?: PackRoute[];
   builds?: BuildGuide[];
   entities?: EntityCatalog;
 };
@@ -64,7 +70,8 @@ export type PackResult =
   | {ok: true; pack: GuidePack; warnings: PackIssue[]}
   | {ok: false; errors: PackIssue[]; warnings: PackIssue[]};
 
-export const ACT_IDS = ['act1', 'act2', 'act3', 'act4', 'act5', 'act6', 'interlude1', 'interlude2', 'interlude3', 'interlude', 'interludes', 'endgame'];
+export const ACT_IDS = ['act1', 'act2', 'act3', 'act4', 'act5', 'act6', 'endgame'];
+const legacyAct = (act: string) => /^interlude(?:[123]|s)?$/.test(act);
 export const REWARD_KINDS: RewardKind[] = ['skill', 'spirit', 'resist', 'ascendancy', 'life', 'charm', 'weapon-set', 'other'];
 const ACT_NAMES: Record<string, string> = {act5: 'Act 5', act6: 'Act 6', interlude1: 'Interlude 1', interlude2: 'Interlude 2', interlude3: 'Interlude 3'};
 const MAX_LINE = 400;
@@ -101,7 +108,9 @@ class Checker {
       return undefined;
     }
     if (typeof value !== 'string') {this.error(path, `must be a string, got ${typeOf(value)}.`); return undefined;}
-    return value.trim() || undefined;
+    const trimmed = value.trim();
+    if (!trimmed && required) this.error(path, 'is required (a non-empty string).');
+    return trimmed || undefined;
   }
 
   num(value: unknown, path: string): number | undefined {
@@ -128,7 +137,8 @@ class Checker {
 
   act(value: unknown, path: string): string | undefined {
     const act = this.str(value, path);
-    if (act && !ACT_IDS.includes(act) && !this.route?.acts.some(a => a.id === act)) {
+    if (act && legacyAct(act)) this.warn(path, 'legacy Interlude from Early Access; excluded from the built-in 1.0 route.');
+    else if (act && !ACT_IDS.includes(act) && !this.route?.acts.some(a => a.id === act)) {
       this.warn(path, `"${act}" is not a known act id (${ACT_IDS.slice(0, 9).join(', ')}).`);
     }
     return act;
@@ -294,7 +304,22 @@ function checkGeneric(c: Checker, raw: unknown, path: string): GenericZonePatch[
         if (!isRecord(r)) {c.error(rp, 'must be an object {kind, text}.'); return [];}
         const text = c.str(r.text, rp + '.text', true);
         const kind = REWARD_KINDS.includes(r.kind as RewardKind) ? r.kind as RewardKind : (c.warn(rp + '.kind', `"${String(r.kind)}" is not one of ${REWARD_KINDS.join(', ')}; "other" is used.`), 'other');
-        return text ? [{kind, text}] : [];
+        if (!text) return [];
+        const reward: ZoneReward = {kind, text};
+        const quest = c.str(r.quest, rp + '.quest');
+        if (quest) reward.quest = quest;
+        if (r.scope !== undefined) {
+          if (r.scope === 'optional' || r.scope === 'story' || r.scope === 'league') reward.scope = r.scope;
+          else c.error(rp + '.scope', 'must be "optional", "story" or "league".');
+        }
+        if (r.permanent !== undefined) {
+          if (typeof r.permanent === 'boolean') reward.permanent = r.permanent;
+          else c.error(rp + '.permanent', 'must be a boolean.');
+        }
+        const source = c.str(r.source, rp + '.source');
+        if (source && /^https?:\/\//i.test(source)) reward.source = source;
+        else if (source) c.error(rp + '.source', 'must be an HTTP(S) source URL.');
+        return [reward];
       });
     }
     if (!steps?.length && !cues?.length && !rewards?.length && mode !== 'replace') c.warn(at, 'has no steps, cues or rewards.');
@@ -332,13 +357,47 @@ function checkEntities(c: Checker, raw: unknown, path: string): EntityCatalog | 
   return out;
 }
 
+function checkRoutes(c: Checker, value: unknown): PackRoute[] | undefined {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) {c.error('$.routes', 'must be an array of named routes.'); return;}
+  const routes: PackRoute[] = [];
+  const names = new Set<string>();
+  value.forEach((route, i) => {
+    const at = `$.routes[${i}]`;
+    if (!isRecord(route)) {c.error(at, 'must be an object with name and steps.'); return;}
+    c.unknownKeys(route, ['name', 'steps'], at);
+    const name = c.str(route.name, at + '.name', true);
+    if (name && names.has(name)) c.error(at + '.name', 'must be unique within the pack.');
+    if (name) names.add(name);
+    if (!Array.isArray(route.steps) || !route.steps.length) {
+      c.error(at + '.steps', 'must be a non-empty array in timer order.');
+      return;
+    }
+    const steps: PackRoute['steps'] = [];
+    route.steps.forEach((step, j) => {
+      const field = `${at}.steps[${j}]`;
+      if (!isRecord(step)) {c.error(field, 'must be a step object.'); return;}
+      c.unknownKeys(step, ['name', 'zone', 'hint', 'mini'], field);
+      const stepName = c.str(step.name, field + '.name', true);
+      // An explicit empty zone is a manual milestone. Missing the key is usually an authoring error.
+      if (typeof step.zone !== 'string') {c.error(field + '.zone', 'use an English destination, area id, or "" for manual split.'); return;}
+      const zone = step.zone.trim();
+      const hint = c.str(step.hint, field + '.hint') ?? '';
+      const mini = c.str(step.mini, field + '.mini');
+      if (stepName) steps.push({name: stepName, zone, hint, ...(mini ? {mini} : {})});
+    });
+    if (name) routes.push({name, steps});
+  });
+  return routes;
+}
+
 export type ValidateOptions = {route?: GenericRoute | null};
 
 /** Checks a parsed pack. On success the pack is normalised: builds go through the build importer. */
 export function validatePack(raw: unknown, options: ValidateOptions = {}): PackResult {
   const c = new Checker(options.route);
   if (!isRecord(raw)) {c.error('$', 'the file must be a JSON object.'); return {ok: false, errors: c.errors, warnings: c.warnings};}
-  c.unknownKeys(raw, ['format', 'id', 'name', 'author', 'version', 'patch', 'updated', 'source', 'description', 'generic', 'builds', 'entities'], '$');
+  c.unknownKeys(raw, ['format', 'id', 'name', 'author', 'version', 'patch', 'updated', 'source', 'description', 'generic', 'builds', 'entities', 'routes'], '$');
   if (raw.format !== PACK_FORMAT) c.error('$.format', `must be "${PACK_FORMAT}".`);
   const name = c.str(raw.name, '$.name', true);
   const rawId = c.str(raw.id, '$.id');
@@ -348,12 +407,13 @@ export function validatePack(raw: unknown, options: ValidateOptions = {}): PackR
     const value = c.str(raw[field], '$.' + field);
     if (value) meta[field] = value;
   }
+  const routes = checkRoutes(c, raw.routes);
   const generic = raw.generic === undefined ? undefined : checkGeneric(c, raw.generic, '$.generic');
   if (raw.builds !== undefined && !Array.isArray(raw.builds)) c.error('$.builds', 'must be an array of builds.');
   const rawBuilds = Array.isArray(raw.builds) ? raw.builds : [];
   rawBuilds.forEach((build, i) => checkBuild(c, build, `$.builds[${i}]`));
   const entities = checkEntities(c, raw.entities, '$.entities');
-  if (!generic?.length && !rawBuilds.length && !Object.keys(entities ?? {}).length) c.error('$', 'the pack has no generic hints, builds or entities.');
+  if (!routes?.length && !generic?.length && !rawBuilds.length && !Object.keys(entities ?? {}).length) c.error('$', 'the pack has no routes, generic hints, builds or entities.');
   if (c.errors.length || !name) return {ok: false, errors: c.errors, warnings: c.warnings};
 
   const id = rawId || slug(name) || 'pack';
@@ -369,6 +429,7 @@ export function validatePack(raw: unknown, options: ValidateOptions = {}): PackR
   });
   if (c.errors.length) return {ok: false, errors: c.errors, warnings: c.warnings};
   const pack: GuidePack = {format: PACK_FORMAT, id, name, ...meta};
+  if (routes?.length) pack.routes = routes;
   if (generic?.length) pack.generic = {zones: generic};
   if (builds.length) pack.builds = builds;
   if (entities && Object.keys(entities).length) pack.entities = entities;
@@ -419,6 +480,7 @@ export function applyGeneric(route: GenericRoute, patches: readonly GenericZoneP
   if (!patches.length) return route;
   const acts: GuideAct[] = route.acts.map(act => ({...act, zones: act.zones.map(zone => ({...zone}))}));
   for (const patch of patches) {
+    if (patch.act && legacyAct(patch.act) && !acts.some(a => legacyAct(a.id))) continue;
     const hits: ZoneGuide[] = [];
     for (const act of acts) {
       if (patch.act && !sameAct(act.id, patch.act)) continue;
@@ -449,6 +511,8 @@ export function applyGeneric(route: GenericRoute, patches: readonly GenericZoneP
         if (patch.cues) zone.cues = dedupe([...(zone.cues ?? []), ...patch.cues]);
         if (patch.rewards) zone.rewards = [...(zone.rewards ?? []), ...patch.rewards.filter(r => !zone.rewards?.some(o => o.text === r.text))];
       }
+      if (patch.areaId) zone.areaId = patch.areaId;
+      if (patch.town !== undefined) zone.town = patch.town;
       if (patch.areaLevel !== undefined) zone.areaLevel = patch.areaLevel;
       if (patch.next) zone.next = patch.next;
     }
@@ -461,13 +525,21 @@ export function genericToPatches(route: GenericRoute): GenericZonePatch[] {
   const seen = new Map<string, number>();
   const all = route.acts.flatMap(act => act.zones.map(zone => ({act, zone})));
   const count = new Map<string, number>();
-  for (const {zone} of all) count.set(zone.zone, (count.get(zone.zone) ?? 0) + 1);
+  const visitKey = (act: GuideAct, zone: ZoneGuide) => JSON.stringify([act.id, zone.zone]);
+  for (const {act, zone} of all) {
+    const id = visitKey(act, zone);
+    count.set(id, (count.get(id) ?? 0) + 1);
+  }
   return all.map(({act, zone}) => {
-    const visit = (seen.get(zone.zone) ?? 0) + 1;
-    seen.set(zone.zone, visit);
+    const id = visitKey(act, zone);
+    const visit = (seen.get(id) ?? 0) + 1;
+    seen.set(id, visit);
     const patch: GenericZonePatch = {act: act.id, zone: zone.zone};
     if (zone.areaId) patch.areaId = zone.areaId;
-    if ((count.get(zone.zone) ?? 0) > 1) patch.visit = visit;
+    if (zone.areaLevel !== undefined) patch.areaLevel = zone.areaLevel;
+    if (zone.town !== undefined) patch.town = zone.town;
+    if (zone.next) patch.next = zone.next;
+    if ((count.get(id) ?? 0) > 1) patch.visit = visit;
     patch.mode = 'replace';
     patch.steps = [...zone.steps];
     if (zone.cues?.length) patch.cues = [...zone.cues];
@@ -487,9 +559,10 @@ export function exportBuild(build: BuildGuide): Record<string, unknown> {
   return clean;
 }
 
-export function makePack(meta: {id: string; name: string} & Partial<Omit<GuidePack, 'format' | 'generic' | 'builds'>>, parts: {generic?: GenericZonePatch[]; builds?: BuildGuide[]; entities?: EntityCatalog}) {
+export function makePack(meta: {id: string; name: string} & Partial<Omit<GuidePack, 'format' | 'generic' | 'builds'>>, parts: {generic?: GenericZonePatch[]; builds?: BuildGuide[]; entities?: EntityCatalog; routes?: PackRoute[]}) {
   return {
     format: PACK_FORMAT, ...meta,
+    ...(parts.routes?.length ? {routes: parts.routes} : {}),
     ...(parts.generic?.length ? {generic: {zones: parts.generic}} : {}),
     ...(parts.builds?.length ? {builds: parts.builds.map(exportBuild)} : {}),
     ...(parts.entities && Object.keys(parts.entities).length ? {entities: parts.entities} : {}),
@@ -517,24 +590,28 @@ export const EXAMPLE_BUILD = {
   gemPlan: {points: [{zone: 'The Riverbank', actions: [{source: 'Bloated Miller · Uncut Skill Gem (Lv 1)', gem: 'Ice Nova', kind: 'Skill', level: 1}]}]},
 } as const;
 
-/** Example generic patches: a tip added to a known zone, and a zone the route does not have yet. */
+/** Example generic patches including a repeated town visit. */
 export const EXAMPLE_GENERIC: GenericZonePatch[] = [
   {act: 'act1', zone: 'The Grelwood', mode: 'add', steps: ['Tip: your own advice for this zone, one action per line.']},
   {act: 'act1', zone: 'Clearfell Encampment', visit: 2, mode: 'add', steps: ['Only on the second visit: talk to [[npc:renly|Renly]] before leaving.']},
-  {act: 'act5', zone: 'New Zone Name', areaId: 'G5_1', steps: ['First thing to do here.'], cues: ['How to read the map layout.']},
 ];
 
 /** A small pack that shows every part: generic additions and one build. For prompts and the MCP server. */
-export function examplePack(patch = '0.5.5') {
+const EXAMPLE_ROUTES: PackRoute[] = [{name: 'Acts 5–6 · authoring template', steps: [
+  {name: 'Act 5 · Manual template', zone: '', hint: 'Replace with a confirmed destination or split manually after Act 5.'},
+  {name: 'Act 6 · Manual template', zone: '', hint: 'Replace with a confirmed destination or split manually after Act 6.'},
+]}];
+
+export function examplePack(patch = '1.0.0') {
   return {format: PACK_FORMAT, id: 'my-pack', name: 'My hints and builds', author: 'your name', version: '1', patch,
-    generic: {zones: EXAMPLE_GENERIC}, builds: [EXAMPLE_BUILD]};
+    routes: EXAMPLE_ROUTES, generic: {zones: EXAMPLE_GENERIC}, builds: [EXAMPLE_BUILD]};
 }
 
 /** The editable template: every generic zone of the route plus one example build. */
 export function packTemplate(route: GenericRoute) {
   return makePack({id: 'my-pack', name: 'My hints and builds', author: 'your name', version: '1', patch: route.patch,
     description: 'Delete what you do not change. Generic zones use "mode": "replace"; switch to "add" to keep the built-in lines and add yours.'}, {
-    generic: genericToPatches(route),
+    generic: genericToPatches(route), routes: EXAMPLE_ROUTES,
   }) as Record<string, unknown> & {builds?: unknown[]};
 }
 

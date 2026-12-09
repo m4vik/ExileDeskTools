@@ -3,16 +3,13 @@
 // `client_log_drives_the_run_like_the_game`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {actOneRoute} from '../src/actOneRoute.ts';
 import {actTwoRoute} from '../src/actTwoRoute.ts';
-import {actThreeRoute} from '../src/actThreeRoute.ts';
-import {actFourRoute} from '../src/actFourRoute.ts';
 import {interludeRoute} from '../src/interludeRoute.ts';
 import zones from '../shared/campaignZones.json' with {type: 'json'};
 import {createZoneFollower, parseClientLogLine, resolveZoneAdvance, resolveZoneId, shouldAutoStart, tagStepActs} from '../shared/campaignTracker.ts';
 import {zoneMatches} from '../shared/campaignZoneMatch.ts';
 
-const FULL = [...actOneRoute, ...actTwoRoute, ...actThreeRoute, ...actFourRoute, ...interludeRoute];
+import {FULL_CAMPAIGN_STEPS as FULL} from '../src/campaignPresets.ts';
 const t = '2026/12/09 10:00:00 123456 abc [DEBUG Client 7]';
 const i = '2026/12/09 10:00:00 123456 abc [INFO Client 7]';
 
@@ -37,7 +34,7 @@ test('every zoned step of the built-in route matches a Client.txt area ID', () =
 test('acts are detected in order over the full route', () => {
   const acts = tagStepActs(FULL);
   const order = acts.filter((act, n) => act !== acts[n - 1]);
-  assert.deepEqual(order, ['act1', 'act2', 'act3', 'act4', 'interlude']);
+  assert.deepEqual(order, ['act1', 'act2', 'act3', 'act4', 'act5', 'act6']);
   assert.equal(acts.length, FULL.length);
 });
 

@@ -10,21 +10,21 @@ import {
   type ActId,
   type ActSummary,
 } from '../shared/campaignTracker';
-import {actFiveSixTemplate} from './actFiveSixRoute';
+import {actFiveTemplate, actSixTemplate} from './actFiveSixRoute';
 import {actFourRoute} from './actFourRoute';
 import {actOneRoute, displayZone} from './actOneRoute';
 import {actThreeRoute} from './actThreeRoute';
 import {actTwoRoute} from './actTwoRoute';
 import {BuildImport} from './buildImport';
 import {BuildProfilePanel} from './buildProfile';
-import {starterPicked, useGuideState} from './guideStore';
+import {useGuideData, starterPicked, useGuideState} from './guideStore';
 import {stripStarterHint} from '../shared/starterGate';
 import {BuildZoneLines} from './buildNow';
 import {startOf} from './campaignPosition';
 import {CurrencyIcon} from './currencyArt';
 import {StepKindIcon, StepKindLabel} from './gameIcons';
 import {HudStepHint} from './hudStepHint';
-import {interludeRoute} from './interludeRoute';
+import {DEFAULT_CAMPAIGN_BUILD, FULL_CAMPAIGN_STEPS} from './campaignPresets';
 import {
   broadcast,
   call,
@@ -49,13 +49,7 @@ import {EmptyState, Help} from './ui/components';
 import {UiIcon} from './ui/icons';
 import './campaign.css';
 
-const earlyActs = [actOneRoute,actTwoRoute,actThreeRoute,actFourRoute];
-export const campaignVersions = {
-  "0.5.5": {available:true, acts:[...earlyActs,interludeRoute]},
-  "1.0-preview": {available:false, acts:[...earlyActs,actFiveSixTemplate]},
-} as const;
-export const activeCampaignVersion = "0.5.5";
-export const FULL_CAMPAIGN_STEPS: Step[] = campaignVersions[activeCampaignVersion].acts.flat();
+export {FULL_CAMPAIGN_STEPS} from './campaignPresets';
 
 const ROUTE_PRESETS: Array<{
   id: string;
@@ -68,8 +62,8 @@ const ROUTE_PRESETS: Array<{
   {
     id: 'full',
     label: 'Full campaign',
-    subtitle: 'Acts 1–4 + Interludes',
-    build: 'Campaign to Atlas · 0.5.5',
+    subtitle: 'Acts 1–4 · Acts 5–6 manual templates',
+    build: DEFAULT_CAMPAIGN_BUILD,
     icon: 'waystone',
     steps: FULL_CAMPAIGN_STEPS,
   },
@@ -106,12 +100,12 @@ const ROUTE_PRESETS: Array<{
     steps: actFourRoute,
   },
   {
-    id: 'interlude',
-    label: 'Interludes',
-    subtitle: 'Tavakai → Atlas',
-    build: 'Interludes · Tavakai → Atlas · 0.5.5',
-    icon: 'divine',
-    steps: interludeRoute,
+    id: 'act5', label: 'Act 5', subtitle: 'Manual template',
+    build: 'Act 5 · 1.0 template', icon: 'divine', steps: actFiveTemplate,
+  },
+  {
+    id: 'act6', label: 'Act 6', subtitle: 'Manual template',
+    build: 'Act 6 · 1.0 template', icon: 'chaos', steps: actSixTemplate,
   },
   {
     id: 'drill',
@@ -120,14 +114,6 @@ const ROUTE_PRESETS: Array<{
     build: 'Act 1 · Grelwood drill',
     icon: 'artificers',
     steps: forestDrill,
-  },
-  {
-    id: 'act56',
-    label: 'Acts 5–6 (1.0)',
-    subtitle: 'Template for release',
-    build: 'Acts 5–6 · 1.0 template',
-    icon: 'chaos',
-    steps: actFiveSixTemplate,
   },
 ];
 
@@ -221,6 +207,11 @@ export function CampaignTracker({
   const [detailView, setDetailView] = useState<'steps' | 'zones'>('steps');
   // Starter tips in a step's tooltip only when a starter build is picked on the Builds tab.
   const guideOn = starterPicked(useGuideState());
+  const guideData = useGuideData();
+  const presets = useMemo(() => [...ROUTE_PRESETS, ...(guideData?.timerRoutes ?? []).map(route => ({
+    id: 'pack:' + route.key, label: route.name, subtitle: route.pack, build: route.pack + ' · ' + route.name,
+    icon: 'waystone', steps: route.steps,
+  }))], [guideData]);
   // Locations whose open state the player flipped: finished ones start folded, the rest open.
   const [toggledBlocks, setToggledBlocks] = useState<Set<string>>(new Set());
   const toggleBlock = (key: string) => setToggledBlocks(current => {
@@ -570,10 +561,10 @@ export function CampaignTracker({
             <h2>Route</h2>
           </div>
           <div className="route-preset-grid">
-            {ROUTE_PRESETS.map(preset => {
+            {presets.map(preset => {
               const isActivePreset = build === preset.build && steps.length === preset.steps.length;
               return (
-                <button key={preset.id} type="button" disabled={preset.id === "act56" && !campaignVersions["1.0-preview"].available} aria-pressed={isActivePreset}
+                <button key={preset.id} type="button" aria-pressed={isActivePreset}
                   className={`route-preset-card ${isActivePreset ? 'on' : ''}`} onClick={() => onGuard(() => selectPreset(preset))}>
                   <CurrencyIcon id={preset.icon} size={30} />
                   <span className="route-preset-body">

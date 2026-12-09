@@ -46,17 +46,5 @@
     "zoneId": "g4_4_2",
     "description": "Complete 3 tests for Tattoos: Tawhoa (Dex/Lightning), Tasalio (Int/Cold), Ngamahu (Str/Fire)",
     "reward": "Permanent attribute/resistance choice"
-  },
-  {
-    "zone": "The Khari Crossing",
-    "zoneId": "p2_1",
-    "description": "Activate Wayfinder's Seal, find Skullmaw Stairway, take Molten One's Gift",
-    "reward": "+5% Maximum Life"
-  },
-  {
-    "zone": "Kriar Village",
-    "zoneId": "p3_2",
-    "description": "Kill Lythara, the Wayward Spear",
-    "reward": "+40 Spirit"
   }
 ]

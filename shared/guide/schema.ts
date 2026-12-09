@@ -16,7 +16,14 @@ export type GuideActId = 'act1' | 'act2' | 'act3' | 'act4' | 'act5' | 'act6' | '
 
 export type RewardKind = 'skill' | 'spirit' | 'resist' | 'ascendancy' | 'life' | 'charm' | 'weapon-set' | 'other';
 
-export type ZoneReward = {kind: RewardKind; text: string};
+export type ZoneReward = {
+  kind: RewardKind;
+  text: string;
+  quest?: string;
+  scope?: 'optional' | 'story' | 'league';
+  permanent?: boolean;
+  source?: string;
+};
 
 export type ZoneGuide = {
   /** Client.txt area name or id; `a|b` lists aliases. */

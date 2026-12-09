@@ -10,7 +10,7 @@ const ACT_LABELS: Record<number, string> = {
   2: 'Act 2',
   3: 'Act 3',
   4: 'Act 4',
-  5: 'Interludes / Endgame',
+  5: 'Late progression',
 };
 
 const fmt = (n: number) => Math.round(n).toLocaleString('en');

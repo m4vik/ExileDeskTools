@@ -4,7 +4,24 @@
   "name": "My hints and builds",
   "author": "your name",
   "version": "1",
-  "patch": "0.5.5",
+  "patch": "1.0.0",
+  "routes": [
+    {
+      "name": "Acts 5–6 · authoring template",
+      "steps": [
+        {
+          "name": "Act 5 · Manual template",
+          "zone": "",
+          "hint": "Replace with a confirmed destination or split manually after Act 5."
+        },
+        {
+          "name": "Act 6 · Manual template",
+          "zone": "",
+          "hint": "Replace with a confirmed destination or split manually after Act 6."
+        }
+      ]
+    }
+  ],
   "generic": {
     "zones": [
       {
@@ -22,17 +39,6 @@
         "mode": "add",
         "steps": [
           "Only on the second visit: talk to [[npc:renly|Renly]] before leaving."
-        ]
-      },
-      {
-        "act": "act5",
-        "zone": "New Zone Name",
-        "areaId": "G5_1",
-        "steps": [
-          "First thing to do here."
-        ],
-        "cues": [
-          "How to read the map layout."
         ]
       }
     ]

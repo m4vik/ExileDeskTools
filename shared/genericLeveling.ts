@@ -41,9 +41,9 @@ export const genericStages: LevelingStage[] = [
     tree: '',
   },
   {
-    title: 'Act 4 and interludes',
+    title: 'Act 4',
     act: 'act4',
-    summary: 'Final gear pass before maps. Check resistances and life against the target.',
+    summary: 'Check gear before progressing past Act 4. Check resistances and life against the target.',
     actions: [
       'Check the Character row: resistances and life against the target for this level.',
       'Level targets: Arastas 45; end of Act 4 at 46–48.',

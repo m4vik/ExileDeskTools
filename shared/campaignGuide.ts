@@ -1,3 +1,4 @@
+import {stepHere} from './guide/position.ts';
 import {zoneMatches} from './campaignZoneMatch.ts';
 
 /**
@@ -54,7 +55,6 @@ export const campaignTricks: CampaignTrick[] = [
   s('The Ardura Caravan', 'End of Act 2: relog', 'Wait for the “Talk to Asala…” quest step, then Esc → character select and log back in — no walking to Asala.', {risk: 'Leave too early and the quest won’t update', source: G}),
   s('Temple of Kopec', 'Portal on “wait”', 'After Ketzuli, as soon as Alva says “wait”, open a portal to town — skip the rest of her line.', {source: G}),
   s('The Excavation', 'Excavation: respawn', 'When the quest changes to “Speak to the…”, press Esc → “Resurrect” — skips the cutscene and the walk.', {source: G}),
-  s('The Khari Crossing', 'Molten Gift: respawn', "After taking Molten One's Gift on the stairs, press Esc → “Resurrect” — no walking back.", {source: G}),
   s('Chimeral Wetlands', 'Portal instead of walking through town', 'Activate the waypoint and leave by portal: the town portal lands closer to the NPC you need than the waypoint.', {source: G}),
 
   t('Arastas', 'Stairs by the guards', 'Follow Missionari Lorandis and destroy the shield. The relog-at-the-stairs skip still needs confirming on the current patch.', {source:'https://domistae.github.io/poe2-leveling/poe2_act4_guide.html'}),
@@ -88,13 +88,10 @@ export const campaignTricks: CampaignTrick[] = [
   t('Shrike Island', 'The island is a loop', 'The zone is one big loop — follow it.', {source: G}),
   t('Eye of Hinekora', 'Silent Hall by the edge', 'Silent Hall is usually on the outer edge.', {source: G}),
   t('Heart of the Tribe', "Don't follow checkpoints", 'Checkpoints here lead to dead ends; Tavakai is past them.', {source: G}),
-  t('Kriar Peaks', 'Owls by the edge', 'The way to Etched Ravine is marked by owls on the map edge.', {source: G}),
-  t('Qimah', 'Pillar room', 'The bonus room is along the edge or by the arena entrance/exit.', {source: G}),
 ];
 
 const W = 'https://www.poe2wiki.net/wiki/';
 const D = 'https://poe2db.tw/us/';
-const RUNES = 'Runes of Aldur (league 0.5): ';
 const r = (zone: string, kind: RewardKind, pick: RewardPick, reward: string, task: string, extra: Partial<CampaignReward> = {}): CampaignReward =>
   ({zone, kind, pick, reward, task, ...extra});
 
@@ -139,7 +136,6 @@ export const campaignRewards: CampaignReward[] = [
   r('Aggorat', 'weapon-set', 'core', '2 Weapon Set Passive Skill Points', 'Blood Sacrifice', {note: SPLIT}),
 
   // Act 4
-  r('Kingsmarch', 'passive', 'auto', 'Book of Specialisation', 'Quest Siege of Oriath at the end of the act'),
   r('Isle of Kin', 'item', 'skip', 'Sulphite Potion, Uncut Skill Gem (Level 12)', 'Kill The Blind Beast'),
   r('Shrike Island', 'gem', 'auto', 'Ruby Ring, Uncut Skill Gem (Level 12)', 'Explore the island'),
   r('Whakapanu Island', 'choice', 'core', 'Defence of choice: +30% armour/evasion/ES or a bonus to every defence', 'Kill Great White One (Shark Fin)', {source: D + 'Whakapanu_Island'}),
@@ -151,17 +147,6 @@ export const campaignRewards: CampaignReward[] = [
   r('Trial of the Ancestors', 'ascendancy', 'useful', 'Tattoo of Hinekora', 'Trial of the Ancestors: talk to Matiki after the Siren'),
   r('Ngakanu', 'item', 'skip', 'Kaom\'s Lesson', 'Quest: Tribal Medicine'),
   r('Heart of the Tribe', 'gem', 'auto', 'Uncut Skill Gem (Level 13), 7500 gold', 'Kill Tavakai (Dark Mists)'),
-
-  // Interludes
-  r('Wolvenhold', 'weapon-set', 'core', '2 Weapon Set Passive Skill Points', 'Kill Oswin, the Dread Warden', {note: SPLIT}),
-  r('Kriar Village', 'spirit', 'core', '+40 Spirit', 'Kill Lythara, the Wayward Spear'),
-  r('Howling Caves', 'weapon-set', 'core', '2 Weapon Set Passive Skill Points', 'Kill The Abominable Yeti', {note: SPLIT}),
-  r('Howling Caves', 'passive', 'core', 'Book of Specialisation', 'Quest: Howling Winds'),
-  r('The Khari Crossing', 'life', 'core', '+5% to Maximum Life', 'Molten Shrine: take Molten One\'s Gift'),
-  r('The Khari Crossing', 'passive', 'core', 'Book of Specialisation', 'Quest: Clearing the Way'),
-  r('The Khari Crossing', 'weapon-set', 'core', '2 Weapon Set Passive Skill Points', 'Kill Akthi and Anundr', {note: SPLIT}),
-  r('Qimah', 'choice', 'core', 'Pillar of choice: +5% all resistances, +5 all attributes, +3% speed, etc.', 'Activate one of the Seven Pillars'),
-  r('Sel Khari Sanctuary', 'choice', 'useful', "Two djinn's wishes", 'Djinn coin after Elzarah, the Cobra Lord'),
 
   // Small guaranteed drops: chests, side bosses, map objects (poe2wiki "Points of interest", poe2db).
   r('Clearfell', 'chest', 'skip', 'Uncut Skill Gem (Level 1)', 'Open the Abandoned Stash in Mysterious Campsite', {note: 'Abandoned stash guarded by Rotting Guards', source: W + 'Clearfell'}),
@@ -205,20 +190,8 @@ export const campaignRewards: CampaignReward[] = [
   r('Arastas', 'item', 'useful', '3 Regal Orb + 3 Exalted Orb', 'Ring the Morning Bell (centre) and Evening Bell (east)', {note: 'The most valuable currency in the campaign', source: W + 'Arastas'}),
   r('Arastas', 'gem', 'auto', 'Uncut Skill Gem (Level 12)', 'Kill Torvian', {source: W + 'Arastas'}),
   r('Heart of the Tribe', 'chest', 'skip', 'Rare and magic chests', 'Meeting House', {source: W + 'Heart_of_the_Tribe'}),
-  r('Holten', 'item', 'useful', 'Greater runes for 2046 gold', 'Soul of the Ferryman', {note: 'Guaranteed strongbox by the checkpoint', source: W + 'Holten'}),
-  r('Kriar Peaks', 'item', 'useful', 'Free unique item of your choice', 'Follow the owls to Elder Madox', {note: 'Once per character', source: W + 'Kriar_Peaks'}),
-  r('Ashen Forest', 'gem', 'useful', 'Uncut Skill Gem (Level 13)', 'Click the horned serpent statue (Ancient Monument)', {source: W + 'Ashen_Forest'}),
-  r('Qimah Reservoir', 'item', 'useful', 'Random currency (Regal / Exalted / Vaal)', 'Take the Vial of Sacred Water to 2 Sacred Wells', {source: W + 'Qimah_Reservoir'}),
 
   // Fixed league-mechanic encounters. None gives permanent power, so they are skips on a speedrun.
-  r('Clearfell Encampment', 'league', 'skip', 'Tome of rune forms, 30 Verisium, Verisium Anvil', 'Help Farrow by the camp and activate the Remnant (The Runeseeker)', {note: RUNES + 'unlocks Runeforging, crafting only', source: W + 'The_Runeseeker_(Runes_of_Aldur,_Act_1)'}),
-  r('The Grim Tangle', 'league', 'skip', 'Farrow quest step', 'Decrepit Runestones: touch the stones and summon Farrow', {note: RUNES + 'Runeforging quest', source: W + 'The_Grim_Tangle'}),
-  r('Hunting Grounds', 'league', 'skip', 'Farrow quest step', 'Wild Runestones: touch the stones and summon Farrow', {note: RUNES + 'Runeforging quest', source: W + 'Hunting_Grounds'}),
-  r('Ogham Farmlands', 'league', 'skip', 'Farrow quest step', 'Bared Runestones: touch the stones and summon Farrow', {note: RUNES + 'Runeforging quest', source: W + 'Ogham_Farmlands'}),
-  r('The Grelwood', 'league', 'skip', '30 Verisium + unlocks Runeforging', 'Lost Catacombs: reach the Runic Vault', {detour: 'Lost Catacombs', note: RUNES + 'separate zone, crafting only', source: W + 'Lost_Catacombs'}),
-  r('The Azak Bog', 'league', 'skip', 'Path to the Mystic Refuge', 'Runic Inscriptions: summon Farrow', {note: RUNES + 'leads to unique Runeforging', source: W + 'The_Azak_Bog'}),
-  r('Infested Barrens', 'league', 'skip', 'Unlocks Runeforging of unique items', 'Find the Mystic Refuge (Farrow quest, Act 3)', {detour: 'Mystic Refuge', note: RUNES + 'crafting only', source: W + 'Runeforging'}),
-  r('Kingsmarch', 'league', 'skip', '30 Verisium, Verisium Anvil, alloy recipes', "Collect 4 Torn Map Pieces on the islands, give them to Dannig and blow up the expedition at Plunder's Point", {detour: "Plunder's Point", note: RUNES + 'one attempt, lost on death', source: W + 'The_Runeseeker'}),
   r('Mastodon Badlands', 'league', 'skip', 'Abyss loot, unlocks The Well of Souls quest', 'Guaranteed Abyss', {note: 'Abyss: random reward, needed for desecrate crafting', source: W + 'Mastodon_Badlands'}),
   r('Valley of the Titans', 'league', 'skip', 'Abyss loot and an essence', 'Guaranteed Abyss and essence', {note: 'Random loot', source: W + 'Valley_of_the_Titans'}),
   r('Infested Barrens', 'league', 'skip', 'Abyss loot and a Vaal Beacon', 'Guaranteed Abyss in The Venom Crypts', {detour: 'The Venom Crypts', note: 'You go there for the venom anyway', source: W + 'The_Venom_Crypts'}),
@@ -276,12 +249,7 @@ export function rewardsAt(zone: string) {
 
 /** The area a step is played in: the zone entered by the previous zoned step. */
 export function stepLocations(steps: readonly {zone: string}[], start = 'The Riverbank') {
-  let here = start;
-  return steps.map(step => {
-    const current = here;
-    if (step.zone) here = step.zone;
-    return current;
-  });
+  return stepHere(steps, start);
 }
 
 /** Rewards to show on each step: an area's rewards appear on the first step played there. */

@@ -48,7 +48,7 @@ export const monkStages: LevelingStage[] = [
     variantLevel: 28,
   },
   {
-    title: 'Acts 3–4 and interludes',
+    title: 'Acts 3–4',
     act: 'act3',
     summary: 'Same links; add the final supports as you get sockets.',
     actions: [

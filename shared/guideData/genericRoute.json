@@ -1,7 +1,7 @@
 {
- "patch": "0.5.5",
+ "patch": "1.0.0",
  "generatedAt": "2026-12-07",
- "status": "Live realm is 0.5.5 (Early Access). PoE 2 1.0.0 launches 2026-12-11 19:00 UTC: Interludes are removed, Acts 5-6 are added (area list not yet datamined). Acts 1-4 below are 0.5.5 data and must be re-verified after the 1.0 launch.",
+ "status": "1.0 route preparation. Acts 1–4 use the 0.5.5 route with documented quest changes. Acts 5 and 6 have manual placeholders until zone and reward data are confirmed.",
  "patchNotes": {
   "1.0.0": [
    "Interludes removed (quests Recruit the Ezomytes/Maraketh/Vaal, Clearing the Way, Howling Winds, The Siege of Oriath retired)",
@@ -78,7 +78,17 @@
      "rewards": [
       {
        "kind": "resist",
-       "text": "+10% Cold Res"
+       "text": "+10% Cold Res",
+       "scope": "optional",
+       "permanent": true,
+       "source": "https://mobalytics.gg/poe-2/profile/guythatdies/builds/shadow-campaign-daggers"
+      },
+      {
+       "kind": "other",
+       "text": "Conquerors league supplies for Varric. Kill the cache guards and return the supplies to Varric.",
+       "scope": "league",
+       "permanent": false,
+       "source": "https://pathofexile2.com/community/post/683"
       }
      ],
      "notes05": [
@@ -193,7 +203,8 @@
      "areaId": "G1_town",
      "steps": [
       "Talk to [[npc:finn|Finn]], [[npc:una|Una]], [[npc:the-hooded-one|The Hooded One]]",
-      "Tip: The Hooded One revives upon return — Identify is now available"
+      "Tip: The Hooded One revives upon return — Identify is now available",
+      "After healing the Hooded One in Clearfell, speak to [[npc:renly|Renly]] to start Finding the Forge."
      ],
      "rewards": []
     },
@@ -239,7 +250,10 @@
      "rewards": [
       {
        "kind": "spirit",
-       "text": "+30 Spirit"
+       "text": "+30 Spirit",
+       "scope": "optional",
+       "permanent": true,
+       "source": "https://mobalytics.gg/poe-2/profile/guythatdies/builds/shadow-campaign-daggers"
       }
      ],
      "cues": [
@@ -860,7 +874,10 @@
      "rewards": [
       {
        "kind": "resist",
-       "text": "+10% Fire Res"
+       "text": "+10% Fire Res",
+       "scope": "optional",
+       "permanent": true,
+       "source": "https://mobalytics.gg/poe-2/profile/guythatdies/builds/shadow-campaign-daggers"
       }
      ],
      "next": "Jiquani's Sanctum"
@@ -911,7 +928,7 @@
      "rewards": [],
      "notes05": [
       "Levers became walk-over pressure pads, and the final canal section ships pre-drained. The old portal-skip is no longer needed — just walk straight through.",
-      "The 6th and final Vaal Beacon spawns here — energising it completes the set and opens the portal to the Vaal Ruins (enter promptly; the entrance can disappear and stall the quest). The storyline continues in the Interludes (6 more beacons) and becomes a full endgame storyline. See the endgame guide's Fate of the Vaal section →"
+      "The 6th and final Vaal Beacon spawns here — energising it completes the set and opens the portal to the Vaal Ruins (enter promptly; the entrance can disappear and stall the quest)."
      ],
      "next": "The Azak Bog"
     },
@@ -1113,8 +1130,8 @@
       "Continue to town, talk to [[npc:alva|Alva]] (with Rog)",
       "Talk to [[npc:tujen|Tujen]] → accept quest",
       "Tip: Rog does nothing this patch — the boat charter is handled by Makoru (step below).",
-      "Talk to [[npc:farrow|Farrow]] → accept the [[obj:runeseeker|Runeseeker]] quest {Unlocks Verisium Anvil}",
-      "Tip: Farrow does nothing further here — the quest only completes later at the Plunder's Point Deserted Post.",
+      "Early Access · Runes of Aldur (1.0 placement unconfirmed): Talk to [[npc:farrow|Farrow]] → accept the [[obj:runeseeker|Runeseeker]] quest {Unlocks Verisium Anvil}",
+      "Early Access · Runes of Aldur (1.0 placement unconfirmed): Tip: Farrow does nothing further here — the quest only completes later at the Plunder's Point Deserted Post.",
       "Talk to [[npc:makoru|Makoru]] on ship, choose destination"
      ],
      "rewards": [],
@@ -1318,8 +1335,8 @@
     {
      "zone": "Plunder's Point",
      "steps": [
-      "Warning: This is the Runekeeper / Runeseeker quest and the most-skipped leg of the chain. The Plunder's Point expedition opens the Deserted Post → summon Farrow → Runesmithing of Knowledge. This is what unlocks the Verisium Anvil — skip it and you lose access to Runeforging entirely.",
-      "Give 4 maps to [[npc:makoru|Makoru]] → sail → [[npc:dannig|Dannig]] → Expedition → [[area:deserted-post|Deserted Post]] → summon [[npc:farrow|Farrow]]"
+      "Early Access · Runes of Aldur (1.0 placement unconfirmed): Warning: This is the Runekeeper / Runeseeker quest and the most-skipped leg of the chain. The Plunder's Point expedition opens the Deserted Post → summon Farrow → Runesmithing of Knowledge. This is what unlocks the Verisium Anvil — skip it and you lose access to Runeforging entirely.",
+      "Early Access · Runes of Aldur (1.0 placement unconfirmed): Give 4 maps to [[npc:makoru|Makoru]] → sail → [[npc:dannig|Dannig]] → Expedition → [[area:deserted-post|Deserted Post]] → summon [[npc:farrow|Farrow]]"
      ],
      "rewards": [],
      "notes05": [
@@ -1373,126 +1390,23 @@
      "steps": [
       "(Optional) [[area:meeting-house|Meeting House]] in the Heart of the Tribe has chests (loot)",
       "Kill [[boss:tavakai|Tavakai]] (Final Act 4 Boss), talk to him",
-      "Return, talk to [[npc:hooded-one|Hooded One]] → unlocks Interludes"
+      "Return, talk to [[npc:hooded-one|Hooded One]]"
      ],
-     "rewards": [],
-     "next": "Meeting House"
+     "rewards": []
     }
    ]
   },
   {
-   "id": "interludes",
-   "name": "Interludes (removed in 1.0.0)",
-   "removedIn": "1.0.0",
-   "zones": [
-    {
-     "zone": "Interlude 5.1 — Ogham, The Refuge",
-     "areaLevel": "52–53",
-     "steps": [
-      "Arrive at [[area:the-refuge|The Refuge]] (Ogham) via [[npc:the-hooded-one|The Hooded One]] — talk to [[npc:the-hooded-one|The Hooded One]]",
-      "Enter [[area:scorched-farmlands|Scorched Farmlands]] (WP). The [[area:blackwood|Blackwood]] entrance (N) is sealed by Darkness — clear it via Stones of Serle first",
-      "(Optional) boss duo [[boss:isolde-heldra|Isolde & Heldra]] (E)",
-      "[[area:stones-of-serle|Stones of Serle]] (S) — activate the [[obj:6-runed-megaliths|6 Runed Megaliths]] to lift the Darkness curse",
-      "(Optional) [[npc:soul-of-the-ferryman|Soul of the Ferryman]] (docks, inside Holten) {Greater Runes ~2000g (cheap)}",
-      "Through [[area:blackwood|Blackwood]] → reach [[area:holten|Holten]]. Altars of Omen here drop [[item:omens-dark-omens|Omens / Dark Omens]]",
-      "In [[area:holten|Holten]]: boss duo [[boss:godwin-sigbert|Godwin & Sigbert]] (drops a [[item:blacksmiths-whetstone|Blacksmith's Whetstone]] — currency). Two routes branch here — clear both: [[area:wolvenhold|Wolvenhold]] (Oswin) and [[area:holten-estate|Holten Estate]] (story)",
-      "[[area:wolvenhold|Wolvenhold]] → slay [[boss:oswin-the-dread-warden|Oswin, the Dread Warden]] → [[obj:wardens-ledger|Warden's Ledger]] (use for +2 Skill Points); also drops a unique + Vaal Orb {+2 Skill Points}",
-      "[[area:holten-estate|Holten Estate]] → up two staircases (maze → upper floor) → slay [[boss:thane-wulfric-lady-elswyth|Thane Wulfric & Lady Elswyth]] (manor courtyard) — 5.1 story bosses",
-      "Complete interlude 5.1, return to town"
-     ],
-     "rewards": [
-      {
-       "kind": "skill",
-       "text": "+2 Skill Points"
-      }
-     ],
-     "next": "Holten Estate"
-    },
-    {
-     "zone": "Interlude 5.2 — Khari Bazaar",
-     "areaLevel": "54–55",
-     "steps": [
-      "Travel to [[area:khari-crossing|Khari Crossing]] via Hooded One",
-      "Slay [[boss:akthi-anundr|Akthi & Anundr]] (Worm + Scorpion, SE) → talk to [[npc:risu|Risu]]. Nav: beetle chests / rune drop up the stairs (E); Wayfinder's Seals point W to Pools of Kathal {+2 Skill Points}",
-      "(Optional) [[npc:torbek|Torbek]] (Khari Crossing) {Discount rare caster weapons}",
-      "Travel to [[area:pools-of-kathal|Pools of Kathal]] (WP) — guaranteed [[item:expedition|Expedition]] spawn; entrance to [[area:sel-khari-sanctuary|Sel Khari Sanctuary]] here (needed to progress)",
-      "Enter [[area:sel-khari-sanctuary|Sel Khari Sanctuary]] → take the [[obj:waypoint|waypoint]]",
-      "(Optional) Two Wishes — place [[item:yoons-barya|Yoon's Barya]] & [[item:rangeens-barya|Rangeen's Barya]] on their pedestals for 2 rare jewelry picks (each: ring/amulet/jewel; 2nd wish excludes the 1st category) {2× Rare Ring/Amulet/Jewel}",
-      "End of [[area:sel-khari-sanctuary|Sel Khari Sanctuary]] → slay [[boss:elzarah-the-cobra-lord|Elzarah, the Cobra Lord]] → [[npc:asala|Asala]] & [[npc:jado|Jado]] appear; then back to Khari Bazaar / further into Khari Crossing",
-      "Activate [[item:molten-ones-gift|Molten One's Gift]] — enter the [[area:skullmaw-stairway|Skullmaw Stairway]] in the [[area:molten-shrine|Molten Shrine]] (NE; Galai Gate is the northern landmark); find seals, reset instance if bugged {+5% Maximum Life}",
-      "Enter [[area:qimah|Qimah]] → use [[obj:orbalas-pillar|Orbala's Pillar]] — pick 1 of 7 Boons (swap anytime) {Permanent Boon}",
-      "Summon [[npc:jado|Jado]] to open the entrance to [[area:qimah-reservoir|Qimah Reservoir]] (if Jado is absent, finish the Sel Khari Sanctuary quest first)",
-      "(Optional) [[area:qimah-reservoir|Qimah Reservoir]] — 2× [[obj:sacred-wells|Sacred Wells]] (loot Vials of Sacred Water, use in wells) {Currency (Regal/Exalt/Alchemy)}",
-      "(Optional) rare [[boss:bloodbilge|Bloodbilge]] (Qimah Reservoir) — click the giant vase to spawn it; safe to skip {Exalt + Vaal Orb + Skill Gem}",
-      "Slay final boss [[boss:azmadi-the-faridun-prince|Azmadi, the Faridun Prince]] (≈70% HP: [[boss:zarokh|Zarokh]] appears and stops time) → interact with the [[item:grand-barya|Grand Barya]] → Jado / Asala",
-      "Complete interlude 5.2, return to town"
-     ],
-     "rewards": [
-      {
-       "kind": "skill",
-       "text": "+2 Skill Points"
-      },
-      {
-       "kind": "life",
-       "text": "+5% Maximum Life"
-      }
-     ],
-     "next": "Qimah Reservoir"
-    },
-    {
-     "zone": "Interlude 5.3 — Mount Kriar, The Glade",
-     "areaLevel": "55–58",
-     "steps": [
-      "Travel to [[area:mount-kriar|Mount Kriar]] via Hooded One → enter [[area:ashen-forest|Ashen Forest]] through The Glade (no waypoint in Ashen Forest)",
-      "Find the [[item:ancient-monument|Ancient Monument]] in Ashen Forest (a [[obj:vaal-beacon|Vaal Beacon]] is also here — skippable: Vaal Chest or quadrilla encounter) {Skill Gem (level scales with interlude order)}",
-      "Travel to [[area:kriar-village|Kriar Village]] (roving wisps — 2 to follow — show the way; [[item:abyss|Abyss]] + [[obj:vaal-beacon|Vaal Beacon]] present) → slay [[boss:lythara-the-wayward-spear|Lythara, the Wayward Spear]] {+40 Spirit} {Spirit Gem (order-dependent) + Gemcrust Skull}",
-      "Travel to [[area:glacial-tarn|Glacial Tarn]] (guaranteed [[item:expedition|Expedition]] + [[obj:vaal-beacon|Vaal Beacon]]) → enter [[area:howling-caves|Howling Caves]] (Vaal Beacon) → slay [[boss:the-abominable-yeti|The Abominable Yeti]] → loot [[item:icy-tusks|Icy Tusks]]",
-      "Return [[item:icy-tusks|Icy Tusks]] to [[npc:hilda|Hilda]] → [[item:book-of-specialization|Book of Specialization]] {+2 Skill Points}",
-      "Back to [[area:glacial-tarn|Glacial Tarn]] → slay [[boss:rakkar-the-frozen-talon|Rakkar, the Frozen Talon]] (NW) to reveal the passage to [[area:kriar-peaks|Kriar Peaks]]",
-      "[[area:kriar-peaks|Kriar Peaks]] (Vaal Beacon) → find [[npc:elder-maddox|Elder Maddox]] (10–11 o'clock; watch for blue spirit owls) {Free Unique Item}",
-      "Travel to [[area:etched-ravine|Etched Ravine]] (far end; Vaal Beacon) → slay [[boss:stormgore-the-guardian|Stormgore, the Guardian]] (lightning + reanimating robots) → unlocks [[area:the-cuachic-vault|The Cuachic Vault]]",
-      "Enter [[area:the-cuachic-vault|The Cuachic Vault]] — maze halls",
-      "(Optional) Ancient Treasures: open [[obj:sealed-vaults|Sealed Vaults]] at Stone Altars using [[item:small-soul-cores|Small Soul Cores]] found in the area {Currency / loot}",
-      "Reach the final boss [[boss:zolin-zelina|Zolin & Zelina]] (\"Blood Priest\" duo) → defeat to advance the Fate of the Vaal storyline"
-     ],
-     "rewards": [
-      {
-       "kind": "spirit",
-       "text": "+40 Spirit"
-      },
-      {
-       "kind": "skill",
-       "text": "+2 Skill Points"
-      },
-      {
-       "kind": "other",
-       "text": "Free Unique Item"
-      }
-     ],
-     "notes05": [
-      "The six Vaal Beacons are spread across the Mount Kriar zones (one per area); finishing their encounters powers the Temple. Stormgore at the Etched Ravine opens The Cuachic Vault, where Doryani sealed several Vaal as a contingency — clear it and defeat Zolin & Zelina to advance Fate of the Vaal. Full storyline in the endgame guide →"
-     ],
-     "next": "The Cuachic Vault"
-    },
-    {
-     "zone": "Completion",
-     "areaLevel": "Final",
-     "steps": [
-      "After all 3 interludes, talk to [[npc:the-hooded-one|The Hooded One]] in [[area:kingsmarch|Kingsmarch]] {+2 Skill Points}"
-     ],
-     "rewards": [
-      {
-       "kind": "skill",
-       "text": "+2 SP"
-      },
-      {
-       "kind": "skill",
-       "text": "+2 Skill Points"
-      }
-     ],
-     "next": "Kingsmarch"
-    }
-   ]
+   "id": "act5",
+   "name": "Act 5",
+   "status": "template",
+   "zones": []
+  },
+  {
+   "id": "act6",
+   "name": "Act 6",
+   "status": "template",
+   "zones": []
   }
  ]
 }

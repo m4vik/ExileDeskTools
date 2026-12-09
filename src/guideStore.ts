@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {starterOfBuild} from '../shared/characterHelp';
 import {builtinBuilds} from '../shared/guide/builtinBuilds';
 import {importBuild} from '../shared/guide/importers';
-import {applyGeneric, readPack, type GenericZonePatch, type GuidePack} from '../shared/guide/pack';
+import {applyGeneric, readPack, type GenericZonePatch, type GuidePack, type PackRoute} from '../shared/guide/pack';
 import type {BuildGuide, EntityCatalog, GenericRoute} from '../shared/guide/schema';
 import {broadcast, call, isTauri, read, subscribe, write} from './native';
 
@@ -33,7 +33,7 @@ export const DEFAULT_GUIDE_SETTINGS: GuideSettings = {previewModifier: 'shift', 
 /** A manual zone pick in the bars. It lasts until Client.txt reports the next zone change. */
 export type ZonePin = {zone: string; observed: string};
 
-type GuideData = {route: GenericRoute | null; entities: EntityCatalog};
+type GuideData = {route: GenericRoute | null; entities: EntityCatalog; timerRoutes?: (PackRoute & {pack: string; key: string})[]};
 
 let dataPromise: Promise<GuideData> | null = null;
 /** Guide data is bundled as separate chunks and loaded once per window, on first use. */
@@ -51,7 +51,8 @@ export async function loadMergedGuideData(): Promise<GuideData> {
   const on = packs.filter(pack => pack.enabled);
   const patches = on.flatMap(pack => pack.generic);
   const entities = on.reduce<EntityCatalog>((all, pack) => ({...all, ...pack.entities}), base.entities);
-  return {route: base.route && patches.length ? applyGeneric(base.route, patches) : base.route, entities};
+  const timerRoutes = on.flatMap(pack => (pack.routes ?? []).map(route => ({...route, pack: pack.name, key: JSON.stringify([pack.key, route.name])})));
+  return {timerRoutes, route: base.route && patches.length ? applyGeneric(base.route, patches) : base.route, entities};
 }
 
 /** Guide data for the bars and tabs; merged again whenever packs change (`guide-changed`). */
@@ -82,6 +83,7 @@ export type StoredPack = {
   file?: string;
   importedAt?: string;
   generic: GenericZonePatch[];
+  routes?: PackRoute[];
   entities?: EntityCatalog;
   buildIds: string[];
 };
@@ -93,8 +95,8 @@ type FolderListing = {dir: string; files: FolderFile[]; skipped: string[]};
 let folderCache: {signature: string; dir: string; packs: LoadedPack[]} | null = null;
 
 function packMeta(pack: GuidePack) {
-  const {id, name, author, version, patch, source, description} = pack;
-  return {id, name, author, version, patch, source, description};
+  const {id, name, author, version, patch, source, description, routes} = pack;
+  return {id, name, author, version, patch, source, description, routes};
 }
 
 /** Packs dropped into `<app data>\packs` by hand or by the MCP server (mcp/server.ts). Desktop only. */

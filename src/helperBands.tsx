@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import levels from '../shared/campaignAreaLevels.json';
 import {zoneMatches} from '../shared/campaignZoneMatch';
-import {ACT_META, type ActId} from '../shared/campaignTracker';
+import {ACT_META, isManualActTemplate, type ActId} from '../shared/campaignTracker';
 import {rewardsAt, tricksAt} from '../shared/campaignGuide';
 import {splitCampaignHint} from '../shared/campaignStarters';
 import {analyzeMapMods, analyzeMapModLines, type KeyStat, type MapModReport, type OcrMapModReport} from '../shared/mapMods';
@@ -62,7 +62,7 @@ const ENDGAME_STAGE_KEY = 'endgame-stage';
 const MAP_SESSION_KEY = 'endgame-map-session';
 
 /** PERMANENT_BONUSES label their act in English (older saves in Russian). */
-const BONUS_ACT: Record<ActId, RegExp> = {act1: /^(?:Act|Акт) 1/, act2: /^(?:Act|Акт) 2/, act3: /^(?:Act|Акт) 3/, act4: /^(?:Act|Акт) 4/, interlude: /^(?:Interlude|Интерлюдия)/, act56: /^(?:Act|Акт) [56]/, custom: /^$/};
+const BONUS_ACT: Record<ActId, RegExp> = {act1: /^(?:Act|Акт) 1/, act2: /^(?:Act|Акт) 2/, act3: /^(?:Act|Акт) 3/, act4: /^(?:Act|Акт) 4/, interlude: /^(?:Interlude|Интерлюдия)/, act5: /^(?:Act|Акт) 5/, act6: /^(?:Act|Акт) 6/, custom: /^$/};
 
 function previewModeParam(): BandMode | null {
   if (isTauri()) return null;
@@ -210,18 +210,19 @@ function guideLines(zone: string, act: ActId, nextZoneName?: string): string[] {
  */
 function useCampaignView(data: BandData) {
   const guide = useGuideData();
-  const {snap, zone, level} = data;
+  const {snap, zone: observed, level} = data;
   const guideState = useGuideState();
   // Only a starter picked on the Builds tab brings its tips; the route's own hints show without them.
   const starterOn = starterPicked(guideState);
   const starter = starterOn && guideState.active ? starterOfBuild(guideState.active.id) : undefined;
   const run = snap?.run;
   const steps = data.steps.length ? data.steps : FULL_ROUTE;
-  const {position, start} = useCampaignPosition({steps, run, observed: data.observedZone, pinned: data.pinned ? zone : null, level});
+  const {position, start} = useCampaignPosition({steps, run, observed: data.observedZone, pinned: data.pinned ? observed : null, level});
   // A pinned zone that is not on this route keeps its own act; otherwise the step decides.
   const onStep = !!position && (!data.pinned || position.source === 'pinned');
   const step = onStep ? steps[position!.stepIndex] : undefined;
   const stepNext = onStep ? steps[position!.stepIndex + 1] : undefined;
+  const zone = isManualActTemplate(step) ? '' : observed;
   const act: ActId = (onStep && position!.act) || actOfZone(zone);
 
   return useMemo(() => {
@@ -243,7 +244,7 @@ function useCampaignView(data: BandData) {
     const gemPlan = build?.gemPlan;
     const gemRun = gemPlan && onStep && !run?.finished ? {steps, index: position!.stepIndex, plan: gemPlan, start, level} : null;
     return {
-      route, location, following, act, hints, build: guideState.active, explicitBuild: guideState.explicit,
+      zone, template: isManualActTemplate(step), route, location, following, act, hints, build: guideState.active, explicitBuild: guideState.explicit,
       settings: guideState.settings, entities: guide?.entities ?? {}, stage: buildActNotes(guideState.active, act),
       nextName: stepNext?.zone || nextName, starter, gemRun, position,
     };
@@ -408,7 +409,8 @@ function HintList({hints, empty}: {hints: Hint[]; empty: string}) {
 }
 
 function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
-  const {level, vendorDone, bonuses, zone} = data;
+  const {level, vendorDone, bonuses} = data;
+  const zone = view.zone;
   const act = view.act;
   const lvl = level ?? 1;
   const checks = vendorChecks(view.starter?.id);
@@ -434,7 +436,7 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
     await write(BONUS_KEY, list);
     await broadcast('character-stats-changed');
   }
-  const title = zone ? displayZone(zone) : 'Waiting for a zone entry';
+  const title = view.template ? 'Manual route template' : zone ? displayZone(zone) : 'Waiting for a zone entry';
   return <HintTooltipLayer entities={view.entities} modifier={view.settings.previewModifier}>
     <div className="hb-strip" aria-label="Campaign strip">
       <Card kicker={<>Now · {view.location?.act.name ?? ACT_META[act].shortLabel}{data.pinned ? ' · manual' : ''}</>} tone="now" className="hb-col-now">
@@ -469,7 +471,7 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
               <span>{b.reward}</span><small>{b.bossOrNpc} · {b.zone}</small>
             </button>
           </li>;
-        })}</ul> : <p>No permanent rewards in this part.</p>}
+        })}</ul> : <p>{act === 'act5' || act === 'act6' ? 'Act reward locations await verification.' : 'No permanent rewards in this part.'}</p>}
       </Card>
 
       <Card kicker={now ? 'Vendor · now' : 'Vendor'} tone={now ? 'now' : undefined} className="hb-col-vendor">

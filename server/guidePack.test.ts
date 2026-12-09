@@ -115,9 +115,11 @@ test('generic add appends once, replace swaps, visit picks one town visit, a new
 });
 
 test('interlude patches find the route\'s single "interludes" act', () => {
-  const zone = route.acts.find(a => a.id === 'interludes')!.zones[0].zone;
-  const merged = applyGeneric(route, [{act: 'interlude1', zone, steps: ['Interlude tip']}]);
-  assert.ok(locateZone(merged, zone)!.zone.steps.includes('Interlude tip'));
+  const zone = 'The Glade';
+  const patches = [{act: 'interlude1', zone, steps: ['Interlude tip']}];
+  const archived = {patch: '0.5.5', acts: [{id: 'interludes', name: 'Interludes', zones: [{zone, steps: []}]}]};
+  assert.ok(locateZone(applyGeneric(archived, patches), zone)?.zone.steps.includes('Interlude tip'));
+  assert.ok(!applyGeneric(route, patches).acts.some(a => a.id.startsWith('interlude')));
 });
 
 const comparable = (build: BuildGuide) => {

@@ -32,7 +32,8 @@
     "zone": "Clearfell",
     "description": "Talk to Farrow — start The Runeseeker quest",
     "reward": "Runesmithing tutorial / Runes of Aldur start",
-    "hint": "Farrow is the patch 0.5 NPC. This only starts the quest. Verisium Anvil unlocks after collecting 3 Runestones and clearing Lost Catacombs."
+    "hint": "Farrow is the patch 0.5 NPC. This only starts the quest. Verisium Anvil unlocks after collecting 3 Runestones and clearing Lost Catacombs.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a1_clearfell_campsite_1",
@@ -109,7 +110,8 @@
     "zone": "The Grim Tangle",
     "description": "Activate Runestone — Runeseeker 1/3",
     "reward": "Runes of Aldur progress",
-    "hint": "The first Runestone is part of normal progression. Mushrooms point toward the Druid; caskets point toward Cemetery of the Eternals."
+    "hint": "The first Runestone is part of normal progression. Mushrooms point toward the Druid; caskets point toward Cemetery of the Eternals.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a1_grimtangle_2",
@@ -305,7 +307,8 @@
     "zone": "Hunting Grounds",
     "description": "Talk to Farrow and activate Runestone — Runeseeker 2/3",
     "reward": "Runes of Aldur progress",
-    "hint": "Delwyn is a bit further into the zone than Farrow."
+    "hint": "Delwyn is a bit further into the zone than Farrow.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a1_hunting_2",
@@ -389,21 +392,24 @@
     "zone": "Ogham Farmlands",
     "description": "Activate Runestone in the crop field — Runeseeker 3/3",
     "reward": "Unlocks the next Runeseeker stage",
-    "hint": "After collecting 3 Runestones, return to The Grelwood and summon Farrow at the Tree of Souls."
+    "hint": "After collecting 3 Runestones, return to The Grelwood and summon Farrow at the Tree of Souls.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a1_grelwood_farrow_lost_catacombs_1",
     "zone": "The Grelwood",
     "description": "Return to The Grelwood, summon Farrow at the Tree of Souls, and enter Lost Catacombs",
     "reward": "Liquid Verisium / Verisium Anvil progress",
-    "hint": "Final stage of the Act 1 Runeseeker chain."
+    "hint": "Final stage of the Act 1 Runeseeker chain.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a1_lost_catacombs_1",
     "zone": "Lost Catacombs",
     "description": "Clear Lost Catacombs, take Liquid Verisium, and return to Clearfell",
     "reward": "Verisium Anvil / Armour Runeforging",
-    "hint": "Unlocks basic Verisium Runeforging and Runic Ward."
+    "hint": "Unlocks basic Verisium Runeforging and Runic Ward.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a1_farmlands_3",
@@ -809,7 +815,8 @@
     "zone": "Keth",
     "description": "Activate Runestone — summon Farrow",
     "reward": "Act 2 Runic Inscriptions chain progress",
-    "hint": "Second major Act 2 Runestone."
+    "hint": "Second major Act 2 Runestone.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a2_keth_2",
@@ -935,7 +942,8 @@
     "zone": "The Bone Pits",
     "description": "Activate Runestone — summon Farrow",
     "reward": "Act 2 Runic Inscriptions chain progress",
-    "hint": "Patch 0.5 Runestone. Progresses the Runes of Aldur chain in Act 2."
+    "hint": "Patch 0.5 Runestone. Progresses the Runes of Aldur chain in Act 2.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a2_bonepits_2",
@@ -1082,21 +1090,24 @@
     "zone": "Deshar",
     "description": "Activate Runestone — start the Act 2 Runic Vault chain",
     "reward": "Access to Runic Vault chain",
-    "hint": "The Runestone summons Farrow. Then ride the caravan toward Skull of the Titan / Runeseeker chain."
+    "hint": "The Runestone summons Farrow. Then ride the caravan toward Skull of the Titan / Runeseeker chain.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a2_runic_vault_1",
     "zone": "Skull of the Titan",
     "description": "Ride the caravan to Skull of the Titan and find the Runic Vault entrance",
     "reward": "Access to Runic Vault",
-    "hint": "Look for the cave mouth leading to the new patch 0.5 area."
+    "hint": "Look for the cave mouth leading to the new patch 0.5 area.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a2_runic_vault_2",
     "zone": "Runic Vault",
     "description": "Clear Runic Vault and talk to Farrow",
     "reward": "Runic Inscriptions unlocked",
-    "hint": "Act 2 Runeforging tier: Runic Inscriptions."
+    "hint": "Act 2 Runeforging tier: Runic Inscriptions.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a2_deshar_container_1",
@@ -1264,7 +1275,8 @@
     "zone": "Jungle Ruins",
     "description": "Talk to Farrow at the start — Runes of Aldur / Runeseeker",
     "reward": "Starts Act 3 Unique Verisium Runeforging chain",
-    "hint": "Act 3 has 3 Runestones: Jungle Ruins, Venom Crypts, and Azak Bog."
+    "hint": "Act 3 has 3 Runestones: Jungle Ruins, Venom Crypts, and Azak Bog.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a3_ruins_chestcamp_1",
@@ -1285,7 +1297,8 @@
     "zone": "Jungle Ruins",
     "description": "Activate Jungle Ruins Runestone — Runestone 1/3",
     "reward": "Unique Verisium Runeforging chain progress",
-    "hint": "First of three Act 3 Runestones."
+    "hint": "First of three Act 3 Runestones.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a3_ruins_3",
@@ -1306,7 +1319,8 @@
     "zone": "Venom Crypts",
     "description": "Activate Venom Crypts Runestone — Runestone 2/3",
     "reward": "Unique Verisium Runeforging chain progress",
-    "hint": "Second of three Act 3 Runestones."
+    "hint": "Second of three Act 3 Runestones.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a3_crypts_2",
@@ -1362,7 +1376,8 @@
     "zone": "Azak Bog",
     "description": "Talk to Farrow at the start of the zone",
     "reward": "Runes of Aldur / Runeseeker progress",
-    "hint": "Azak Bog is now a side zone from Matlan Waterways and holds the third Act 3 Runestone."
+    "hint": "Azak Bog is now a side zone from Matlan Waterways and holds the third Act 3 Runestone.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a3_bog_flame_ritual_1",
@@ -1383,21 +1398,24 @@
     "zone": "Azak Bog",
     "description": "Activate Azak Bog Runestone — Runestone 3/3",
     "reward": "Unlocks Mystic Refuge chain",
-    "hint": "After collecting 3 Runestones, return to Infested Barrens and enter Mystic Refuge."
+    "hint": "After collecting 3 Runestones, return to Infested Barrens and enter Mystic Refuge.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a3_mystic_refuge_1",
     "zone": "Infested Barrens",
     "description": "Return to Infested Barrens and enter Mystic Refuge",
     "reward": "Access to the final Act 3 Runes of Aldur stage",
-    "hint": "Mystic Refuge is the locked jungle vault opened after 3 Runestones."
+    "hint": "Mystic Refuge is the locked jungle vault opened after 3 Runestones.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a3_mystic_refuge_2",
     "zone": "Mystic Refuge",
     "description": "Clear Mystic Refuge and talk to Farrow",
     "reward": "Unique Verisium Runeforging unlocked",
-    "hint": "Unlocks Unique Verisium Runeforging at the Verisium Anvil."
+    "hint": "Unlocks Unique Verisium Runeforging at the Verisium Anvil.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a3_bog_3",
@@ -1796,7 +1814,8 @@
     "zone": "Kingsmarch",
     "description": "Talk to Farrow — start the Act 4 Runekeeper quest",
     "reward": "Quest to unlock 13 Ancient Runes",
-    "hint": "Act 4 has no Runestones. Instead, collect 4 Torn Map Pieces and finish the chain at Plunder's Point."
+    "hint": "Act 4 has no Runestones. Instead, collect 4 Torn Map Pieces and finish the chain at Plunder's Point.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a4_kedge_1",
@@ -2202,21 +2221,24 @@
     "zone": "Kingsmarch",
     "description": "Give 4 Torn Map Pieces to Makoru and sail to Plunder's Point",
     "reward": "Access to Runekeeper quest",
-    "hint": "Plunder's Point requires all 4 map pieces from the Act 4 islands."
+    "hint": "Plunder's Point requires all 4 map pieces from the Act 4 islands.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a4_plunders_point_2",
     "zone": "Plunder's Point",
     "description": "Talk to Dannig, complete the Expedition, enter Deserted Post, and summon Farrow",
     "reward": "Runesmithing of Knowledge",
-    "hint": "This is the most commonly skipped Act 4 step. Without it, 13 Ancient Runes stay locked."
+    "hint": "This is the most commonly skipped Act 4 step. Without it, 13 Ancient Runes stay locked.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a4_plunders_point_3",
     "zone": "Deserted Post",
     "description": "Talk to Farrow and complete the Runekeeper quest",
     "reward": "13 Ancient Runes unlocked",
-    "hint": "Unlocks Ancient Runes crafted at Remnant encounters."
+    "hint": "Unlocks Ancient Runes crafted at Remnant encounters.",
+    "legacyLeague": "Runes of Aldur · 0.5.5"
   },
   {
     "id": "poe2_a4_ngakanu_1",
@@ -2236,384 +2258,6 @@
     "id": "poe2_a4_heart_2",
     "zone": "Heart of the Tribe",
     "description": "Defeat Tavakai (the Chieftain, the Fallen, and the Consumed), portal to Town",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a4_town3_1",
-    "zone": "Kingsmarch",
-    "description": "Talk to NPCs, talk to Hooded One - Proceed to Act 5 (Ogham, Vastiri, or Mount Kriar)",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_town1_1",
-    "zone": "The Refuge",
-    "description": "Talk to Renly, enter Scorched Farmlands",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_farmlands_1",
-    "zone": "Scorched Farmlands",
-    "description": "Kill Heldra of the Black Pyre and Isolde of the White Shroud near Wall of Darkness",
-    "reward": "",
-    "hint": "Optional: Skill gem from corpse along the road"
-  },
-  {
-    "id": "poe2_a5_farmlands_2",
-    "zone": "Scorched Farmlands",
-    "description": "Enter Stones of Serle",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_serle_1",
-    "zone": "Stones of Serle",
-    "description": "Activate all Runed Megaliths, go to center rune",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_serle_2",
-    "zone": "Stones of Serle",
-    "description": "Kill Siora, Blade of the Mists, talk to Una",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_serle_3",
-    "zone": "Stones of Serle",
-    "description": "Return to Scorched Farmlands, go to Wall of Darkness, enter The Blackwood",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_blackwood_1",
-    "zone": "The Blackwood",
-    "description": "Enter Holten",
-    "reward": "",
-    "hint": "Optional: Omens in Omen Altars"
-  },
-  {
-    "id": "poe2_a5_holten_1",
-    "zone": "Holten",
-    "description": "Tag Waypoint in Holten Estate (in-out), enter Wolvenhold",
-    "reward": "",
-    "hint": "Optional: Rune trader near water"
-  },
-  {
-    "id": "poe2_a5_holten_ferryman_1",
-    "zone": "Holten",
-    "description": "Optional: Interact with Soul of the Ferryman",
-    "reward": "Greater runes for gold",
-    "hint": "Buy the runes you need."
-  },
-  {
-    "id": "poe2_a5_wolvenhold_1",
-    "zone": "Wolvenhold",
-    "description": "Kill Oswin, the Dread Warden",
-    "reward": "+2 Skill Points",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_wolvenhold_2",
-    "zone": "Wolvenhold",
-    "description": "Waypoint to Holten Estate",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_estate_1",
-    "zone": "Holten Estate",
-    "description": "Kill Thane Wulfric and Lady Elswyth (ground floor), portal to Town",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a5_town2_1",
-    "zone": "The Refuge",
-    "description": "Talk to Renly, talk to Hooded One - Proceed to Vastiri (Act 6)",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_town1_1",
-    "zone": "The Khari Bazaar",
-    "description": "Talk to Asala, talk to Zarka, enter The Khari Crossing",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_crossing_1",
-    "zone": "The Khari Crossing",
-    "description": "Activate Wayfinder's Seal, kill Akthi and Anundr, portal to Town",
-    "reward": "+2 Skill Points after turn-in",
-    "hint": "Hard interlude; do this early if following the Stolen Barya route."
-  },
-  {
-    "id": "poe2_a6_town2_1",
-    "zone": "The Khari Bazaar",
-    "description": "Talk to Risu (Book of Specialization), return to The Khari Crossing",
-    "reward": "+2 Skill Points",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_crossing_2",
-    "zone": "The Khari Crossing",
-    "description": "Activate Wayfinder's Seal, find Skullmaw Stairway, take Molten One's Gift",
-    "reward": "+5% Maximum Life",
-    "hint": "Explore Skullmaw Stairway and use Molten One's Gift."
-  },
-  {
-    "id": "poe2_a6_crossing_3",
-    "zone": "The Khari Crossing",
-    "description": "Find Merchant Torbik, enter The Galai Gates (usually 7 or 6 o'clock from Torbik)",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_crossing_4",
-    "zone": "The Khari Crossing",
-    "description": "Waypoint to Pools of Khatal (via crossing seal), enter Sel Khari Sanctuary",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_sanctuary_1",
-    "zone": "Sel Khari Sanctuary",
-    "description": "Tag Waypoint",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_sanctuary_baryas_1",
-    "zone": "Sel Khari Sanctuary",
-    "description": "Optional: Find 2 Baryas and place them in side sockets",
-    "reward": "Choose rare amulet + rare ring",
-    "hint": "Weighted rewards, often strong upgrades."
-  },
-  {
-    "id": "poe2_a6_sanctuary_2",
-    "zone": "Sel Khari Sanctuary",
-    "description": "Kill Elzarah, the Cobra Lord, talk to Asala, portal to Town",
-    "reward": "",
-    "hint": "Optional: Ring/Amulet/Jewel - loot 2 Baryas, insert into pedestals (side edges)"
-  },
-  {
-    "id": "poe2_a6_town3_1",
-    "zone": "The Khari Bazaar",
-    "description": "Talk to NPCs, waypoint to The Galai Gates",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_galai_1",
-    "zone": "The Galai Gates",
-    "description": "Tag Waypoint",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_galai_2",
-    "zone": "The Galai Gates",
-    "description": "Kill Vornas, the Fell Flame, enter Qimah",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_qimah_1",
-    "zone": "Qimah",
-    "description": "Tag Waypoint, activate Seven Pillars (boost can be changed anytime)",
-    "reward": "Swapable permanent choice",
-    "hint": "+5 Attributes, +5% all res, cooldown recovery, movement speed, presence AoE, global defences, or EXP choice with drawback."
-  },
-  {
-    "id": "poe2_a6_qimah_2",
-    "zone": "Qimah",
-    "description": "Summon Jado (end of zone), enter Qimah Reservoir",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_reservoir_1",
-    "zone": "Qimah Reservoir",
-    "description": "Tag Waypoint",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_reservoir_vials_1",
-    "zone": "Qimah Reservoir",
-    "description": "Optional: Find vials and use them on wells",
-    "reward": "Various currency",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_reservoir_2",
-    "zone": "Qimah Reservoir",
-    "description": "Kill Azmadi, the Faridun Prince, activate Grand Barya",
-    "reward": "",
-    "hint": "Optional: Currency - loot 2 vials for 2 wells"
-  },
-  {
-    "id": "poe2_a6_reservoir_3",
-    "zone": "Qimah Reservoir",
-    "description": "Talk to Jado, portal to Town",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a6_town4_1",
-    "zone": "The Khari Bazaar",
-    "description": "Talk to NPCs, talk to Hooded One - Proceed to Mount Kriar (Act 7)",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_town1_1",
-    "zone": "The Glade",
-    "description": "Talk to Doryani, enter Ashen Forest",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_forest_1",
-    "zone": "Ashen Forest",
-    "description": "Enter Kriar Village",
-    "reward": "",
-    "hint": "Optional: Skill gem in Ancient Monument"
-  },
-  {
-    "id": "poe2_a7_village_1",
-    "zone": "Kriar Village",
-    "description": "Tag Waypoint",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_village_2",
-    "zone": "Kriar Village",
-    "description": "Kill Lythara, the Wayward Spear",
-    "reward": "+40 Spirit",
-    "hint": "Important spirit reward."
-  },
-  {
-    "id": "poe2_a7_village_3",
-    "zone": "Kriar Village",
-    "description": "Enter Glacial Tarn",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_tarn_1",
-    "zone": "Glacial Tarn",
-    "description": "Tag Waypoint",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_tarn_2",
-    "zone": "Glacial Tarn",
-    "description": "Kill Rakkar, the Frozen Talon, tag Waypoint in Kriar Peaks (in-out)",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_tarn_3",
-    "zone": "Glacial Tarn",
-    "description": "Enter Howling Caves",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_caves_1",
-    "zone": "Howling Caves",
-    "description": "Tag Waypoint",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_caves_2",
-    "zone": "Howling Caves",
-    "description": "Kill The Abominable Yeti, take Icy Tusks, portal to Town",
-    "reward": "+2 Skill Points after turn-in",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_town2_1",
-    "zone": "The Glade",
-    "description": "Talk to Hilda (Book of Specialization), waypoint to Kriar Peaks",
-    "reward": "+2 Skill Points",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_peaks_1",
-    "zone": "Kriar Peaks",
-    "description": "Take gift from Elder Madox (item of choice), enter Etched Ravine",
-    "reward": "Free Unique of your choice",
-    "hint": "Elder Madox - long, narrow passage along the edge"
-  },
-  {
-    "id": "poe2_a7_ravine_1",
-    "zone": "Etched Ravine",
-    "description": "Tag Waypoint",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_ravine_2",
-    "zone": "Etched Ravine",
-    "description": "Kill Stormgore, the Guardian, enter The Cuachic Vault",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_vault_1",
-    "zone": "The Cuachic Vault",
-    "description": "Tag Waypoint",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_vault_2",
-    "zone": "The Cuachic Vault",
-    "description": "Kill Zelina and Zolin (Blood Priestess and Priest), summon Doryani, portal to Town",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_town3_1",
-    "zone": "The Glade",
-    "description": "Waypoint to Kingsmarch (Act 4 town)",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_kingsmarch_1",
-    "zone": "Kingsmarch",
-    "description": "Talk to NPCs, talk to Hooded One (Book of Specialization) - Travel to Oriath",
-    "reward": "+2 Skill Points",
-    "hint": "Return to Kingsmarch after finishing the last interlude."
-  },
-  {
-    "id": "poe2_a7_checklist",
-    "zone": "Kingsmarch",
-    "description": "Check Character â†’ Quest Passives to verify all passive boosts collected!",
-    "reward": "",
-    "hint": "Make sure you collected all skill points, spirit boosts, and other passive rewards before endgame"
-  },
-  {
-    "id": "poe2_a7_endgame_1",
-    "zone": "The Ziggurat Refuge",
-    "description": "Talk to Alva, talk to Doryani, use Map Device - Run one map to unlock mapping",
-    "reward": "",
-    "hint": ""
-  },
-  {
-    "id": "poe2_a7_endgame_2",
-    "zone": "The Ziggurat Refuge",
-    "description": "Start mapping in hideout - Leveling guide complete!",
     "reward": "",
     "hint": ""
   }

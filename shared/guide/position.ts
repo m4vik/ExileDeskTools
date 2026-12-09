@@ -1,5 +1,5 @@
 import {zoneMatches} from '../campaignZoneMatch.ts';
-import {tagStepActs, type ActId} from '../campaignTracker.ts';
+import {isManualActTemplate, tagStepActs, type ActId} from '../campaignTracker.ts';
 
 /**
  * One campaign position for every surface (info bars, tracker, mini guide, HUD).
@@ -34,9 +34,10 @@ export const CAMPAIGN_START = 'The Riverbank';
  * The zone each step is played in. Without `start`, a route that opens with the Act 1 encampment starts
  * on the Riverbank; other routes have no known zone for their first step.
  */
-export function stepHere(steps: readonly {zone: string}[], start?: string): string[] {
+export function stepHere(steps: readonly {zone: string; name?: string}[], start?: string): string[] {
   let here = start ?? defaultStart(steps);
   return steps.map(step => {
+    if (isManualActTemplate(step)) here = '';
     const current = here;
     if (step.zone) here = step.zone;
     return current;

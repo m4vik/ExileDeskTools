@@ -6,7 +6,7 @@ import {actTwoRoute} from '../src/actTwoRoute.ts';
 import {actThreeRoute} from '../src/actThreeRoute.ts';
 import {actFourRoute} from '../src/actFourRoute.ts';
 import {interludeRoute} from '../src/interludeRoute.ts';
-import {actFiveSixTemplate} from '../src/actFiveSixRoute.ts';
+import {actFiveTemplate, actSixTemplate} from '../src/actFiveSixRoute.ts';
 
 test('starter checkpoints match the built-in route before the correct transition', () => {
   const route = [...actOneRoute, ...actTwoRoute, ...actThreeRoute, ...actFourRoute, ...interludeRoute];
@@ -20,7 +20,7 @@ test('starter checkpoints match the built-in route before the correct transition
   const ranger = applyCampaignStarter(route, campaignStarters[0]).steps;
   assert.doesNotMatch(ranger.find(step => step.name === 'Enter Ogham Village')!.hint, /Warden Bow/);
   assert.match(ranger.find(step => step.name === 'Return to Ogham Village')!.hint, /Warden Bow/);
-  assert.equal(applyCampaignStarter(actFiveSixTemplate, campaignStarters[0]).placed, 0);
+  assert.equal(applyCampaignStarter([...actFiveTemplate, ...actSixTemplate], campaignStarters[0]).placed, 0);
 });
 
 test('switching starter tips preserves route text and PoB2, even on a previously blank step', () => {

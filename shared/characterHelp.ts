@@ -26,12 +26,13 @@ const RESIST: Record<ActId, {elemental: number; chaos: number}> = {
   act3: {elemental: 50, chaos: 0},
   act4: {elemental: 65, chaos: 0},
   interlude: {elemental: 75, chaos: 0},
-  act56: {elemental: 75, chaos: 0},
+  act5: {elemental: 75, chaos: 0},
+  act6: {elemental: 75, chaos: 0},
   custom: {elemental: 75, chaos: 0},
 };
 
 /** Elemental resistance penalty the sheet already includes once an act is finished (poe2wiki, 0.5). */
-export const RESIST_PENALTY: Record<ActId, number> = {act1: 0, act2: -10, act3: -20, act4: -30, interlude: -40, act56: -50, custom: -60};
+export const RESIST_PENALTY: Record<ActId, number> = {act1: 0, act2: -10, act3: -20, act4: -30, interlude: -40, act5: -40, act6: -50, custom: -60};
 
 export function resistTarget(act: ActId) {
   return RESIST[act];
@@ -136,7 +137,7 @@ export function vendorChecks(starterId?: string): VendorCheck[] {
   return [...(VENDOR_CHECKS[starterId ?? ''] ?? []), ...COMMON].sort((a, b) => a.level - b.level);
 }
 
-const ACT_ORDER: Record<ActId, number> = {act1: 1, act2: 2, act3: 3, act4: 4, interlude: 5, act56: 6, custom: 0};
+const ACT_ORDER: Record<ActId, number> = {act1: 1, act2: 2, act3: 3, act4: 4, interlude: 5, act5: 5, act6: 6, custom: 0};
 
 /** The check to do now (reached and not ticked off) and the next one ahead. */
 export function vendorStatus(checks: VendorCheck[], level: number, act: ActId, done: readonly string[]) {

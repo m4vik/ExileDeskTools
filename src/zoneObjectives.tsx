@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import objectives from '../shared/campaignObjectives.json';
 import {zoneMatches} from '../shared/campaignZoneMatch';
 import {read,write} from './native';
@@ -16,13 +16,13 @@ function Objective({entry}:{entry:typeof objectives[number]}) {
   return <li><label><input type="checkbox" checked={done} disabled={!ready} onChange={async event=>{
     const checked=event.target.checked;setReady(false);
     try {await write(key,checked);setDone(checked);} catch(e){setError(String(e));} finally{setReady(true);}
-  }}/>{entry.description}</label>{entry.reward && <strong>{entry.reward}</strong>}{entry.hint && <small>{entry.hint}</small>}
+  }}/>{entry.legacyLeague && <small>{entry.legacyLeague} · 1.0 placement unconfirmed</small>}{entry.description}</label>{entry.reward && <strong>{entry.reward}</strong>}{entry.hint && <small>{entry.hint}</small>}
   {error && <small role="alert">{error}</small>}</li>;
 }
 
 export function ZoneObjectives({zone}:{zone:string}) {
   const [open,setOpen]=useState(false);
-  const rows=objectives.filter(entry=>zoneMatches(zone,entry.zone));
+  const rows=useMemo(()=>objectives.filter(entry=>zoneMatches(zone,entry.zone)),[zone]);
   if(!rows.length)return null;
   return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>Zone objectives · {rows.length}</summary>
     <small>MultiTool · Wex · campaign-route-poe2 v2.0</small>

@@ -119,11 +119,6 @@ export const PERMANENT_BONUSES: PermanentBonus[] = [
   {id: 'a3-blackjaw', act: 'Act 3', zone: 'Jiquani’s Machinarium', bossOrNpc: 'Blackjaw, the Remnant', reward: '+10% Fire Resistance', category: 'resist'},
   {id: 'a3-well', act: 'Act 3', zone: 'Aggorat / Utzaal', bossOrNpc: 'Sacrificial Heart & Well of Souls', reward: '+2 Weapon Set Skill Points + rune/soul core exchange', category: 'rune_well'},
   {id: 'a4-runes', act: 'Act 4', zone: 'Kingsmarch islands', bossOrNpc: 'Rune Rewards / Island trials', reward: '+2 Weapon Set Skill Points + runes and resistances', category: 'rune_well'},
-  {id: 'int-lythara', act: 'Interlude 1', zone: 'Kriar Village', bossOrNpc: 'Lythara (Gemcrust Skull)', reward: '+40 Spirit (top priority in the interludes)', category: 'spirit'},
-  {id: 'int-hilda', act: 'Interlude 1', zone: 'Howling Caves', bossOrNpc: 'Abominable Yeti → Hilda', reward: '+2 Weapon Set Skill Points', category: 'points'},
-  {id: 'int-oswin', act: 'Interlude 2', zone: 'Wolvenhold', bossOrNpc: 'Oswin (Warden’s Ledger)', reward: '+2 Weapon Set Skill Points', category: 'points'},
-  {id: 'int-khari', act: 'Interlude 3', zone: 'The Khari Crossing / Pools', bossOrNpc: 'Akthi & Anundr + Molten Shrine', reward: '+2 Skill Points + 5% Maximum Life + choice of Orbala’s Pillar', category: 'life_attr'},
-  {id: 'int-hooded', act: 'Interlude (Finale)', zone: 'Kingsmarch', bossOrNpc: 'Hooded One (after all 3 interludes)', reward: '+2 Weapon Set Skill Points before the Atlas', category: 'points'},
 ];
 
 export const ENDGAME_REGEX_PRESETS: RegexPreset[] = [

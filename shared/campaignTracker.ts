@@ -3,9 +3,13 @@ import {zoneMatches} from './campaignZoneMatch.ts';
 
 export type CampaignStep = {name: string; zone: string; hint: string};
 
+export function isManualActTemplate(step?: {name?: string; zone: string}): boolean {
+  return !!step && !step.zone && /^Act [56] · Manual template$/.test(step.name ?? '');
+}
+
 export type StepKind = 'town' | 'boss' | 'waypoint' | 'trial' | 'quest' | 'zone';
 
-export type ActId = 'act1' | 'act2' | 'act3' | 'act4' | 'interlude' | 'act56' | 'custom';
+export type ActId = 'act1' | 'act2' | 'act3' | 'act4' | 'interlude' | 'act5' | 'act6' | 'custom';
 
 export type ActSummary = {
   id: ActId;
@@ -191,8 +195,9 @@ export function detectStepAct(step: CampaignStep, fallback: ActId = 'act1'): Act
     if (upper.startsWith('P1_') || upper.startsWith('P2_') || upper.startsWith('P3_')) return 'interlude';
   }
   const combined = `${step.name} ${step.hint}`.toLowerCase();
-  if (/акт\s*[56]|act\s*[56]/.test(combined)) return 'act56';
-  if (/интерлюд|interlude|mount kriar|khari bazaar|ориат|oriath|атлас|atlas/.test(combined)) return 'interlude';
+  const lateAct = /(?:акт|act)\s*([56])\b/.exec(step.name.toLowerCase());
+  if (lateAct) return lateAct[1] === '5' ? 'act5' : 'act6';
+  if (/интерлюд|interlude|mount kriar|khari bazaar|ориат|oriath/.test(combined)) return 'interlude';
   return fallback;
 }
 
@@ -202,7 +207,8 @@ export const ACT_META: Record<ActId, {shortLabel: string; label: string}> = {
   act3: {shortLabel: 'Act 3', label: 'Act 3 · Ziggurat'},
   act4: {shortLabel: 'Act 4', label: 'Act 4 · Kingsmarch'},
   interlude: {shortLabel: 'Interludes', label: 'Interludes → Atlas'},
-  act56: {shortLabel: 'Acts 5–6', label: 'Acts 5–6 · 1.0 template'},
+  act5: {shortLabel: 'Act 5', label: 'Act 5'},
+  act6: {shortLabel: 'Act 6', label: 'Act 6'},
   custom: {shortLabel: 'Route', label: 'Custom route'},
 };
 
@@ -212,7 +218,8 @@ const ACT_ORDER: Record<ActId, number> = {
   act3: 3,
   act4: 4,
   interlude: 5,
-  act56: 6,
+  act5: 5,
+  act6: 6,
   custom: 7,
 };
 

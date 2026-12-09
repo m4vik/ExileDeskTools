@@ -1,14 +1,9 @@
 import {useEffect, useMemo, useState} from 'react';
 import {resolvePosition, routeStart, type CampaignPosition} from '../shared/guide/position';
-import {actOneRoute} from './actOneRoute';
-import {actTwoRoute} from './actTwoRoute';
-import {actThreeRoute} from './actThreeRoute';
-import {actFourRoute} from './actFourRoute';
-import {interludeRoute} from './interludeRoute';
+import {FULL_CAMPAIGN_STEPS as FULL_ROUTE} from './campaignPresets';
 import {subscribe, type Run, type Step} from './native';
 
-/** The full campaign route (same as the tracker's "Full campaign" preset). Partial routes find their start in it. */
-export const FULL_ROUTE: Step[] = [...actOneRoute, ...actTwoRoute, ...actThreeRoute, ...actFourRoute, ...interludeRoute];
+export {FULL_ROUTE};
 
 /** Zone the first step of `steps` is played in (The Riverbank for routes that start the campaign). */
 export const startOf = (steps: readonly Step[]) => routeStart(steps, FULL_ROUTE);
