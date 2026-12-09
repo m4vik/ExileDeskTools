@@ -1,0 +1,1119 @@
+[
+  {
+    "category": "Databases and patch notes",
+    "title": "GGG patch notes",
+    "description": "Read official changes, league mechanics and hotfixes.",
+    "url": "https://pathofexile2.com/community/patch-notes",
+    "language": "EN",
+    "kind": "Free · Official",
+    "links": [
+      {
+        "label": "Forum",
+        "url": "https://www.pathofexile.com/forum/view-forum/2212"
+      }
+    ]
+  },
+  {
+    "category": "Databases and patch notes",
+    "title": "PoE2DB",
+    "description": "Look up items, modifiers, skill tags and published patch text.",
+    "url": "https://poe2db.tw/us/",
+    "language": "EN / CN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "Tablets",
+        "url": "https://poe2db.tw/us/Tablet"
+      },
+      {
+        "label": "中文",
+        "url": "https://poe2db.tw/cn/"
+      },
+      {
+        "label": "1.0 notes",
+        "url": "https://poe2db.tw/us/Version_1.0.0"
+      },
+      {
+        "label": "Traps",
+        "url": "https://poe2db.tw/us/Traps"
+      }
+    ]
+  },
+  {
+    "category": "Databases and patch notes",
+    "title": "Vaal.Tools",
+    "description": "Browse item and skill records, including the 1.0 dagger and trap preview.",
+    "url": "https://vaal.tools",
+    "language": "EN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "Dagger and trap skills",
+        "url": "https://vaal.tools/release-1-0/dagger-trap-skills/"
+      }
+    ]
+  },
+  {
+    "category": "Databases and patch notes",
+    "title": "Community Change Ledger",
+    "description": "Search the community breakdown of game changes.",
+    "url": "https://bottledbiscuit.github.io/poe2/",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Databases and patch notes",
+    "title": "Gameplay update index",
+    "description": "Browse a community index of gameplay changes for 1.0.",
+    "url": "https://poe2-patch-notes.vercel.app/",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Databases and patch notes",
+    "title": "PoE2 Wiki",
+    "description": "Find community explanations of items, quests and game mechanics.",
+    "url": "https://www.poe2wiki.net/",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Databases and patch notes",
+    "title": "GGG developer documentation",
+    "description": "Check API policies, authentication and service limits.",
+    "url": "https://www.pathofexile.com/developer/docs",
+    "language": "EN",
+    "kind": "Free · Official",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "PoE2 Scout",
+    "description": "Explore exchange history and compare prices by league.",
+    "url": "https://poe2scout.com",
+    "language": "EN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "Community MCP client",
+        "url": "https://github.com/vanzan01/poe2scout-mcp"
+      }
+    ]
+  },
+  {
+    "category": "Currency and markets",
+    "title": "poe.ninja",
+    "description": "Compare historical prices and league activity across currency and item categories.",
+    "url": "https://poe.ninja/poe2",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "POE2 Market Arbitrage Desk",
+    "description": "Explore spreads, traded volume, projected returns and gold efficiency.",
+    "url": "https://poe2marketdesk.com",
+    "language": "EN / CN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "Source repository",
+        "url": "https://github.com/Ifan24/poe2-market-arbitrage-desk"
+      },
+      {
+        "label": "繁體中文使用說明",
+        "url": "https://github.com/Ifan24/poe2-market-arbitrage-desk/blob/master/README.zh-TW.md"
+      }
+    ]
+  },
+  {
+    "category": "Currency and markets",
+    "title": "Divine Tendies",
+    "description": "Compare currency triangles and vendor conversions with order availability in game.",
+    "url": "https://divinetendies.com",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "MirrorMarket",
+    "description": "Inspect currency price history, trend charts and market volume.",
+    "url": "https://mirrormarket.org",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "Path of Trader",
+    "description": "Log currency trades and reconcile realized returns.",
+    "url": "https://pathoftrader.com",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "PoeStash",
+    "description": "Compare stash snapshots and estimate currency earned per session.",
+    "url": "https://poestash.com",
+    "language": "EN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "Source repository",
+        "url": "https://github.com/micahriggan/poe2stash"
+      }
+    ]
+  },
+  {
+    "category": "Currency and markets",
+    "title": "Wealthy Exile",
+    "description": "Track inventory value across stash snapshots and leagues.",
+    "url": "https://wealthyexile.com",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "POE2 Currency Overlay",
+    "description": "Read the exchange calculator’s documentation and supported market feeds.",
+    "url": "https://github.com/POE2-VibeTools/poe2-currency-overlay",
+    "language": "EN",
+    "kind": "Tool repository",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "Poe Ancients Price Helper",
+    "description": "Review the OCR overlay for valuing exchange stacks.",
+    "url": "https://github.com/pedro-quiterio/PoeAncientsPriceHelper",
+    "language": "EN",
+    "kind": "Tool repository",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "poe2-arb",
+    "description": "Compare exchange estimates with trade listings. Check depth before filling orders.",
+    "url": "https://github.com/mcfralish/poe2-arb",
+    "language": "EN",
+    "kind": "Tool repository",
+    "links": []
+  },
+  {
+    "category": "Currency and markets",
+    "title": "Three-leg arbitrage overlay",
+    "description": "Inspect currency cycles and account for the gold cost per exchange.",
+    "url": "https://github.com/danding0726/poe2-arbitrage-overlay",
+    "language": "EN / CN",
+    "kind": "Tool repository",
+    "links": [
+      {
+        "label": "简体中文使用说明",
+        "url": "https://github.com/danding0726/poe2-arbitrage-overlay/blob/main/README.zh-CN.md"
+      }
+    ]
+  },
+  {
+    "category": "Trade and live search",
+    "title": "Official PoE 2 Trade",
+    "description": "Search item listings or start a live search for your chosen league.",
+    "url": "https://www.pathofexile.com/trade2",
+    "language": "EN",
+    "kind": "Official",
+    "links": []
+  },
+  {
+    "category": "Trade and live search",
+    "title": "Better PathOfExile Trading",
+    "description": "Group searches into folders using this browser extension.",
+    "url": "https://chromewebstore.google.com/detail/better-pathofexile-tradin/fkpfpcbndcdabmealegdkcklikaibppm",
+    "language": "EN",
+    "kind": "Extension",
+    "links": []
+  },
+  {
+    "category": "Trade and live search",
+    "title": "Arbiter",
+    "description": "Organize live searches and review item matches.",
+    "url": "https://github.com/Shazambom/shazam-poe2-dashboard",
+    "language": "EN",
+    "kind": "Free · Tool repository",
+    "links": []
+  },
+  {
+    "category": "Trade and live search",
+    "title": "MrW Overlay",
+    "description": "Explore the publisher’s search and market overlay.",
+    "url": "https://github.com/kadircelebi/mrw-overlay-poe2",
+    "language": "EN",
+    "kind": "Tool repository",
+    "links": []
+  },
+  {
+    "category": "Trade and live search",
+    "title": "PoEMarcut",
+    "description": "Read how this pricing tool adjusts merchant-tab listings.",
+    "url": "https://github.com/cdrg/poemarcut",
+    "language": "EN",
+    "kind": "Tool repository",
+    "links": []
+  },
+  {
+    "category": "Trade and live search",
+    "title": "PoE2TradeStashViewer",
+    "description": "Visualize listing age and review repricing candidates.",
+    "url": "https://github.com/ThomasAmeye/PoE2TradeStashViewer",
+    "language": "EN",
+    "kind": "Tool repository",
+    "links": []
+  },
+  {
+    "category": "Crafting and filters",
+    "title": "Craft of Exile",
+    "description": "Browse crafting steps, possible affixes and simulations for the selected game.",
+    "url": "https://www.craftofexile.com/",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Crafting and filters",
+    "title": "FilterBlade",
+    "description": "Customize and preview a Path of Exile 2 loot filter.",
+    "url": "https://www.filterblade.xyz/?game=Poe2",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Crafting and filters",
+    "title": "PoE2.re",
+    "description": "Generate regex for vendors, Waystones and stash searches.",
+    "url": "https://poe2.re",
+    "language": "EN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "PoE 1 reference",
+        "url": "https://poe.re"
+      }
+    ]
+  },
+  {
+    "category": "Crafting and filters",
+    "title": "poe2.ai",
+    "description": "Review the crafting appraiser, Waystone and build planning tools.",
+    "url": "https://poe2.ai",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "Path of Building Community (PoE 2)",
+    "description": "Plan equipment, passive trees and skill setups offline.",
+    "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2",
+    "language": "EN",
+    "kind": "Free · Tool repository",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "pob4agents",
+    "description": "Inspect the integration for reading Path of Building data.",
+    "url": "https://github.com/exilemoulei/pob4agents",
+    "language": "EN",
+    "kind": "Tool repository",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "ZiggyD · Maxroll",
+    "description": "Read the author’s published guides and farm planners.",
+    "url": "https://maxroll.gg/@ziggyd",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Guides and sheets",
+    "title": "Fubgun’s Atlas trees · 0.5 archive",
+    "description": "Historical Atlas allocations. Use the patch label when comparing with the 1.0 tree.",
+    "url": "https://mobalytics.gg/poe-2/atlas-trees/fubgun-atlas-tree-strats",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Guides and sheets",
+    "title": "Fubgun’s builds and Atlas sheet",
+    "description": "Compare the author’s filters, builds and progression notes.",
+    "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vR35NJkrhF1Zf9SZZOPlsdpqbTibL2AqOiZosya0NSjEN5A1Dx8a_MeQox9VDLQw3kB0ibZCNb_e6VJ/pubhtml",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Guides and sheets",
+    "title": "Redviles strategy sheet",
+    "description": "Inspect farming setups and the author’s input-cost assumptions.",
+    "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyu1v9Q_YJn6Jg0fpsD0iH1oqu2RjxHT5GEZK4hC_ERnvCLO4eAIAz3Eq6Cai63AuEokPwwxpK3QLj/pubhtml",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Guides and sheets",
+    "title": "Redviles build sheet",
+    "description": "Compare build paths, gear and skill notes by stage.",
+    "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTGYEEtJS6N2vxIQ2ujP5lgFShq2luV5zbl-LKR-Z4-wrkryg0HcF_eijJ4Bzt6ucuao8ZABtPrnFKn/pubhtml",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Guides and sheets",
+    "title": "Plane’s PoE 2 resources",
+    "description": "Open the author’s shared workbook for leveling and endgame planning.",
+    "url": "https://docs.google.com/spreadsheets/d/1DVybfBaSdsu1VW-ilboxiB9EZ4YRWKi2K9AzXKIDdhM/edit?usp=sharing",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Guides and sheets",
+    "title": "Spiritbox discussion",
+    "description": "Community discussion of combining Expedition, strongboxes and spirits.",
+    "url": "https://www.reddit.com/r/PathOfExile2/comments/1whqp5o",
+    "language": "EN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "Exiled Exchange 2",
+    "description": "Inspect item modifiers against trade results.",
+    "url": "https://github.com/Kvan7/Exiled-Exchange-2",
+    "language": "EN",
+    "kind": "Free · Tool repository",
+    "links": []
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "Scalpel",
+    "description": "Browse its price checker, filter editor and market tools.",
+    "url": "https://github.com/scalpelpoe/scalpel",
+    "language": "EN",
+    "kind": "Tool information",
+    "links": []
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "poe2pricer",
+    "description": "Review the screen-based price overlay for Ritual and Expedition rewards.",
+    "url": "https://github.com/saxe78/poe2pricer",
+    "language": "EN",
+    "kind": "Tool information",
+    "links": []
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "PoE2 Oracle",
+    "description": "Inspect XP tracking and the price-check workflow.",
+    "url": "https://oracle.pushka.biz",
+    "language": "EN",
+    "kind": "Tool information",
+    "links": [
+      {
+        "label": "Source repository",
+        "url": "https://github.com/mttzzz/poe2-oracle"
+      }
+    ]
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "PoE Upgrade Checker",
+    "description": "Compare equipment changes using Path of Building calculations.",
+    "url": "https://poe2upgrade.com",
+    "language": "EN",
+    "kind": "Tool information",
+    "links": [
+      {
+        "label": "Source repository",
+        "url": "https://github.com/ets-public/poe2-upgrade-checker"
+      }
+    ]
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "Xiletrade",
+    "description": "Compare item listings using its price-check overlay.",
+    "url": "https://github.com/maxensas/xiletrade",
+    "language": "EN",
+    "kind": "Tool information",
+    "links": []
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "Haggleglass",
+    "description": "Explore pricing information alongside exchange offers.",
+    "url": "https://github.com/gecoultglycun1989/path-of-exile-2-haggleglass-overlay",
+    "language": "EN",
+    "kind": "Tool information",
+    "links": []
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "Nekoro",
+    "description": "Inspect a lightweight price checker and trade helper.",
+    "url": "https://github.com/AlolanXardas/nekoro-poe2-helper",
+    "language": "EN",
+    "kind": "Tool information",
+    "links": []
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "Exile-UI",
+    "description": "Read the campaign tracker and log-based overlay documentation.",
+    "url": "https://github.com/Lailloken/Exile-UI",
+    "language": "EN",
+    "kind": "Free · Tool repository",
+    "links": []
+  },
+  {
+    "category": "Overlays and utilities",
+    "title": "X-Mouse Button Control",
+    "description": "Read the publisher’s documentation for mouse-button mapping.",
+    "url": "https://www.highrez.co.uk/downloads/XMouseButtonControl.htm",
+    "language": "EN",
+    "kind": "Tool information",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "NGA · Path of Exile 2",
+    "description": "Browse Chinese-language discussions about farming and markets.",
+    "url": "https://bbs.nga.cn/thread.php?fid=510481",
+    "language": "CN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Exiled Exchange 2 雷达版",
+    "description": "Inspect the Chinese price-check fork and its market radar. The repository documents how to access the companion service.",
+    "url": "https://github.com/zzh8080089/poe2-pricecheck",
+    "language": "CN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "PoE2 Realtime Filter",
+    "description": "Generate filters using market prices from the CN or international league.",
+    "url": "https://github.com/graydovee/poe2-realtime-filter",
+    "language": "CN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "Video walkthrough",
+        "url": "https://www.bilibili.com/video/BV1HKkCzjELU"
+      }
+    ]
+  },
+  {
+    "category": "Chinese community",
+    "title": "白菜工坊 · Cabbage Forge",
+    "description": "Browse Chinese trade translation, filters and crafting tools.",
+    "url": "https://poe2ggg.com",
+    "language": "CN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "Source repository",
+        "url": "https://github.com/eliiii0020/poe2-baicai-workshop"
+      }
+    ]
+  },
+  {
+    "category": "Chinese community",
+    "title": "PoE2PriceTracker",
+    "description": "Compare currency price movements on the Chinese and international markets.",
+    "url": "https://github.com/bigdogaaa/PoE2PriceTracker",
+    "language": "CN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "流放创意小铺",
+    "description": "Browse the Chinese tool directory, tablet comparison and map profit tracking.",
+    "url": "https://poe-vip.com",
+    "language": "CN",
+    "kind": "Public page",
+    "links": [
+      {
+        "label": "Tool overview",
+        "url": "https://www.bilibili.com/video/BV1rX1CzREYH"
+      },
+      {
+        "label": "Video guide",
+        "url": "https://www.bilibili.com/video/BV1uJ1vzjEr3"
+      }
+    ]
+  },
+  {
+    "category": "Chinese community",
+    "title": "增强版 Better PoE Trading",
+    "description": "Watch the Chinese walkthrough of the trading extension.",
+    "url": "https://www.bilibili.com/video/BV1oWCczoEUR",
+    "language": "CN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "流放之路2 开荒神器",
+    "description": "See the log-based campaign assistant demonstrated in Chinese.",
+    "url": "https://www.bilibili.com/video/BV19vCvz7EJK",
+    "language": "CN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Immersive Translate",
+    "description": "Translate NGA posts and Bilibili subtitles while retaining the original text.",
+    "url": "https://immersivetranslate.com/",
+    "language": "EN / CN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Language Reactor",
+    "description": "Read parallel subtitles while studying recorded guides.",
+    "url": "https://www.languagereactor.com/",
+    "language": "EN / CN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Trancy",
+    "description": "Compare translated subtitles while watching guide videos.",
+    "url": "https://www.trancy.org/",
+    "language": "EN / CN",
+    "kind": "Public page",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "How To Make 20-100+ Divines Per Hour BEFORE Maps (PoE 2 1.0+): Every Detail Explained",
+    "description": "Nex · exchange walkthrough and gold farming.",
+    "url": "https://www.youtube.com/watch?v=-KpJ5OhabLI",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "I sprinted to the ocean to have my best league start ever in PoE2",
+    "description": "Raimus · early Expedition route.",
+    "url": "https://www.youtube.com/watch?v=FwZ-kYOaglo&t=620s",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Early Expedition chests",
+    "description": "炖了一锅鱼 · 【流放之路2】航海依旧是王朝？10分钟教会你超低门槛的航海黑奴宝箱策略！. 2026-12-08",
+    "url": "https://www.bilibili.com/video/BV1omCFzpEWw",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Five early-game strategies",
+    "description": "烧鸭饭丶 · 五大前期T0农通货策略 炸坟跑刀依旧强无敌 一点没砍甚至加强【流放之路降临1.0】. 2026-12-08",
+    "url": "https://www.bilibili.com/video/BV1EvkZzXEmT",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Zero-point Atlas farming",
+    "description": "原来是阿锋呀 · 【流放之路2 】前几天，各种日入50-100D+策略，无需开天赋. 2026-12-09",
+    "url": "https://www.bilibili.com/video/BV1CbCazRE41",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Expedition strongboxes",
+    "description": "打工人_JY · 【真·流放2萌新指南】第六期 1.0仍是炸坟天下，宝箱史诗加强. 2026-12-09",
+    "url": "https://www.bilibili.com/video/BV1MFCYzeELg",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Expedition and Infiltrator",
+    "description": "比利耶yeye · 新赛季给GGG一点炸坟岛宝箱震撼！老牌bd全军覆没，渗透者图腾或能养遗物？【流放之路2】. 2026-12-08",
+    "url": "https://www.bilibili.com/video/BV1njkfzREwj",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Abyss league start",
+    "description": "碳基十二 · 流放2蓝贴终局改动很大赛季初农通货选择深渊吧. 2026-12-08",
+    "url": "https://www.bilibili.com/video/BV1dskfzEE4P",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Six-player party roles",
+    "description": "大熊poe2 · POE2新赛季想吃排骨？六人打宝的5个辅助怎么配，一条讲清. 2026-11-29",
+    "url": "https://www.bilibili.com/video/BV1Cd1mzuEhQ",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "[1.0] Shadow leveling Guide by Fubgun",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/shadow-league-starter-leveling-guide",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Shadow trap leveling is looking insane - Path of Exile 2",
+    "description": "Fubgun · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=LdZppajzllA",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "Redviles · Infiltrator starter",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/profile/redviles-imzuh6/builds/5589c1fb-c08e-4054-903c-43f478db5dae?weaponSet=set1",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "[1.0] Allie's Trapper Starting Guide",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/allie-s-trapper-starting-guide",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "PoE 2",
+    "description": "The Most Fun Build I'll Ever Play: Infiltrator Trapper - 1.0 Launch New Player Build Guide · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=-cZTkC5EojI",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "The TRAPPER SHADOW Build Archetype - PoE2 Act 5 Showcase - Impale, Electrocute, Freeze & Boom!",
+    "description": "ZiggyD Gaming · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=5f_bnXEENf4",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "POTENTIALLY ONE OF THE BEST SHADOW TRAP SET UPS FOR POE 2 1.0 LAUNCH",
+    "description": "aer0planeGaming · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=2XkqcAkSXNE",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Traps are OP - Path of Exile 2 Shadow Gameplay Showcase",
+    "description": "jungroan · build and progression video.",
+    "url": "https://youtu.be/kejQ4LlZ23U",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Shadow Build Theory",
+    "description": "jungroan · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=1eH7y0wtCs4",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Eight Shadow traps",
+    "description": "流放小鲨 · 【流放之路2】1.0暗影8种陷阱全拆解：破片/集束陷阱上穿刺、电殛陷阱让穿刺带电、冻结陷阱引穿刺飞冰片、震荡陷阱碎冰、剧毒陷阱毒雾遇火爆炸、潜行引爆全算伏击. 2026-12-08",
+    "url": "https://www.bilibili.com/video/BV1e4kozgE9e",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Shock trap scaling",
+    "description": "苏丹你好 · Fubgun：我是铁了心的要玩暗影刺客的！流放之路2震荡陷阱的伤害效能是12500%？秒杀剧情任何BOSS！ 用数据告诉你暗影为什么这么离谱！点了升华的暗影才强. 2026-12-08",
+    "url": "https://www.bilibili.com/video/BV1xWkZzcESm",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Living Lightning and traps",
+    "description": "苏丹你好 · 流放之路2：GGG官方的亲儿子ZiggyD最新第五章解说！新的陷阱天赋技能爆料！电陷阱搭配新版活体闪电才是清图正解！穿刺触电冰冻爆炸拉满！陷阱流暗影构筑流派分享. 2026-12-07",
+    "url": "https://www.bilibili.com/video/BV1fAkDzhEZk",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Chayula Chaos Dagger Master of Shades ~ My Leaguestarter Build",
+    "description": "CaptainLance9 · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=sEUEJChoBK8",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "GuyThatDies · [1.0] The ULTIMATE Shadow Leveling Build",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/profile/guythatdies/builds/shadow-campaign-daggers",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "[0.5.5] Grenades Gemling League Starter (Level 1 to Endgame)",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/deadrabbit-grenades-gemling-league-starter",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "[0.5.5] SSF Pin2Win Grenades Tactician -  Campaign & Endgame Build Guide",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/pin-to-win-blazeworks",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "0.5.5 Grenade Gemling League Starter (Level 1 to Min-Max)",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/lolcohol-grenade-gemling-league-starter",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "PoE2 Campaign in 5h40m!! - Explosive Grenade Mercenary Leveling Guide [Path of Exile 2]",
+    "description": "havoc616 VODS · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=bSYPsQQ_qS4",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "PATH of EXILE 2: The Mercenary Grenadier Campaign Leveling Guide - A Build for Any Beginner Merc",
+    "description": "ZiggyD Gaming · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=92JjGXCyIc8",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "PoE 2 - GRENADE MERC: Easy Campaign + Endgame Guide",
+    "description": "wudijo · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=wPOKoGRK7qM",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "[0.5] Pohx's Permafrost SSF Witchhunter",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/pohx-shatter-tactician",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "[0.5.5] Woolie's Run n Gun Witchhunter (Leaguestart viable)",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/woolie-run-n-gun-witch-hunter",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "PoE 2",
+    "description": "0.5  Permafrost Campaign Progression + Tips · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=uCRAl-7ffEM",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "PoE 2",
+    "description": "0.4 - Tactician Trivializing The Campaign · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=ZiKKYC1oF2c",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "ED/Contagion Lich Leveling",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/waggle-lich-leveling-build",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "[1.0] ED Contagion Lich League Starter (Level 1 to Endgame)",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/chaos-dot-lich-starter-deadrabbit",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Path of Exile 2 Essence Drain Contagion Lich Witch Leveling Build Guide",
+    "description": "Raxxanterax · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=F8nolyE86mI",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Essence Drain & Contagion Witch Lich Leveling Guide",
+    "description": "Path of Exile 2 · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=rQMElG_OPBc",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Builds and planners",
+    "title": "[1.0] Sorc leveling Guide by Fubgun",
+    "description": "Leveling stages, skill gems and equipment suggestions from the build author.",
+    "url": "https://mobalytics.gg/poe-2/builds/sorceress-league-starter-leveling-guide",
+    "language": "EN",
+    "kind": "Build guide",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Ice Nova Snap Leveling Build for Sorceress or Witch - The Third Edict League - Path of Exile 2",
+    "description": "Lexyu · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=34ry7DOR2Vc",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "The Best Tools & Websites for 1.0 - Path of Exile 2",
+    "description": "Fubgun · tools and websites for league preparation.",
+    "url": "https://www.youtube.com/watch?v=DCSBozK8pJA",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Redviles · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952465007",
+    "language": "EN",
+    "kind": "VOD",
+    "links": [
+      {
+        "label": "Second broadcast",
+        "url": "https://www.twitch.tv/videos/2953585208"
+      }
+    ]
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Fubgun · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952970360",
+    "language": "EN",
+    "kind": "VOD",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "https://www.youtube.com/watch?v=s5UvsBB_n1g",
+    "description": "None · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=s5UvsBB_n1g",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Jungroan · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952017176",
+    "language": "EN",
+    "kind": "VOD",
+    "links": [
+      {
+        "label": "Second broadcast",
+        "url": "https://www.twitch.tv/videos/2952929054"
+      }
+    ]
+  },
+  {
+    "category": "Videos and streams",
+    "title": "SKIBO9 · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952706379",
+    "language": "EN",
+    "kind": "VOD",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "IMJUSTCRAZY · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952726578",
+    "language": "EN",
+    "kind": "VOD",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "SpicySushi · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952678890",
+    "language": "EN",
+    "kind": "VOD",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "GuyThatDies · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952452232",
+    "language": "EN",
+    "kind": "VOD",
+    "links": [
+      {
+        "label": "Second broadcast",
+        "url": "https://www.twitch.tv/videos/2953205901"
+      }
+    ]
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Ruetoo · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952927817",
+    "language": "EN",
+    "kind": "VOD",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Palsteron · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952804805",
+    "language": "EN",
+    "kind": "VOD",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "Zizaran · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2952671958",
+    "language": "EN",
+    "kind": "VOD",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "\"Shroud looks so strong... Every build might wanna use it\"",
+    "description": "Zizaran · build and progression video.",
+    "url": "https://www.youtube.com/watch?v=S_8WrQWn9-Y",
+    "language": "EN",
+    "kind": "Video",
+    "links": []
+  },
+  {
+    "category": "Videos and streams",
+    "title": "CaptainLance9 · Twitch archive",
+    "description": "League preparation broadcast. Availability follows the channel’s archive retention.",
+    "url": "https://www.twitch.tv/videos/2953078811",
+    "language": "EN",
+    "kind": "VOD",
+    "links": []
+  },
+  {
+    "category": "Chinese community",
+    "title": "Act 5 trap demonstration",
+    "description": "Sen妖桉 · 【流放2 1.0】ZiggyD - 暗影陷阱流穿刺触电一路炸：第五章纯陷阱实机演示. 2026-12-07",
+    "url": "https://www.bilibili.com/video/BV1DpkXzxEtt",
+    "language": "CN",
+    "kind": "Video",
+    "links": []
+  }
+]

@@ -30,6 +30,7 @@ trading desk (ExileDesk Trade), a Currency Exchange helper (Vaal Street), and re
 - [Farming](Farming.md): mechanics, atlas and farming order.
 
 **Reference**
+- [Resources](Resources.md) groups English and Chinese sources by purpose.
 - [References](References.md): classes, bonuses, runes, hideouts.
 - [Notes](Notes.md): notes and checklists.
 

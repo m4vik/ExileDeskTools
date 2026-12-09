@@ -128,3 +128,9 @@
   .fm-hero { flex-wrap: wrap; }
   .fm-hero-actions { max-width: none; justify-content: flex-start; }
 }
+.fm-guide-links {display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.75rem}
+.fm-guide-links a,.fm-tablet-library a {color:var(--mint)}
+.fm-tablet-library {border:1px solid var(--line);border-radius:8px;padding:.65rem .85rem}
+.fm-tablet-library summary {cursor:pointer;font-weight:600}
+.fm-tablet-library[open] .fm-controls {margin:.75rem 0}
+.fm-tablet-library .fm-table-wrap {max-height:24rem;overflow:auto}

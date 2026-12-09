@@ -1,46 +1,19 @@
 # Farming
 
-**Where:** Exile Desk → Trade & craft → **Farming**.
+Open **Farming** under Trade & craft. **League 1.0** contains plans based on the published 1.0.0 changes and pre-release guides. **Previous patches** keeps the original 0.5.5 guides, including their historical prices and Atlas setups. **My farms** contains your saved guides.
 
-A library of endgame farming strategies for the current patch: what to run, how to set up the atlas,
-waystones and tablets, what to sell, and how much it costs to start.
+Choose a mechanic, a budget or a search term to find a route. Each 1.0 plan explains its entry requirements, Waystone and tablet choices, relevant Atlas options, run sequence, drops for sale and risks. Expand **Precursor Tablets** to search base tablets, uniques and affixes independently of the strategy list. The lookup links to its dated PoE2DB source.
 
-![Farming: Abyssal Boxes](img/page-farming.png)
+**Pre-map gold and Currency Exchange → Open Trade** opens the exchange planner. Enter all quote directions, quantities and gold fees from the same league. Use recorded fills to compare the estimate with actual earnings. Register map expenses, elapsed time and returns in the [Strat Calculator](Trade-Strat-Calculator.md).
 
-## Finding a strategy
+## Record your own strategy
 
-- Filter by mechanic: **Abyss**, **Delirium**, **Breach**, **Ritual**, **Expedition**, **Tablets**
-  (the number is how many strategies each has).
-- **Budget**: hide strategies you can't afford yet.
-- **Search**: by name or keyword ("Simulacrum", "Jado", "T15").
-- Each card shows its tier (S, A…), budget and difficulty dots, and, where known, the expected return
-  (for example "5–8 Div" or "~45+ Div/hour").
+1. Choose **+ Custom farm** and enter a name, category, budget and route.
+2. Add the source and patch to the guide. Record sample size, consumable cost per use, gold, duration, deaths and completed sales.
+3. Save and reopen the entry in **My farms**. Filter by its category to compare it with other personal guides.
 
-## Reading a strategy
+## Add a built-in launch plan
 
-Click a card. The right side gives:
+Add a typed entry to `src/farmLaunch.ts`. Use a unique name and category, specify capital requirements and link at least one source for the mechanics. Mark historical video demonstrations by patch. Measure return from realized sales after launch and state the league, sample size and date before citing an hourly rate. Run `node --test server/launchFarmCatalog.test.ts server/farmFilter.test.ts` and open the new category in Farming.
 
-- **Atlas Master**, **Biome**, **Waystone** and **Main mechanic**.
-- **Core idea** and **Goal**: why it makes money.
-- **Waystones** and **Tablet setup**: the mods that matter.
-- **Budget version** and **Higher investment**: how to start cheap and what to upgrade first.
-- **Trade targets**: what to buy for it.
-- **Atlas** and **Video** buttons open the guide sources.
-
-## Example: Abyssal Boxes (A tier, low budget)
-
-Atlas Master Jado, Water biome, T15 6-mod corrupted waystones, Abyss tablets. Run budget Abyss maps, clear
-Abysses and open Abyssal Chests. You don't need perfect tablets. Cheap ones with the core Abyss mods are
-enough, and you add rarity later.
-
-## Your own farm
-
-**+ Custom farm** saves your own strategy in the same format.
-
-## Pair it with Trade
-
-Pick a strategy here, then track it in Trade's [Strat Calculator](Trade-Strat-Calculator.md) for an hour.
-That gives you real profit per hour at today's prices, rather than the guide's number.
-
-*The card in the bottom-right corner of the screenshot is a trade whisper notification. See
-[Conveyor](Conveyor.md#trade-whispers).*
+The [Resources directory](Resources.md) links to the video, market, Atlas and datamining sources.

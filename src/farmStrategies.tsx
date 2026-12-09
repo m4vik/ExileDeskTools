@@ -1,5 +1,7 @@
 import {useEffect, useMemo, useState, type ReactNode} from 'react';
 import builtIn from './farmStrategies.json';
+import {LAUNCH_FARMS, type LaunchFarm} from './farmLaunch';
+import {FarmTabletLibrary} from './farmTabletLibrary';
 import {CurrencyIcon} from './currencyArt';
 import {ItemIcon} from './ui/components';
 import {read, write} from './native';
@@ -29,7 +31,7 @@ import {
 import './farm.css';
 
 const STORE_KEY = 'farm-custom';
-type Farm = FarmStrategyEntry & {id?: string; custom?: true; tier?: string; difficulty?: number};
+type Farm = FarmStrategyEntry & Partial<Pick<LaunchFarm, 'links' | 'openTrade'>> & {id?: string; custom?: true; tier?: string; difficulty?: number};
 const keyOf = (farm: Farm) => (farm.custom ? 'custom:' + farm.id : 'built:' + farm.name);
 
 const MECHANIC_ART: Record<string, {icon: string; tone: string; label: string}> = {
@@ -126,7 +128,7 @@ function FarmCard({farm, active, onSelect}: {farm: Farm; active: boolean; onSele
 
 const LEAD = /^(core idea|main goal|суть|цель)$/i;
 
-function FarmDetail({farm, onEdit, onDelete}: {farm: Farm; onEdit?: () => void; onDelete?: () => void}) {
+function FarmDetail({farm, onEdit, onDelete, onOpenTrade}: {farm: Farm; onOpenTrade?: () => void; onEdit?: () => void; onDelete?: () => void}) {
   const category = farmCategory(farm);
   const art = artOf(category);
   const stats = farmOverview(farm).filter(stat => !/^(tier|difficulty|investment)$/i.test(stat.label));
@@ -151,6 +153,7 @@ function FarmDetail({farm, onEdit, onDelete}: {farm: Farm; onEdit?: () => void; 
         </div>
       </div>
       <div className="fm-hero-actions">
+        {farm.openTrade && onOpenTrade && <button type="button" onClick={onOpenTrade}>Open Trade</button>}
         {farm.atlas && <a className="link-btn" target="_blank" rel="noreferrer" href={farm.atlas}><Glyph name="compass"/>Atlas</a>}
         {farm.video && <a className="link-btn" target="_blank" rel="noreferrer" href={farm.video}><Glyph name="play"/>Video</a>}
         {onEdit && <button type="button" onClick={onEdit}>Edit</button>}
@@ -178,7 +181,9 @@ function FarmDetail({farm, onEdit, onDelete}: {farm: Farm; onEdit?: () => void; 
       })}
     </div>}
 
-    {!farm.custom && <small className="fm-source">Patch {farm.patch} · checked {farm.verifiedAt}{farm.source ? <> · <a target="_blank" rel="noreferrer" href={farm.source}>source</a></> : null} · profit and costs as stated in the original guide</small>}
+    {farm.links && <footer className="fm-guide-links" aria-label="Strategy sources">{farm.links.map(link =>
+      <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.name} ↗</a>)}</footer>}
+    {!farm.links && !farm.custom && <small className="fm-source">Patch {farm.patch} · checked {farm.verifiedAt}{farm.source ? <> · <a target="_blank" rel="noreferrer" href={farm.source}>source</a></> : null} · profit and costs as stated in the original guide</small>}
   </article>;
 }
 
@@ -292,12 +297,13 @@ function FarmEditor({initial, categories, onSave, onCancel}: {
 
 // ---------- page ----------
 
-export function FarmStrategies() {
+export function FarmStrategies({onOpenTrade}: {onOpenTrade?: () => void} = {}) {
+  const [edition, setEdition] = useState<'launch' | 'archive' | 'custom'>('launch');
   const [store, setStore] = useState<CustomFarmStore>(EMPTY_FARM_STORE);
   const [mechanic, setMechanic] = useState('All');
   const [budget, setBudget] = useState<FarmBudget>('all');
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState('built:' + (builtIn[0]?.name ?? ''));
+  const [selected, setSelected] = useState('built:' + LAUNCH_FARMS[0].name);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [error, setError] = useState('');
 
@@ -316,9 +322,12 @@ export function FarmStrategies() {
     }
   }
 
-  const all: Farm[] = useMemo(() => [...(builtIn as Farm[]), ...store.farms], [store]);
+  const all: Farm[] = edition === 'launch' ? LAUNCH_FARMS : edition === 'archive' ? builtIn : store.farms;
   const mechanicNames = FARM_MECHANICS.filter(item => item !== 'All') as string[];
-  const categories = useMemo(() => [...mechanicNames, ...store.categories.filter(item => !mechanicNames.some(m => m.toLowerCase() === item.toLowerCase()))], [store]);
+  const categories = useMemo(() => edition === 'launch'
+    ? [...new Set(LAUNCH_FARMS.map(farmCategory))]
+    : edition === 'archive' ? [...FARM_MECHANICS].filter(name => name !== 'All')
+    : [...new Set([...FARM_MECHANICS.filter(name => name !== 'All'), ...store.categories])], [edition, store.categories]);
   // A farm touching several mechanics shows under each chip; the list groups it under its main one.
   const counts = useMemo(() => new Map(categories.map(name =>
     [name, filterFarmStrategies(all, {mechanic: name, budget: 'all', query: ''}).length] as const)), [all, categories]);
@@ -332,6 +341,9 @@ export function FarmStrategies() {
   function save(next: CustomFarm) {
     void persist(upsertCustomFarm(store, next));
     setSelected('custom:' + next.id);
+    setEdition('custom');
+    setQuery('');
+    setBudget('all');
     setEditing(null);
     if (mechanic !== 'All' && mechanic.toLowerCase() !== next.category.toLowerCase()) setMechanic('All');
   }
@@ -340,18 +352,22 @@ export function FarmStrategies() {
     <div className="fm-head">
       <div>
         <h2>Farming strategies</h2>
-        <small>PoE 2 · patch {builtIn[0]?.patch ?? '0.5.5'} · {builtIn.length} built-in{store.farms.length ? ` · ${store.farms.length} custom` : ''}</small>
+        <small>{edition === 'launch' ? '1.0 launch plans · based on published changes and pre-release guides' : edition === 'archive' ? 'Archive · guide prices and setups are from earlier patches' : 'Your saved strategies'}</small>
       </div>
       <button type="button" className="primary" onClick={() => setEditing(blankDraft(mechanic !== 'All' ? mechanic : customCategories[0] ?? DEFAULT_FARM_CATEGORY))}>+ Custom farm</button>
     </div>
 
+    <div className="fm-chips" role="group" aria-label="Guide edition">{([['launch','League 1.0'], ['archive','Previous patches'], ['custom','My farms']] as const).map(([id,label]) =>
+      <button key={id} type="button" className={'fm-chip' + (edition === id ? ' on' : '')} aria-pressed={edition === id}
+        onClick={() => {setEdition(id); setMechanic('All'); setQuery(''); setBudget('all'); setEditing(null);}}>{label}</button>)}</div>
+    {edition === 'launch' && <FarmTabletLibrary/>}
     <div className="fm-toolbar" role="region" aria-label="Farming strategy filters">
       <div className="fm-chips" role="group" aria-label="Category">
         <button type="button" className={'fm-chip' + (mechanic === 'All' ? ' on' : '')} aria-pressed={mechanic === 'All'} onClick={() => setMechanic('All')}>
           All <span className="fm-count">{all.length}</span>
         </button>
         {categories.map(name => {
-          const own = customCategories.includes(name);
+          const own = edition === 'custom' && customCategories.includes(name);
           return <span key={name} className="fm-chip-wrap">
             <button type="button" className={'fm-chip' + (mechanic === name ? ' on' : '')} aria-pressed={mechanic === name}
               style={{'--fm-tone': artOf(name).tone} as React.CSSProperties} onClick={() => setMechanic(name)}>
@@ -376,7 +392,7 @@ export function FarmStrategies() {
 
     {error && <p role="alert">{error}</p>}
 
-    {editing ? <FarmEditor key={editing.id ?? 'new'} initial={editing} categories={[...new Set([...categories, DEFAULT_FARM_CATEGORY])]}
+    {editing ? <FarmEditor key={editing.id ?? 'new'} initial={editing} categories={[...new Set([...mechanicNames, ...categories, ...store.categories, DEFAULT_FARM_CATEGORY])]}
       onSave={save} onCancel={() => setEditing(null)}/>
     : filtered.length === 0 ? <div className="fm-empty">
       <p>Nothing matches the selected filters.</p>
@@ -389,7 +405,7 @@ export function FarmStrategies() {
           {group.farms.map(item => <FarmCard key={keyOf(item)} farm={item} active={farm ? keyOf(farm) === keyOf(item) : false} onSelect={() => setSelected(keyOf(item))}/>)}
         </div>)}
       </nav>
-      {farm && <FarmDetail key={keyOf(farm)} farm={farm}
+      {farm && <FarmDetail key={keyOf(farm)} farm={farm} onOpenTrade={onOpenTrade}
         onEdit={farm.custom ? () => setEditing(draftOf(farm as CustomFarm)) : undefined}
         onDelete={farm.custom ? () => void persist(removeCustomFarm(store, farm.id!)) : undefined}/>}
     </div>}

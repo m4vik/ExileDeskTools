@@ -1,0 +1,13 @@
+.resource-catalog {display:grid;gap:12px;min-width:0}
+.resource-catalog h2,.resource-catalog h3,.resource-catalog p {margin:0}
+.resource-catalog h3 {margin-bottom:8px}
+.resource-filters {display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.resource-filters label {display:grid;gap:4px;color:var(--muted)}
+.resource-filters input {min-width:min(100%,240px)}
+.resource-count,.resource-tags {color:var(--muted);font-size:.82rem}
+.resource-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.resource-grid article {display:flex;align-items:flex-start;flex-direction:column;gap:6px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.resource-name,.resource-related a {color:var(--mint);overflow-wrap:anywhere}
+.resource-name {font-weight:650}
+.resource-grid p {line-height:1.45;overflow-wrap:anywhere}
+.resource-related {display:flex;gap:5px 12px;flex-wrap:wrap;font-size:.84rem;margin-top:auto;padding-top:5px}
