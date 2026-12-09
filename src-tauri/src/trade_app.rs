@@ -313,6 +313,9 @@ mod imp {
                     // Docked but the Trade page isn't showing it (started in the background): hide
                     // it now instead of leaving it drawn over whatever page is open.
                     apply(s);
+                } else {
+                    // Unpinned: a normal window — on screen, with its own title bar.
+                    undock(s, false);
                 }
             } else if s.started_at.map_or(false, |t| t.elapsed() > FIND_TIMEOUT) && s.child.is_some() {
                 s.error = Some("ExileDesk Trade started but its window did not appear.".into());
@@ -332,7 +335,15 @@ mod imp {
             SetWindowLongPtrW(h, GWL_EXSTYLE, s.saved_exstyle & !(WS_EX_APPWINDOW as isize));
             SetParent(h, s.parent as HWND);
             SetWindowPos(h, HWND_TOP, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOACTIVATE);
+            tell_docked(h, true);
         }
+    }
+
+    /// Trade draws its own title bar (window buttons, drag area); docked it must not. A private
+    /// message tells it which it is (trade/desktop/src/window-chrome.js, WM_DOCK_STATE).
+    const WM_DOCK_STATE: u32 = 0x8000 + 0x2D1;
+    unsafe fn tell_docked(h: HWND, docked: bool) {
+        PostMessageW(h, WM_DOCK_STATE, docked as usize, 0);
     }
 
     fn undock(s: &mut Inner, show: bool) {
@@ -348,7 +359,10 @@ mod imp {
             SetWindowLongPtrW(h, GWL_STYLE, s.saved_style & !(WS_CHILD as isize));
             SetWindowLongPtrW(h, GWL_EXSTYLE, s.saved_exstyle);
             let (w, hgt) = ((r.right - r.left).max(900), (r.bottom - r.top).max(600));
-            SetWindowPos(h, HWND_TOP, r.left, r.top, w, hgt, SWP_FRAMECHANGED);
+            // Never pop out where Trade waited to be docked (it opens off-screen at -32000).
+            let (x, y) = if r.left <= -30000 || r.top <= -30000 { (120, 80) } else { (r.left, r.top) };
+            SetWindowPos(h, HWND_TOP, x, y, w, hgt, SWP_FRAMECHANGED);
+            tell_docked(h, false);
             if show {
                 ShowWindow(h, SW_RESTORE);
                 SetForegroundWindow(h);

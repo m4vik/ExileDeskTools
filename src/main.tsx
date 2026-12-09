@@ -67,7 +67,7 @@ const TABS = [
   {id: 'Builds', icon: 'regal', desc: 'Active build for the info bars and guide import'},
   {id: 'Info bars', icon: 'exalted', desc: 'Strip HUD in the free space of F2 / Ctrl+F2: hints, tooltips, hotkeys'},
   {id: 'Reward prices', icon: 'divine', desc: 'Price tags on Expedition, vendor and Ritual rewards'},
-  {id: 'Trade', icon: 'divine', desc: 'ExileDesk Trade: live search, bulk buy, flips and arbitrage · Atlas search · journal'},
+  {id: 'Trade', icon: 'exiledesk-trade', desc: 'ExileDesk Trade: live search, bulk buy, flips, arbitrage and regex · trade journal'},
   {id: 'Vaal Street', icon: 'vaal', desc: 'Panel over the in-game Currency Exchange, trade log, rates and calculator'},
   {id: 'Conveyor', icon: 'chaos', desc: 'Batch stash pricing and a Tablet/Waystone rolling helper'},
   {id: 'Craft', icon: 'regal', desc: 'Recipes, practice, shopping list and item comparison'},

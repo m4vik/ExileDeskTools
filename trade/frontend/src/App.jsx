@@ -39,6 +39,7 @@ import UpdateStatus from './components/UpdateStatus.jsx'
 import BrandOrb from './components/BrandOrb.jsx'
 import TreeGlyph from './components/TreeGlyph.jsx'
 import IconPicker from './components/IconPicker.jsx'
+import WindowControls, { useWindowChrome } from './components/WindowControls.jsx'
 
 const StashTab = lazy(() => import('./components/StashTab.jsx'))
 const EconomyView = lazy(() => import('./components/EconomyView.jsx'))
@@ -261,10 +262,12 @@ export default function App() {
   const ref = capital?.reference ?? 'ref'
   const league = status?.league ?? ''
   const bridge = connectBridge()   // 'desktop' | 'extension' | null
+  const win = useWindowChrome()
+  const titleBar = win.framed && !win.docked   // Windows, not docked: the top bar is the title bar
 
   return (
     <MotionConfig reducedMotion="user"><div className="app">
-      <header className="topbar">
+      <header className={`topbar${titleBar ? ' title-bar' : ''}`}>
         {/* Row 1 — identity + navigation, Divine signal orb pinned to the far corner */}
         <div className="topbar-row">
           <BrandOrb onDone={refreshHeader} />
@@ -285,6 +288,7 @@ export default function App() {
           <span className="tb-spacer" />
           <RefreshControls />
           <DivinePingOrb onOpenSignal={(s) => assetModal.open(s.name)} />
+          {titleBar && <WindowControls maximized={win.maximized} />}
         </div>
 
         {/* Row 2 — league + app-wide horizon (left); sync/status + capital + version (right) */}

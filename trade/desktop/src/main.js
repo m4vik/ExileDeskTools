@@ -755,6 +755,9 @@ app.whenReady().then(async () => {
     // that Electron believes hidden is never painted, even after Win32 shows it.
     ...(EMBEDDED ? { x: -32000, y: -32000 } : {}),
     backgroundColor: BACKDROP.window,
+    icon: path.join(__dirname, 'assets', 'app-icon.png'),
+    // Windows: no white system title bar — the app's own top bar is the title bar (window-chrome.js).
+    ...(process.platform === 'win32' ? { titleBarStyle: 'hidden' } : {}),
     autoHideMenuBar: true,   // hide the Dashboard/Edit/View/Window bar by default (Win/Linux); tap Alt to reveal
     webPreferences: {
       contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js'),
@@ -762,6 +765,7 @@ app.whenReady().then(async () => {
       zoomFactor: 1,      // never inherit a persisted per-origin zoom (see menu.js)
     },
   })
+  require('./window-chrome.js').attach(win, { docked: EMBEDDED })
   // Exile Desk finds this window by its title ("ExileDesk Trade"): never let the page rename it.
   win.on('page-title-updated', (e) => e.preventDefault())
   startClientLogWatcher() // tails PoE 2 Client.txt if present; starts before loadURL so client-log:status awaits it

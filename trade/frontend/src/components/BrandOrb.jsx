@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 import { backfillLabel } from '../lib/backfillLabel.js'
 
-// The header logo. Idle → the Annulment orb (our mark). While the local backend is
+// The header logo. Idle → the app icon (our mark). While the local backend is
 // cold-building price history it SPINS, and every full rotation lands on a different
 // base orb — a little slot-machine of currency that says "working" without an ugly bar.
 const CDN = 'https://web.poecdn.com'
@@ -19,7 +19,7 @@ const ORBS = [
   '/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRnJhY3R1cmluZ09yYiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8b85ed1dc2/FracturingOrb.png',
   '/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2986e220b3/CurrencyModValues.png',
 ].map(p => CDN + p)
-const ANNUL = 5   // index of the Annulment orb — the resting mark
+const APP_ICON = '/app-icon.svg'   // the resting mark: the app icon (desktop/build/icon.*); the orbs only spin while building
 
 const rand = (n) => Math.floor(Math.random() * n)
 
@@ -59,7 +59,7 @@ export default function BrandOrb({ onDone }) {
   return (
     <img
       className={`brand-logo${running ? ' orb-spin' : ''}`}
-      src={ORBS[running ? idx : ANNUL]}
+      src={running ? ORBS[idx] : APP_ICON}
       alt="" width="24" height="24"
       title={running ? label : 'ExileDesk Trade'}
       onAnimationIteration={onIter}

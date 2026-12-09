@@ -17,7 +17,7 @@ const TradeJournal = lazy(() => import('./tradeJournal').then(m => ({default: m.
 type TradeState = {available: boolean; running: boolean; starting: boolean; pinned: boolean; source: string; error: string | null};
 
 const views = [
-  {id: 'desk', name: 'ExileDesk Trade', icon: 'divine'},
+  {id: 'desk', name: 'ExileDesk Trade', icon: 'exiledesk-trade'},
   {id: 'atlas', name: 'Atlas / Trade', icon: 'waystone'},
   {id: 'journal', name: 'Trade journal', icon: 'artificers'},
 ] as const;
@@ -51,9 +51,9 @@ export function TradePage({league, docked = true}: {league: string; docked?: boo
         <CurrencyIcon id={item.icon} size={18}/><span>{item.name}</span>
       </button>)}
     </nav>
-    {view === 'desk' && (isTauri() && docked ? <TradeDock/> : isTauri() ? <EmptyState icon="divine" title="ExileDesk Trade lives in the Exile Desk window">
+    {view === 'desk' && (isTauri() && docked ? <TradeDock/> : isTauri() ? <EmptyState icon="exiledesk-trade" title="ExileDesk Trade lives in the Exile Desk window">
       Open the Trade page in the main Exile Desk window.
-    </EmptyState> : <EmptyState icon="divine" title="ExileDesk Trade runs in the desktop app">
+    </EmptyState> : <EmptyState icon="exiledesk-trade" title="ExileDesk Trade runs in the desktop app">
       Open Exile Desk on Windows to use live search, bulk buying, flips and arbitrage here.
     </EmptyState>)}
     {view === 'atlas' && <Suspense fallback={null}><AtlasCatalog leagueOverride={league || undefined}/></Suspense>}
@@ -154,11 +154,11 @@ function TradeDock() {
     <div ref={dock} className={`trade-dock ${pinned && state?.running ? 'live' : ''}`}>
       {!(pinned && state?.running) && (
         state && !state.available
-          ? <EmptyState icon="divine" title="ExileDesk Trade was not found">
+          ? <EmptyState icon="exiledesk-trade" title="ExileDesk Trade was not found">
               Build it with Build-Exe.cmd (trade folder) or install ExileDesk Trade, then press Start.
             </EmptyState>
           : !pinned && state?.running
-            ? <EmptyState icon="divine" title="ExileDesk Trade is in its own window" action={<button type="button" className="primary" onClick={() => void setPinned(true)}>Pin here</button>}/>
+            ? <EmptyState icon="exiledesk-trade" title="ExileDesk Trade is in its own window" action={<button type="button" className="primary" onClick={() => void setPinned(true)}>Pin here</button>}/>
             : <EmptyState icon="divine" title={state?.starting ? 'Starting ExileDesk Trade…' : 'ExileDesk Trade'}>
                 {state?.starting ? 'The first start takes a few seconds while its market service boots.' : null}
               </EmptyState>

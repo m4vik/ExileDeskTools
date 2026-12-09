@@ -9,6 +9,8 @@ type LoadedCatalog = {
 };
 
 const CORE_LOCAL_ART: Readonly<Record<string, string>> = {
+  // ExileDesk Trade's app icon (trade/desktop/build/icon.*): the Trade page in the sidebar and its tab.
+  'exiledesk-trade': '/trade-icon.svg',
   divine: '/icons/divine.png',
   'Divine Orb': '/icons/divine.png',
   CurrencyModValues: '/icons/divine.png',

@@ -90,6 +90,14 @@ contextBridge.exposeInMainWorld('poe2desktop', {
   // clipboard and returns ONLY the classification. ws: main asks for a flush before quitting.
   diag: { log: (marker, line) => ipcRenderer.invoke('diag:log', { marker, line }) },
   clipboard: { classify: () => ipcRenderer.invoke('clipboard:classify') },
+  // The custom title bar (window-chrome.js): window buttons, and { docked, maximized, framed } to draw them.
+  chrome: {
+    state: () => ipcRenderer.invoke('chrome:state'),
+    onState: sub('chrome:state'),
+    minimize: () => ipcRenderer.send('chrome:minimize'),
+    toggleMaximize: () => ipcRenderer.send('chrome:toggle-maximize'),
+    close: () => ipcRenderer.send('chrome:close'),
+  },
   // PoE Bulk Buyer extension on the embedded trade site: { available, enabled, loaded }.
   bulkBuyer: {
     get: () => ipcRenderer.invoke('bulk:get'),

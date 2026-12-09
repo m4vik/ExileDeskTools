@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="tile" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#2a2f29"/><stop offset=".55" stop-color="#151816"/><stop offset="1" stop-color="#0a0c0b"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d48e" stop-opacity=".85"/><stop offset="1" stop-color="#6b5722" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6dc98"/><stop offset=".5" stop-color="#d9b866"/><stop offset="1" stop-color="#9a7a34"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="40%">
+      <stop offset="0" stop-color="#d9b866" stop-opacity=".28"/><stop offset="1" stop-color="#d9b866" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#tile)" stroke="url(#edge)" stroke-width="5"/>
+  <circle cx="128" cy="134" r="70" fill="url(#glow)"/>
+  <path d="M55.50 94.19 A80 80 0 0 1 193.53 82.11" fill="none" stroke="url(#ring)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M205.00 98.50 L204.67 71.87 L180.10 89.08 Z" fill="url(#ring)" stroke="url(#ring)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M200.50 161.81 A80 80 0 0 1 62.47 173.89" fill="none" stroke="url(#ring)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M51.00 157.50 L51.33 184.13 L75.90 166.92 Z" fill="url(#ring)" stroke="url(#ring)" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#2a220c" stroke-width="1.6" stroke-linejoin="round">
+    <polygon points="110,90 146,90 139,112 117,112" fill="#fbe7ae"/>
+    <polygon points="94,112 110,90 117,112" fill="#e3c370"/>
+    <polygon points="146,90 162,112 139,112" fill="#b99442"/>
+    <polygon points="94,112 117,112 128,176" fill="#caa553"/>
+    <polygon points="117,112 139,112 128,176" fill="#f0d48e"/>
+    <polygon points="139,112 162,112 128,176" fill="#8f6f2b"/>
+  </g>
+  <path d="M94 112 L110 90 L146 90 L162 112 L128 176 Z" fill="none" stroke="#fff3cf" stroke-opacity=".55" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M118 96 l4 -4 l4 4 l-4 4 z" fill="#fffbe9" opacity=".9"/>
+</svg>
