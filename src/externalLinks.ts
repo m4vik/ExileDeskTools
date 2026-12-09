@@ -15,7 +15,7 @@ function reportFailure(error: unknown) {
     notice.id = 'external-link-error';
     notice.setAttribute('role', 'alert');
     notice.title = 'Dismiss';
-    notice.onclick = () => notice.remove();
+    notice.addEventListener('click', () => document.getElementById('external-link-error')?.remove());
     document.body.append(notice);
   }
   notice.textContent = 'Could not open link. ' + (error instanceof Error ? error.message : String(error));
