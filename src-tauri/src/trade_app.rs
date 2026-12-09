@@ -45,10 +45,10 @@ mod imp {
     use windows_sys::Win32::{
         Foundation::{HWND, LPARAM, RECT},
         UI::WindowsAndMessaging::{
-            EnumWindows, GetClassNameW, GetWindowLongPtrW, GetWindowRect, GetWindowTextW, IsWindow, IsWindowVisible,
+            BringWindowToTop, EnumWindows, GetClassNameW, GetWindowLongPtrW, GetWindowRect, GetWindowTextW, IsIconic, IsWindow, IsWindowVisible,
             PostMessageW, SetForegroundWindow, SetParent, SetWindowLongPtrW, SetWindowPos, ShowWindow,
             GWL_EXSTYLE, GWL_STYLE, HWND_TOP, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE,
-            SW_RESTORE, SW_SHOWNA, WM_CLOSE, WS_CAPTION, WS_CHILD, WS_EX_APPWINDOW, WS_MAXIMIZEBOX,
+            SW_RESTORE, SW_SHOWNA, SW_SHOWNOACTIVATE, WM_CLOSE, WS_CAPTION, WS_CHILD, WS_EX_APPWINDOW, WS_MAXIMIZEBOX,
             WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
         },
     };
@@ -86,6 +86,8 @@ mod imp {
         /// Last content rect from the page, in physical pixels of the parent's client area.
         rect: Option<(i32, i32, i32, i32)>,
         visible: bool,
+        /// The docked window is on screen (we showed it last time); a change to shown tells Trade.
+        shown: bool,
         error: Option<String>,
     }
 
@@ -174,6 +176,7 @@ mod imp {
                 parent: 0,
                 rect: None,
                 visible: false,
+                shown: false,
                 error: None,
             }))
         }
@@ -207,7 +210,7 @@ mod imp {
                         c
                     }
                 };
-                cmd.arg("--exiledesk-embedded").creation_flags(CREATE_NO_WINDOW);
+                cmd.arg("--exiledesk-embedded").arg(format!("--exiledesk-host={}", std::process::id())).creation_flags(CREATE_NO_WINDOW);
                 // ELECTRON_RUN_AS_NODE in the parent env would turn electron.exe into plain node.
                 cmd.env_remove("ELECTRON_RUN_AS_NODE");
                 match cmd.spawn() {
@@ -350,6 +353,10 @@ mod imp {
         }
         let h = s.hwnd as HWND;
         unsafe {
+            if IsIconic(h) != 0 {
+                ShowWindow(h, SW_SHOWNOACTIVATE);
+            }
+            s.shown = false;
             let style = s.saved_style & !((WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX) as isize);
             SetWindowLongPtrW(h, GWL_STYLE, style | WS_CHILD as isize);
             SetWindowLongPtrW(h, GWL_EXSTYLE, s.saved_exstyle & !(WS_EX_APPWINDOW as isize));
@@ -364,6 +371,8 @@ mod imp {
     const WM_DOCK_STATE: u32 = 0x8000 + 0x2D1;
     /// wParam of WM_DOCK_STATE: Exile Desk is going away, so close really closes from now on.
     const DOCK_RELEASE: usize = 2;
+    /// wParam: the docked window was just shown on the page; Electron must show and paint it too.
+    const DOCK_SHOWN: usize = 3;
     unsafe fn tell_docked(h: HWND, docked: bool) {
         tell(h, docked as usize);
     }
@@ -387,9 +396,11 @@ mod imp {
             // Never pop out where Trade waited to be docked (it opens off-screen at -32000).
             let (x, y) = if r.left <= -30000 || r.top <= -30000 { (120, 80) } else { (r.left, r.top) };
             SetWindowPos(h, HWND_TOP, x, y, w, hgt, SWP_FRAMECHANGED);
+            s.shown = false;
             tell_docked(h, false);
             if show {
                 ShowWindow(h, SW_RESTORE);
+                BringWindowToTop(h);
                 SetForegroundWindow(h);
             }
         }
@@ -405,9 +416,14 @@ mod imp {
                 (true, Some((x, y, w, hgt))) if w > 0 && hgt > 0 => {
                     SetWindowPos(h, HWND_TOP, x, y, w, hgt, SWP_NOACTIVATE);
                     ShowWindow(h, SW_SHOWNA);
+                    if !s.shown {
+                        s.shown = true;
+                        tell(h, DOCK_SHOWN);
+                    }
                 }
                 _ => {
                     ShowWindow(h, SW_HIDE);
+                    s.shown = false;
                 }
             }
         }

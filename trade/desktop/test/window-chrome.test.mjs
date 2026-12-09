@@ -20,3 +20,15 @@ test('message ids match trade_app.rs', () => {
   assert.equal(WM_DOCK_STATE, 0x82D1)
   assert.equal(DOCK_RELEASE, 2)
 })
+
+test('host pid comes from --exiledesk-host, not the parent process', async () => {
+  const { hostPidFromArgs } = require('../src/window-chrome.js')
+  assert.equal(hostPidFromArgs(['electron', '.', '--exiledesk-embedded', '--exiledesk-host=4321']), 4321)
+  assert.equal(hostPidFromArgs(['electron', '.', '--exiledesk-embedded']), 0)
+  assert.equal(hostPidFromArgs(['electron', '.', '--exiledesk-host=abc']), 0)
+})
+test('shown-on-page message is distinct from the dock messages', async () => {
+  const { DOCK_SHOWN, DOCK_RELEASE } = require('../src/window-chrome.js')
+  assert.equal(DOCK_SHOWN, 3)
+  assert.notEqual(DOCK_SHOWN, DOCK_RELEASE)
+})

@@ -286,3 +286,31 @@ Verified: `npx tsc --noEmit`, root `npm test` 338/0, `cargo test --no-default-fe
 maximise/restore, objectives. Not checked live: the Trade dock/unpin/close round trip (Trade's
 node_modules aren't installed here and no installed Trade exists), Trade frontend lint/vitest (no
 node_modules), the installer build.
+
+## Step 14 — ExileDesk Trade unpinned: minimise, close, pin back
+
+Reproduced live (Exile Desk debug build + Trade desktop from source, Win32 window dumps and screenshots).
+- **Pin while minimised → grey block.** `dock()` re-parented a minimised window and left it minimised.
+  Now it is restored first (`SW_SHOWNOACTIVATE`).
+- **Close (X) of unpinned Trade → grey after pin back.** Trade hides itself (`win.hide()`), so Electron
+  believed the window hidden while Win32 showed it, and Chromium did not paint it. Exile Desk now sends
+  the message `3` (“shown on the page”) when it shows a docked Trade for the first time after a hide or
+  minimise; Trade then calls `showInactive()`. Shown-state is tracked in `Inner.shown`.
+- **Close could really quit Trade.** The host check used the parent pid, which is a launcher stub in an
+  installed build. Exile Desk now passes `--exiledesk-host=<pid>` and Trade checks that pid.
+- Unpin raised behind the main window: `undock()` now calls `BringWindowToTop` as well.
+
+Verified live: unpin → minimise (Trade's own −) → Pin here → docked and painted; unpin → X → back in the
+Trade tab, painted, Trade still running. Tests: `trade/desktop` `window-chrome.test.mjs` 7/7, `cargo test
+--no-default-features` 52/0. Not checked: the full Trade test suite, quitting Exile Desk while Trade is
+unpinned.
+
+Commands:
+
+```
+cd trade/desktop && npm ci && node node_modules/electron/install.js && node --test test/window-chrome.test.mjs
+cd trade/frontend && npm ci && npm run build                  # Trade UI bundle for a source run
+cd src-tauri && cargo build && cargo test --no-default-features
+EXILE_DESK_PROFILE=<tmp> ./src-tauri/target/debug/exile-desk.exe   # starts Trade from trade/desktop
+powershell winstate2.ps1 / shot.ps1 / click.ps1                    # Win32 state + screenshots
+```
