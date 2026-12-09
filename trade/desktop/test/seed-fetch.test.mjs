@@ -1,8 +1,3 @@
-// 0.3.12-beta.2 shipped a Windows build with NO market snapshot: shazam's cron was replacing the
-// market-seed-latest asset while CI downloaded it, so only the 10-byte .version sidecar arrived and the
-// inline CI step never checked for the snapshot itself. Both platforms now fetch through fetch-seed.sh,
-// which waits out a replace window and fails rather than build seedless; publish-github.sh refuses a
-// Windows build whose log lacks the script's "seed ready" line.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -11,8 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const DESKTOP = new URL('..', import.meta.url).pathname
-const ci = readFileSync(new URL('../../.github/workflows/release-desktop-win.yml', import.meta.url), 'utf8')
-const publish = readFileSync(new URL('../publish-github.sh', import.meta.url), 'utf8')
+const build = readFileSync(new URL('../../Build-Exe.cmd', import.meta.url), 'utf8')
 
 // A sandbox copy of fetch-seed.sh with a fake `gh` whose Nth call writes what `answers[N]` says.
 function sandbox(answers) {
@@ -80,19 +74,10 @@ test('persistent gh download failure fails the build after retrying', () => {
   assert.equal(s.calls(), 10)
 })
 
-test('Windows CI fetches the seed through the same script as the Mac build', () => {
-  assert.match(ci, /bash desktop\/fetch-seed\.sh/)
-  assert.doesNotMatch(ci, /gh release download market-seed-latest/, 'no second, unchecked download path')
-})
-
-test('publish refuses a Windows build whose CI log shows no checked seed, on every run', () => {
-  // The log is saved before it is searched: `gh … --log | grep -q` under pipefail fails on the match
-  // itself (grep exits early, gh gets SIGPIPE) — that refused 0.3.12-beta.3's good build.
-  assert.doesNotMatch(publish, /--log \| grep -q/)
-  assert.match(publish, /gh run view "\$RID" --repo "\$REPO" --log > "\$CILOG"/)
-  assert.match(publish, /grep -q 'seed ready \(' "\$CILOG"/)
-  // A re-run that finds the Windows files already in the draft skips CI; the check must still run.
-  const check = publish.indexOf('grep -q \'seed ready (\'')
-  const ciBlockEnd = publish.indexOf('\nfi\n', publish.indexOf('if [ "$NEED_CI" = 1 ]; then'))
-  assert.ok(check > ciBlockEnd, 'the seed check sits outside the "CI was dispatched" block')
+test('Windows packages with an optional seed and never publishes from the build command', () => {
+  assert.match(build, /if not exist market-seed mkdir market-seed/i)
+  assert.doesNotMatch(build, /gh release download/)
+  const packagingCommands = build.split(/\r?\n/).filter(line => /call npx electron-builder/.test(line))
+  assert.ok(packagingCommands.length > 0)
+  assert.ok(packagingCommands.every(line => line.includes('--publish never')))
 })

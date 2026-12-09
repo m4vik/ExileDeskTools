@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-const ci = readFileSync(new URL('../../.github/workflows/release-desktop-win.yml', import.meta.url), 'utf8')
+const installer = readFileSync(new URL('../../../Build-Installer-Full.ps1', import.meta.url), 'utf8')
 
 test('electron 44+ and a builder that packages it', () => {
   const electronMajor = Number(pkg.devDependencies.electron.match(/^\^?(\d+)\./)?.[1])
@@ -20,8 +20,8 @@ test('console-message uses the event-object form (35.0: positional args deprecat
   assert.match(main, /on\('console-message', \(\{ level, message \}\) =>/)
 })
 
-test('CI builds with a Node that Electron 44 accepts (>= 22.12)', () => {
-  assert.match(ci, /node-version: '22'/)
+test('the full installer provides a supported Node version', () => {
+  assert.match(installer, /Node-Major\) -lt 24/)
   assert.equal(pkg.engines?.node, '>=22.12.0')
 })
 

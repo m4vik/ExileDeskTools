@@ -1,45 +1,24 @@
-// Pins desktop/src/telemetry.js — the ONE sender for every diagnostic POST to shazam.
+// The integrated desktop keeps diagnostics in its local log.
 // Run:  node --test desktop/test/
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const { configure, installLog, SHAZAM } = await import('../src/telemetry.js')
+const { configure, installLog } = await import('../src/telemetry.js')
 
-function capture() {
-  const calls = []
-  globalThis.fetch = /** @type {any} a fetch double */ ((url, opts) => { calls.push({ url, opts }); return Promise.resolve({ ok: true }) })
-  return calls
-}
-
-test('installLog is silent unless the gate says on', () => {
-  const calls = capture()
+test('diagnostics stay local, respect the gate and clamp the body', t => {
+  const logged = t.mock.method(console, 'log', () => {})
+  const network = t.mock.method(globalThis, 'fetch', () => { throw Error('unexpected network call') })
   configure({ enabled: () => false, version: () => '1.2.3' })
   installLog('update', 'checking')
-  assert.equal(calls.length, 0)
-})
-
-test('installLog posts text to the installlog endpoint with the marker, version and platform', () => {
-  const calls = capture()
-  configure({ enabled: () => true, version: () => '1.2.3' })
-  installLog('login', 'nav-start https://x')
-  assert.equal(calls.length, 1)
-  assert.equal(calls[0].url, `${SHAZAM}/api/installlog?p=login`)
-  assert.equal(calls[0].opts.method, 'POST')
-  assert.equal(calls[0].opts.headers['Content-Type'], 'text/plain')
-  assert.match(calls[0].opts.body, /^v1\.2\.3 \w+ nav-start https:\/\/x$/)
-})
-
-test('installLog caps the body and never throws when fetch is broken', () => {
-  configure({ enabled: () => true, version: () => '1' })
-  globalThis.fetch = () => { throw new Error('boom') }
-  assert.doesNotThrow(() => installLog('backend', 'x'))
-  globalThis.fetch = () => Promise.reject(new Error('net'))
-  assert.doesNotThrow(() => installLog('backend', 'x'))
-  const calls = capture()
-  installLog('login', 'a'.repeat(50000), { max: 20000 })
-  assert.ok(calls[0].opts.body.length <= 20000 + 40)
+  assert.equal(logged.mock.callCount(), 0)
+  configure({ enabled: () => true })
+  installLog('login', ['event', 'details'], { max: 5 })
+  assert.deepEqual(logged.mock.calls[0].arguments, ['[diag:login] v1.2.3 event'])
+  logged.mock.mockImplementation(() => { throw Error('closed console') })
+  assert.doesNotThrow(() => installLog('backend', 'exit'))
+  assert.equal(network.mock.callCount(), 0)
 })
 
 // Structural guards: one URL constant, no dead trade IPC surface.
@@ -47,9 +26,9 @@ const SRC = new URL('../src/', import.meta.url).pathname
 const walk = (d) => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p] })
 const files = walk(SRC).filter(f => f.endsWith('.js') && !f.includes('node_modules'))
 
-test('the shazam host literal appears exactly once in desktop/src (telemetry.js)', () => {
+test('the fork has no upstream LAN diagnostic host', () => {
   const hits = files.filter(f => readFileSync(f, 'utf8').includes('192.168.1.250'))
-  assert.deepEqual(hits.map(f => f.replace(SRC, '')), ['telemetry.js'])
+  assert.deepEqual(hits, [])
 })
 
 test('no sender bypasses the gate (no raw installlog fetch outside telemetry.js)', () => {

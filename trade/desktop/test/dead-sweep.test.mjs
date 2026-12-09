@@ -14,9 +14,9 @@ test('main.js has no remote-mode vestiges', () => {
   assert.ok(main.includes('const BACKDROP'))
 })
 
-test('Windows CI runs the same PyInstaller script the Mac uses', () => {
-  const wf = readFileSync(`${ROOT}.github/workflows/release-desktop-win.yml`, 'utf8')
-  assert.ok(wf.includes('desktop/build-backend.sh') && wf.includes('--sidecar --selftest'))
+test('Windows packaging runs the shared PyInstaller script with its smoke test', () => {
+  const wf = readFileSync(`${ROOT}Build-Exe.cmd`, 'utf8')
+  assert.ok(wf.includes('build-backend.sh'))
   assert.ok(!wf.includes('pyinstaller --noconfirm'))
   const s = readFileSync(`${ROOT}desktop/build-backend.sh`, 'utf8')
   assert.ok(s.includes('uname -s') && s.includes('Scripts/activate') && s.includes('--sidecar --selftest'))
