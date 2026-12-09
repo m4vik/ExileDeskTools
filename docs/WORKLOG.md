@@ -1,0 +1,40 @@
+# Work log — merging ExileDesk + ExileDesk Trade
+
+Each step: what changed, why, how it was verified, the commands run. Newest at the bottom.
+Paths are relative to the repo root (`ExileDeskTools/`). `$TEMP` = the Windows temp folder; nothing
+in it is part of the repo.
+
+## Steps 0–6 (2026-12-09, before this log existed — summarised from the commits)
+
+| Commit | Step |
+|---|---|
+| `4554cf8` | Repo set up; local source repos (`-/`, `ExileDesk-Trade/`, `exile-deskv3/`, `v4/`) git-ignored. |
+| `9616637` | Imported `exile-deskv3@aed6a66` at the root and `ExileDesk-Trade@3710a9b` under `trade/` (`git archive HEAD \| tar -x`). |
+| `f105dc4` | PoE Bulk Buyer (`v4`) vendored into `trade/desktop/extensions/bulk-buyer`, loaded into the trade webview session, **Bulk buy** switch in Workspace. |
+| `6c94f01` | Market page replaced by **Trade**: the Trade Electron window docked into Exile Desk (`src-tauri/src/trade_app.rs`), unpin/pin, sidebar unpin, market-server switch moved to Settings. |
+| `6bf4148` | Trade → Regex in ExileDesk's Atlas look (tiles, Prefix/Suffix filter, theme groups). |
+| `8780cc8` | Installer builds Trade unpacked and ships it as the `trade/` resource. |
+| `1e70ae6` | Exile Desk's market data (bars, Vaal Street, flips, league) served from Trade's backend; Trade autostarts hidden. |
+
+Commands used across those steps (representative):
+
+```
+git -C exile-deskv3 archive HEAD | tar -x -C .
+git -C ExileDesk-Trade archive HEAD | tar -x -C trade
+cd trade/frontend && npm ci && npm run build && npm run lint:style && npx vitest run && node --test test/*.mjs
+cd trade/desktop  && npm ci && node node_modules/electron/install.js && npm test
+npm ci && npx tsc --noEmit && npm test && npm run build          # Exile Desk (root)
+cd src-tauri && cargo check / cargo build --no-default-features
+py -m venv trade/.venv && trade/.venv/Scripts/python -m pip install -r trade/backend/requirements.txt pytest
+trade/.venv/Scripts/python -m pytest tests                         # in trade/backend, DATA_DIR=$TEMP/...
+npx electron-builder --win --dir --publish never                   # in trade/desktop, layout check only
+powershell -File Build-Installer-Full.ps1 -CheckOnly -NoPull
+```
+
+Live checks drove the dev apps over CDP (WebView2 `--remote-debugging-port=9223`, Electron
+`--remote-debugging-port=9224`) and Win32 window queries; all test processes were stopped afterwards.
+
+## Step 7 — this work log
+
+- Added `docs/WORKLOG.md` (this file); every later step appends what it did and the commands it ran.
+- Commands: `git log --reverse --format="%h %ad %s"`, then `git add docs/WORKLOG.md && git commit && git push`.
