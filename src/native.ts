@@ -396,7 +396,7 @@ async function webInvoke<T>(cmd: string, args: Record<string, unknown> = {}): Pr
     }
     case 'open_link': {
       const parsed = new URL(String(args.url ?? ''));
-      if (parsed.protocol !== 'https:' || parsed.username || parsed.password) throw Error("This link can't be opened from Exile Desk.");
+      if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password) throw Error("This link can't be opened from Exile Desk.");
       window.open(parsed.toString(), '_blank', 'noopener,noreferrer');
       return undefined as T;
     }

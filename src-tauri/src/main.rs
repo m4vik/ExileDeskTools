@@ -401,7 +401,7 @@ fn open_craft_video(video_id: String, seconds: u32) -> Result<(), String> {
 /// Imported guides can reference independent publishers. Only validated web URLs go to the OS.
 fn allowed_link(url: &str) -> Option<String> {
  let parsed = tauri::Url::parse(url.trim()).ok()?;
- (parsed.scheme() == "https" && parsed.host_str().is_some() && parsed.username().is_empty()
+ (matches!(parsed.scheme(), "https" | "http") && parsed.host_str().is_some() && parsed.username().is_empty()
   && parsed.password().is_none()).then(|| parsed.to_string())
 }
 #[tauri::command]
@@ -410,15 +410,15 @@ fn open_link(url: String) -> Result<(), String> {
  open_in_browser(&url)
 }
 #[test]
-fn external_links_accept_https_publishers_only() {
+fn external_links_only_accept_web_urls() {
  assert!(allowed_link("https://poe2db.tw/us/Kaoms_Heart").is_some());
- assert!(allowed_link("http://poe2db.tw/us/x").is_none());
+ assert!(allowed_link("http://poe2db.tw/us/x").is_some());
  assert!(allowed_link("https://www.bilibili.com/video/guide#step").is_some());
  assert!(allowed_link("javascript:alert(1)").is_none());
  assert!(allowed_link("https://user@poe2db.tw/x").is_none());
  assert!(allowed_link("file:///C:/Windows").is_none());
 }
-/// Opens an https URL in the user's default browser. `explorer.exe <url>` silently drops long
+/// Opens a validated web URL in the user's default browser. `explorer.exe <url>` silently drops long
 /// trade URLs with `?q=` JSON, so on Windows we ask the shell directly.
 pub fn open_in_browser(url: &str) -> Result<(), String> {
  #[cfg(windows)]

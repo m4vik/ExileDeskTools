@@ -2,8 +2,8 @@ import {invoke} from '@tauri-apps/api/core';
 
 function webAddress(value: string): URL {
   const url = new URL(value);
-  if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
-    throw new Error('Use an HTTPS link without embedded credentials.');
+  if (!['https:', 'http:'].includes(url.protocol) || !url.hostname || url.username || url.password) {
+    throw new Error('Use an HTTP or HTTPS link without embedded credentials.');
   }
   return url;
 }
@@ -41,7 +41,7 @@ export function installExternalLinks() {
     const anchor = (event.target instanceof Element ? event.target : null)?.closest<HTMLAnchorElement>('a[href]');
     if (!anchor) return;
     if (anchor.origin === location.origin || (anchor.hasAttribute('download') && ['blob:', 'data:'].includes(anchor.protocol))) return;
-    if (!('__TAURI_INTERNALS__' in window) && anchor.protocol === 'https:' && !anchor.username && !anchor.password) return;
+    if (!('__TAURI_INTERNALS__' in window) && ['https:', 'http:'].includes(anchor.protocol) && !anchor.username && !anchor.password) return;
     event.preventDefault();
     openLink(anchor.href);
   };
