@@ -24,7 +24,6 @@ shows which combos are taken. Ctrl+Shift combos are global: they work while Path
 | Ctrl+Shift+P | Reprice (quick reprice of a listed item). |
 | Ctrl+Shift+R | Regex menu. |
 | Ctrl+Shift+Y | Quick regex. |
-| F3 (default) | Act Decoder: show or hide. Alt: next example. Alt+Shift: back. Ctrl: next exact layout. |
 
 Regex category keys are empty by default; assign them in Settings → Regex hotkeys.
 
