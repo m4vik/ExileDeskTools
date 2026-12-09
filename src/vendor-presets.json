@@ -1,0 +1,6 @@
+{
+  "Caster · Tuadh (EN)": "(fi|co|li).+res|^\\+.*ills$|\\d.+life|nt speed",
+  "Cold caster · Ky (EN)": "(fi|co|li).+res|\\d+% i.+mov|ell.*ge$|\\d co.+da|^\\+.*ills$|^\\+.*l sp.*ls$|^\\+.*ld sp",
+  "Crossbow · Act 1 (EN)": "vem|nish|ulde|hilled|zzi|archer",
+  "Crossbow · early Act 2 (EN)": "wick|poli|smok|cher|infu|ppi|rwh|torm|rak|nter's"
+}

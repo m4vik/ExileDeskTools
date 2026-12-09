@@ -1,0 +1,495 @@
+import { createStore, useStore } from 'zustand'
+import { ignoredError } from '../lib/ignoredError.js'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { api, fmt, surface, toast } from '../lib/api.js'
+import { wealthDigits, stashUnit, STASH_UNITS } from '../lib/wealth.js'
+import { useAutosave } from '../lib/hooks.js'
+import { useStatus, ensureSettings, capitalDirty, registerCapitalEditor } from '../lib/statusStore.js'
+import { useSync } from '../lib/syncStore.js'
+import { useWorkspace } from '../lib/workspaceStore.js'
+import { flatten } from '../lib/tree.js'
+import { salesStats, relativeTime, rarityOf } from '../lib/sales.js'
+import { holdingWorth } from '../lib/capital.js'
+import { CASH, addAmount, recordPendingEdit, countedFromEdits, capitalEntries, reconcileCapital, cleanQty, parseAmount, stashGroups, netWorth, liquidNetWorth, flipGroup, flipFold, isFolded, groupAccent, isCounted, stashMatches, salesToast, UNGROUPED } from '../lib/stash.js'
+import { diag } from '../lib/diag.js'
+import { hasTradeEngine as isDesktop } from '../lib/session.js'
+import { nav } from '../lib/nav.js'
+import { useCurrencies } from '../lib/icons.js'
+import ItemCard from './ItemCard.jsx'
+import Cur from './Cur.jsx'
+import CurrencyPicker from './CurrencyPicker.jsx'
+import RefreshButton from './RefreshButton.jsx'
+import Toggle from './Toggle.jsx'
+import Wealth, { Native } from './Wealth.jsx'
+
+const POLL_MS = 10 * 60 * 1000
+// Last sales fetch per league, kept across tab switches: re-opening the tab must NOT spend another request
+// (the history endpoint penalises for ~1 h and the budget is shared by every machine on the account).
+const lastFetchAt = new Map()
+const FOLD_KEY = 'arbiter:stash-folded'
+const readFolds = () => { try { return JSON.parse(localStorage.getItem(FOLD_KEY)) || {} } catch { return {} } }
+const writeFolds = (f) => { try { localStorage.setItem(FOLD_KEY, JSON.stringify(f)) } catch { ignoredError('store folded groups') } }
+
+function createCapitalDraft() {
+  const store = createStore(() => null)
+  const setQty = update => store.setState(update, true)
+  return {
+    store, setQty,
+    invalidate(discard) {
+      discard()
+      capitalDirty.clear()
+      setQty(null)
+    },
+    seed(capital, arm, save) {
+      const { qty, needsSave } = reconcileCapital(capital, capitalDirty)
+      setQty(qty)
+      arm()
+      if (needsSave) save(qty)
+    },
+  }
+}
+
+// The Stash tab: what you hold, grouped by the game's own category for each item (lib/stash.js), with
+// net worth and liquid net worth, and the trade site's Merchant History beside it (new sales are credited
+// to the holdings). Holdings edit here; the Arbitrage rail only shows the part a loop may start from.
+export default function StashView({ league }) {
+  const status = useStatus(s => s.status)
+  const refreshHeader = useStatus(s => s.refresh)
+  const { list: currencies, nameOf } = useCurrencies()
+  const sel = league || ''
+
+  // ---- holdings (the editor that used to be the "What you hold" card)
+  // The store's capital is THE copy: a save puts the server's answer there, and a poll that started
+  // before a save never overwrites it (statusStore).
+  const data = useStatus(s => s.capital)
+  const [draft] = useState(createCapitalDraft)
+  const qty = useStore(draft.store)
+  const { setQty } = draft
+  const qtyRef = useRef(null)
+  useLayoutEffect(() => { qtyRef.current = qty }, [qty])
+  // Unsaved edits live in the store-shared `capitalDirty` Map so edits held during a fetch or restored
+  // after a failed unmount PUT survive across Stash mounts; `statusStore.saveCapital` carries failed recount
+  // cutoffs and edits forward into any newer queued PUT and restores into `capitalDirty` only if the queue tail rejects.
+  // `quiet`: an edit's save says nothing when it fails; statusStore retries it and speaks only if that fails too.
+  const commitCapital = async (rows, { notifyCredit = false, quiet = false } = {}) => {
+    const entries = capitalEntries(rows)
+    const edits = new Map(capitalDirty)
+    const counted = countedFromEdits(edits)
+    capitalDirty.clear()
+    const saving = useStatus.getState().saveCapital(entries, counted, edits)
+    await (quiet ? saving : surface(saving))
+    if (notifyCredit) useStatus.setState(st => ({ capitalCreditRev: st.capitalCreditRev + 1 }))
+  }
+  const { state: saveState, save, flush, hold, release, discard, arm } = useAutosave((rows) => commitCapital(rows, { quiet: true }), 700, { register: false, quiet: true })
+  useEffect(() => registerCapitalEditor({ flush, discard }), [flush, discard])
+  // Never seed from a copy older than a save in flight or a confirmed sales credit whose reload hasn't landed yet.
+  const capitalSaving = useStatus(s => s.capitalSaving)
+  const capitalStale = useStatus(s => s.capitalStale)
+  const salesFetching = useStatus(s => s.salesFetching)
+  const tick = useSync(s => s.tick)
+  const tick0 = useRef(tick)
+  const setOne = (c, v) => {
+    recordPendingEdit(capitalDirty, c, { kind: 'count', value: v })
+    setQty(r => { const n = { ...r, [c]: v }; save(n); return n })
+  }
+
+  // ---- the "count toward liquid net worth" switches (settings `stash_counted`; only choices are stored)
+  const stored = useStatus(s => s.settings?.stash_counted)
+  const [lastStored, setLastStored] = useState(stored)
+  const [choices, setChoices] = useState(() => stored ? { ...stored } : null)
+  useEffect(() => { ensureSettings().catch(() => ignoredError('load stash settings')) }, [])
+  // Stored choices load under any made before the settings arrived (those are newer).
+  if (stored !== lastStored) {
+    setLastStored(stored)
+    if (stored) setChoices(c => ({ ...stored, ...(c || {}) }))
+  }
+  const choose = (patch) => {
+    setChoices(c => ({ ...(c || {}), ...patch }))
+    // A switched-off holding also stops being arbitrage capital: re-read the holdings once saved.
+    useStatus.getState().saveSettings({ stash_counted: patch }).then(() => refreshHeader()).catch(() => toast('Could not save that choice', false))
+  }
+  // Removing a holding forgets its switch too: added back later, it starts at the default.
+  const remove = (c) => {
+    recordPendingEdit(capitalDirty, c, { kind: 'remove' })
+    setQty(r => { const n = { ...r }; delete n[c]; save(n); return n })
+    if (choices && c in choices) choose({ [c]: null })
+  }
+
+  // ---- groups
+  const groupOf = useMemo(() => Object.fromEntries(currencies.map(c => [c.id, c.group])), [currencies])
+  const rows = useMemo(() => Object.keys(qty || {}).map(c => {
+    const v = data?.rows.find(r => r.currency === c)
+    return { ...(v || {}), currency: c, name: nameOf(c), typed: qty[c] }
+  }), [qty, data, nameOf])
+  const dflt = data?.counted_by_default   // the one default (backend settings.STASH_COUNTED_BY_DEFAULT)
+  const groups = useMemo(() => stashGroups(rows, groupOf, choices, dflt), [rows, groupOf, choices, dflt])
+  const total = netWorth(rows)
+  const syncing = !!data?.syncing
+  const liquid = syncing ? null : liquidNetWorth(rows, choices, dflt)
+  const icons = data?.group_icons || {}
+  const unitChoice = useStatus(s => s.settings?.stash_unit) ?? null
+  const pairUnit = stashUnit(total, data?.reference ?? 'exalted', status?.wealth_prices, unitChoice)   // both figures, one scale
+  const chooseUnit = (u) => useStatus.getState().saveSettings({ stash_unit: u }).catch(() => toast('Could not save that choice', false))
+  const ref = data?.reference ?? 'exalted'
+
+  // The add bar (pinned at the top): pick a currency, say how many, Add.
+  const [pick, setPick] = useState('')
+  const pickRef = useRef('')            // the pick as of now: a second press in the same instant finds none
+  useLayoutEffect(() => { pickRef.current = pick }, [pick])
+  const [amount, setAmount] = useState('1')
+  const addPicked = () => {
+    const id = pickRef.current, n = parseAmount(amount)
+    if (!id || n == null) return
+    pickRef.current = ''
+    recordPendingEdit(capitalDirty, id, { kind: 'add', delta: n })
+    setQty(r => {
+      const next = addAmount(r, id, n);
+      if (next !== r) save(next);
+      return next
+    })
+    unfold(id); setPick('')
+  }
+  const awaitingHoldings = qty == null
+  // The sales column pins below the pinned header: its real height, measured (it wraps on narrow windows).
+  const viewRef = useRef(null), headRef = useRef(null)
+  useEffect(() => {
+    const head = headRef.current, view = viewRef.current
+    if (!head || !view || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => view.style.setProperty('--stash-head-h', `${head.offsetHeight}px`))
+    ro.observe(head)
+    return () => ro.disconnect()
+  }, [awaitingHoldings])
+  const [folds, setFolds] = useState(readFolds)
+  const [q, setQ] = useState('')
+  const searchRef = useRef(null)
+  const folded = (g) => isFolded(g, folds, total, q)
+  const toggleFold = (g) => setFolds(f => {
+    const n = flipFold(g, f, total, q);
+    if (n !== f) writeFolds(n);
+    return n
+  })
+  // An added currency opens its group so the user sees it land.
+  const unfold = (id) => setFolds(f => ({ ...f, [groupOf[id] || UNGROUPED]: false }))   // for now; the saved folds stay as the user left them
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return
+      e.preventDefault(); searchRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // ---- sales (Merchant History, fetched through the user's own session under the shared rate budget)
+  const tree = useWorkspace(s => s.tree)
+  const [sales, setSales] = useState({ rows: [], leagues: [] })
+  const [open, setOpen] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [lastFetch, setLastFetch] = useState(null)
+  const mountedRef = useRef(true)
+  const selRef = useRef(sel)
+  useLayoutEffect(() => { selRef.current = sel }, [sel])
+  const activeRefresh = useRef(null)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => { mountedRef.current = false; activeRefresh.current = null }
+  }, [])
+  const loadSales = (lg) => api.sales(lg).then(d => { if (mountedRef.current && selRef.current === lg) setSales(d) }).catch(() => ignoredError('load sales'))
+  useEffect(() => { if (sel) loadSales(sel) }, [sel])
+  // If an earlier mount's in-flight sales fetch lands a credit or commits detached edits after this StashView
+  // opened, reconcile into the editor BEFORE salesFetching releases this mount's held edits.
+  const creditRev = useStatus(s => s.capitalCreditRev)
+  const creditRevRef = useRef(creditRev)
+  useEffect(() => {
+    if (creditRev === creditRevRef.current) return
+    creditRevRef.current = creditRev
+    if (!data || !qtyRef.current) return
+    const { qty: next, needsSave } = reconcileCapital(data, capitalDirty)
+    setQty(next)
+    if (needsSave) save(next)
+    else discard()
+    if (selRef.current) loadSales(selRef.current)
+  }, [creditRev, data, save, discard, setQty])
+  // If any mount's post-credit capital reload fails, drop stale quantities on the active editor too so it
+  // cannot save a pre-credit balance before refreshHeader() delivers the credited holdings.
+  useEffect(() => {
+    if (!capitalStale) return
+    draft.invalidate(discard)
+  }, [capitalStale, discard, draft])
+  // Hold autosave across ALL Stash mounts while any sales fetch is in flight or holdings are stale, so a
+  // remounted editor cannot send a pre-credit full-balance PUT over an in-flight credit before reconciliation.
+  useEffect(() => {
+    if (salesFetching || capitalStale) hold()
+    else release()
+  }, [salesFetching, capitalStale, hold, release])
+  // Seeded once from whichever copy arrives first, rebased with any shared unsaved edits (e.g. a failed unmount PUT)
+  // and scheduled for retry (held automatically if salesFetching/capitalStale is active).
+  useEffect(() => {
+    if (!qty && data && !capitalSaving && !capitalStale) draft.seed(data, arm, save)
+  }, [data, qty, capitalSaving, capitalStale, draft, arm, save])
+  const commitDetachedEdits = async () => {
+    if (!capitalDirty.size) return
+    discard()
+    const base = useStatus.getState().capital
+    if (!base) return
+    const { qty: next, needsSave } = reconcileCapital(base, capitalDirty)
+    if (needsSave) await commitCapital(next, { notifyCredit: true }).catch(() => ignoredError('save capital'))
+  }
+  const refresh = async (auto = false) => {
+    if (!isDesktop || !sel || activeRefresh.current || useStatus.getState().salesFetching) return
+    if (auto && Date.now() - (lastFetchAt.get(sel) || 0) < POLL_MS) return   // too soon — serve the ledger
+    const token = {}
+    activeRefresh.current = token
+    const isCurrent = () => mountedRef.current && activeRefresh.current === token && selRef.current === sel
+    setBusy(true)
+    // New sales are credited to the holdings on the server. Send any unsaved edit (including any edit restored
+    // after an earlier failed PUT, or any in-flight save from a previous mount) first and hold all Stash editors
+    // until the fetch settles, so no stale full-balance PUT can race the credit.
+    let acquiredFetch = false
+    try {
+      if (capitalDirty.size && qtyRef.current) save(qtyRef.current)
+      const flushed = await flush()
+      const priorOk = await useStatus.getState().waitCapital()
+      if (!flushed || !priorOk || capitalDirty.size || !isCurrent()) return
+      hold()
+      useStatus.setState({ salesFetching: true })
+      acquiredFetch = true
+      lastFetchAt.set(sel, Date.now())
+      const invalidateCapital = (msg) => {
+        discard()
+        capitalDirty.clear()
+        useStatus.setState(st => ({ capitalStale: true, capitalWrites: st.capitalWrites + 1 }))
+        if (isCurrent()) {
+          setQty(null)
+          if (msg) toast(msg, false)
+        }
+        refreshHeader()
+      }
+      let r
+      try {
+        r = await window.poe2desktop.sales.fetch(sel)
+      } catch {
+        // Fetch promise rejected with unknown server ingest status: invalidate all mounted editors
+        // and reload authoritative holdings instead of releasing any pre-fetch full-balance PUT.
+        invalidateCapital(auto ? null : 'Sales fetch failed — reloading holdings…')
+        return
+      }
+      const current = isCurrent()
+      if (current) setLastFetch({ at: Date.now(), ...r })
+      const hasCredit = !!(r.ok && ((r.credited || 0) > 0 || Object.values(r.added || {}).some(v => v > 0)))
+      if (r.ok) {
+        if (hasCredit) {
+          let post = null
+          let writesBeforeRead = 0
+          try {
+            await useStatus.getState().waitCapital()
+            writesBeforeRead = useStatus.getState().capitalWrites
+            const [cap] = await Promise.all([api.capital(), current ? loadSales(sel) : Promise.resolve()])
+            post = cap
+          } catch {
+            // Credit landed on the server, but we couldn't read the new balance: never release an unreconciled
+            // pre-credit snapshot over it, and invalidate all mounted editors until refreshHeader() lands.
+            invalidateCapital('Sales credited — reloading holdings…')
+            return
+          }
+          if (isCurrent()) {
+            useStatus.setState(st => (st.capitalWrites === writesBeforeRead
+              ? { capital: post, capitalWrites: st.capitalWrites + 1, capitalCreditRev: st.capitalCreditRev + 1, capitalStale: false }
+              : st))
+            creditRevRef.current = useStatus.getState().capitalCreditRev
+            if (qtyRef.current) {
+              const { qty: next, needsSave } = reconcileCapital(post, capitalDirty)
+              setQty(next)
+              if (needsSave) save(next)
+              else discard()
+            }
+            refreshHeader()
+            if (!auto) toast(salesToast(r))
+          } else {
+            // Unmounted or league switched while fetch ran: publish the server's credit (and commit any held
+            // edits from this or any other mount rebased onto it) BEFORE clearing salesFetching.
+            let committed = false
+            let expectedWrites = writesBeforeRead
+            if (capitalDirty.size) {
+              discard()
+              const { qty: next, needsSave } = reconcileCapital(post, capitalDirty)
+              if (needsSave) {
+                committed = await commitCapital(next, { notifyCredit: true }).then(() => true, () => false)
+                expectedWrites = useStatus.getState().capitalWrites
+              }
+            }
+            if (!committed) {
+              useStatus.setState(st => (st.capitalWrites === expectedWrites
+                ? { capital: post, capitalWrites: st.capitalWrites + 1, capitalCreditRev: st.capitalCreditRev + 1, capitalStale: false }
+                : st))
+            }
+            refreshHeader()
+          }
+        } else {
+          if (current) await loadSales(sel)
+          if (isCurrent()) {
+            if (!auto) toast(salesToast(r))
+          } else {
+            await commitDetachedEdits()
+          }
+        }
+      } else {
+        if (current) {
+          if (!auto) toast(r.error === 'rate' ? `Trade site rate limit — try again in ${r.retryAfter || 60}s` : r.error === 'auth' ? 'Connect your PoE session first (Settings → Accounts)' : `Fetch failed: ${r.error}`, false)
+        } else {
+          await commitDetachedEdits()
+        }
+      }
+    } finally {
+      if (acquiredFetch) useStatus.setState({ salesFetching: false })
+      if (activeRefresh.current === token) {
+        activeRefresh.current = null
+        if (mountedRef.current) setBusy(false)
+      }
+      if (acquiredFetch && !activeRefresh.current && !useStatus.getState().capitalStale) release()
+    }
+  }
+  const currentRefresh = useEffectEvent(() => refresh)
+  const refreshFromTick = useEffectEvent(() => refresh(false))
+  // A 10-minute timer while mounted (= while the Stash tab is visible). Desktop only.
+  useEffect(() => {
+    if (!isDesktop || !sel) return
+    const run = currentRefresh()
+    run(true)
+    const t = setInterval(() => { if (document.visibilityState !== 'hidden') run(true) }, POLL_MS)
+    return () => {
+      clearInterval(t)
+      activeRefresh.current = null
+      setBusy(false)
+    }
+  }, [sel])
+  // Topbar ⟳ = this tab's own refresh (a manual one).
+  useEffect(() => { if (tick !== tick0.current) { tick0.current = tick; refreshFromTick() } }, [tick])
+  const prices = sales.prices ?? status?.wealth_prices
+  const stats = useMemo(() => salesStats(sales.rows, ref, prices), [sales.rows, ref, prices])
+  const byName = useMemo(() => {
+    const m = new Map();
+    for (const n of flatten(tree, x => x.kind === 'search')) if (n.name) m.set(n.name.toLowerCase(), n.id);
+    return m
+  }, [tree])
+  const openRow = (r) => { setOpen(o => (o === r ? null : r)); diag('sales', 'sales-open') }
+
+  const hit = useMemo(() => stashMatches(rows, q), [rows, q])
+  if (!qty) return <div className="stash-view"><div className="hint">Loading your stash…</div></div>
+  const shown = groups.filter(g => g.rows.some(r => hit.has(r)))
+  const counted = groups.reduce((a, g) => a + g.counted_ref, 0)   // switched-on holdings at paper
+
+  return (
+    <div className="stash-view" ref={viewRef}>
+      <div className="stash-head" ref={headRef}>
+        <b>Stash</b>
+        <span className="ws-chip" title="Follows the top-bar league; the sales ledger keeps every league">{sel || '—'}</span>
+        {saveState && <span className="save-state">{saveState === 'saving' ? 'saving…' : 'saved ✓'}</span>}
+        <div className="stash-addbar">
+          <CurrencyPicker value={pick} placeholder="Add currency…" cmd="stash-add" options={currencies} onChange={id => setPick(id || '')} onClear={() => setPick('')} />
+          <input type="text" inputMode="decimal" value={amount} aria-label="Amount to add"
+            onChange={e => setAmount(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addPicked() }} />
+          <button type="button" className="btn primary small" disabled={!pick || parseAmount(amount) == null} onClick={addPicked}>Add</button>
+        </div>
+        <span className="spacer" />
+        <label className="stash-search">
+          <input ref={searchRef} data-cmd="stash-find" value={q} onChange={e => setQ(e.target.value)} placeholder="Find in stash" aria-label="Find in stash"
+            onKeyDown={e => { if (e.key === 'Escape') { setQ(''); e.currentTarget.blur() } }} />
+          <span className="cmdk-k" aria-hidden="true">/</span>
+        </label>
+      </div>
+
+      <div className="stash-worth">
+        <div className="stash-stat"><span className="stat-label">Net worth</span><span className="stat-val"><Wealth v={total} cur={ref} size={22} unit={pairUnit} /></span></div>
+        <div className="stash-stat liquid"><span className="stat-label">Liquid net worth</span>
+          <span className="stat-val">{liquid == null ? <span className="muted" title="valued once market data finishes syncing">…</span> : <Wealth v={liquid} cur={ref} size={22} unit={pairUnit} />}</span></div>
+        {total > 0 && (
+          <div className="stash-bar" aria-hidden="true">
+            <i style={{ flexGrow: counted }} />{total - counted > 0 && <i className="off" style={{ flexGrow: total - counted }} />}
+          </div>)}
+        <div className="seg stash-unit" role="group" aria-label="Value in">
+          <button type="button" className={`seg-btn ${unitChoice == null ? 'on' : ''}`} aria-pressed={unitChoice == null} onClick={() => chooseUnit(null)}>Auto</button>
+          {STASH_UNITS.map(u => {
+            const label = nameOf(u)
+            return (
+              <button type="button" key={u} className={`seg-btn ${unitChoice === u ? 'on' : ''}`} data-unit={u} title={label} aria-label={label} aria-pressed={unitChoice === u} onClick={() => chooseUnit(u)}><Cur id={u} size={14} /></button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="stash-body">
+        <div className="stash-groups">
+          {shown.map(g => {
+            const shut = folded(g)
+            return (
+              <section key={g.name} className={`stash-group ${shut ? 'folded' : ''} ${g.counted === false ? 'dim' : ''}`} style={{ '--grp': groupAccent(g.name) }}>
+                <div className="stash-group-head">
+                  <button type="button" className="stash-fold" onClick={() => toggleFold(g)} aria-expanded={!shut}>
+                    <span className="stash-icon">{icons[g.name] && <Cur id={icons[g.name]} size={24} />}</span>
+                    <svg className="stash-chev" viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" /></svg>
+                    <span className="stash-name">{g.name}</span>
+                    <span className="spacer" />
+                    {total > 0 && <span className="stash-share" title="share of net worth">{(g.value_ref / total * 100).toFixed(g.value_ref / total < 0.1 ? 1 : 0)}%</span>}
+                    <b className="stash-total"><Wealth v={g.value_ref} cur={ref} /></b>
+                  </button>
+                  <Toggle checked={g.counted} onChange={() => choose(flipGroup(g))} ariaLabel={`Count ${g.name} toward liquid net worth`} title="Count toward liquid net worth" />
+                </div>
+                {!shut && (
+                  <div className="stash-rows">
+                    {g.rows.filter(r => hit.has(r)).map(r => {
+                      const worth = holdingWorth(r, { syncing })
+                      const on = isCounted(r.currency, choices, dflt)
+                      return (
+                        <div key={r.currency} className={`stash-row ${on ? '' : 'off'}`}>
+                          <span className="stash-cur"><Cur id={r.currency} text size={20} />{r.arbitrage && <span className="stash-hub" title="Arbitrage can trade from this">⬢</span>}</span>
+                          <input type="number" min="0" step="1" value={r.typed} aria-label={`${r.name} held`} onChange={e => setOne(r.currency, cleanQty(e.target.value))} />
+                          <span className="stash-worth-cell">
+                            {worth ? <Native v={worth.amount} cur={worth.cur} vRef={worth.ref} size={14} />
+                              : (syncing || r.value_ref == null) && Number(r.typed) > 0 ? <span className="muted">…</span> : null}
+                          </span>
+                          <Toggle size="sm" checked={on} onChange={v => choose({ [r.currency]: v })} ariaLabel={`Count ${r.name} toward liquid net worth`} title="Count toward liquid net worth" />
+                          {CASH.includes(r.currency) ? <span /> : <button type="button" className="cap-x" title="Remove" aria-label={`Remove ${r.name}`} onClick={() => remove(r.currency)}>×</button>}
+                        </div>)
+                    })}
+                  </div>)}
+              </section>)
+          })}
+          {shown.length === 0 && <div className="empty small">Nothing in your stash matches <b>{q}</b>.</div>}
+        </div>
+
+        <aside className="stash-sales">
+          <div className="stash-sales-head">
+            <h2>Sales</h2>
+            <span className="ws-chip" title="Sales in the last 24 h / 7 d">{stats.today} today · {stats.week} this week</span>
+            <span className="spacer" />
+            {lastFetch && <span className="muted sales-last">{lastFetch.ok ? `fetched ${relativeTime(new Date(lastFetch.at).toISOString())}` : lastFetch.error === 'rate' ? 'rate limited' : lastFetch.error === 'auth' ? 'no session' : 'fetch failed'}</span>}
+            {isDesktop && <RefreshButton busy={busy} onClick={() => refresh(false)} title="Fetch the trade site's Merchant History now" />}
+          </div>
+          {stats.totals.length > 0 && (
+            <div className="hint stash-sales-total">total {stats.totals.map((t, i) => (
+              <span key={t.currency}>{i ? ' · ' : ''}{fmt.n(t.amount, wealthDigits(t.amount))} <Cur id={t.currency} size={14} /></span>))}</div>)}
+          {sales.rows.length === 0
+            ? <div className="empty small">No sales recorded for {sel || 'this league'} yet{isDesktop ? ' — press refresh with your PoE session connected.' : '.'}</div>
+            : sales.rows.map(r => {
+              const it = r.item || {}
+              const name = it.name || it.typeLine || 'Item'
+              const wsId = byName.get(String(it.name || it.typeLine || '').toLowerCase())
+              const isOpen = open === r
+              return (
+                <div key={`${r.item_id}:${r.time}`} className={`sale-row ${rarityOf(it)} ${isOpen ? 'open' : ''}`}>
+                  <button type="button" className="sale-main" onClick={() => openRow(r)} aria-expanded={isOpen}>
+                    {it.icon ? <img className="sale-icon" src={it.icon} alt="" loading="lazy" /> : <span className="sale-icon" />}
+                    <span className="sale-name"><span className={`sale-glyph ${rarityOf(it)}`} aria-hidden="true">◆</span>{name}{it.name && it.typeLine ? <span className="muted sale-base"> {it.typeLine}</span> : null}</span>
+                    <span className="spacer" />
+                    <span className="sale-price">{r.price ? <><b>{r.price.amount}</b> <Cur id={r.price.currency} size={14} /></> : <span className="muted">unpriced</span>}</span>
+                    <span className="muted sale-time" title={r.time}>{relativeTime(r.time)}</span>
+                  </button>
+                  {wsId && <button type="button" className="ws-mini on" title="Open this search in the workspace" aria-label="Open in workspace" onClick={() => { useWorkspace.getState().setActive(wsId); nav.openTrading('workspace') }}>🔎</button>}
+                  {isOpen && <div className="sale-card"><ItemCard item={it} /></div>}
+                </div>)
+            })}
+        </aside>
+      </div>
+    </div>
+  )
+}

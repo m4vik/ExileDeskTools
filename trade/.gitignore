@@ -1,0 +1,26 @@
+.env
+/data/
+node_modules/
+dist/
+__pycache__/
+desktop/node_modules/
+desktop/release/
+desktop/app-dist/
+desktop/backend-bin/
+desktop/sidecar-bin/
+desktop/.venv-build/
+# PyInstaller's scratch files, present only while build-backend.sh / build-sidecar.sh run
+desktop/.pyi-work*/
+desktop/dist/
+desktop/poe2arb-*.spec
+desktop/.venv-sidecar/
+desktop/market-seed/
+.venv-test/
+.venv-lint/
+desktop/test/fixtures/ee2/live/
+.profiles/
+
+# Local UI/UX reference material (not part of the repo)
+docs/reference/
+
+docs/ref/

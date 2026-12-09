@@ -1,0 +1,31 @@
+import type {Step} from './native';
+
+// Main progression for 0.5.5, adapted from Domistae's Vastiri to Dreadnought.
+export const actTwoRoute:Step[]=[
+ {name:'Enter the Vastiri Outskirts',zone:'Vastiri Outskirts',mini:"Return to town • Speak to the Hooded One",hint:'In the Act 1 encampment talk to the Hooded One and head to the Vastiri Outskirts.'},
+ {name:'Board the caravan',zone:'The Ardura Caravan',mini:"Kill Rathbreaker • Speak to Zarka",hint:'Defeat Rathbreaker. Go back to the start of the zone, take Zarka’s reward and board the caravan.'},
+ {name:'First visit to the Halani Gates',zone:'The Halani Gates',mini:"Speak to Asala • Use Desert Map",hint:'Talk to the Hooded One and Asala on the caravan. Pick the Halani Gates on the desert map.'},
+ {name:'Return to Asala',zone:'The Ardura Caravan',mini:"Speak to Asala at the gates",hint:'Talk to Asala at the gates, return to the caravan and continue the dialogue.'},
+ {name:'Enter Mawdun Quarry',zone:'Mawdun Quarry',mini:"Use Desert Map",hint:'Pick the quarry on the desert map.'},
+ {name:'Enter Mawdun Mine',zone:'Mawdun Mine',mini:"Follow the checkpoints",hint:'In the quarry follow the chain of checkpoints toward the mine.'},
+ {name:'Return with Risu',zone:'The Ardura Caravan',mini:"Follow the rails • Kill Rudja and free Risu",hint:'In the mine follow the unbroken rail line. Defeat Rudja and free Risu before going back.'},
+ {name:"Enter Traitor’s Passage",zone:"Traitor's Passage",mini:"Speak to Risu and Asala • Use Desert Map",hint:'On the caravan talk to Risu and Asala. If you hit a weapon breakpoint, check the vendor now.'},
+ {name:'Second visit to the Halani Gates',zone:'The Halani Gates',mini:"Optional: Follow parchments to Balbala",hint:'In the passage the parchment branch leads to Balbala. The other branch goes up to Halani. Balbala can be left for a separate practice run.'},
+ {name:'Return after the first Jamanra fight',zone:'The Ardura Caravan',mini:"Open gates with Asala • Fight Jamanra",hint:'In Halani follow the bridges, opening gates with Asala. After the Jamanra fight check the exit and return to the caravan.'},
+ {name:'Enter the Mastodon Badlands',zone:'Mastodon Badlands',mini:"Turn in quests • Use Desert Map",hint:'Turn in quests on the caravan. In this route we get the tusks before Keth.'},
+ {name:'Enter The Bone Pits',zone:'The Bone Pits',mini:"Find the Bone Pits entrance",hint:'In the Badlands look for the way to the Bone Pits. Cracks in the ground lead to the Well of Souls if you want that detour.'},
+ {name:'Turn in the tusks',zone:'The Ardura Caravan',mini:"Kill Iktab and Ekbab → Mastodon Tusks",hint:'Defeat Iktab and Ekbab and pick up the tusks. If you are taking the altar bonus, grab the Sun Clan Relic.'},
+ {name:'Enter Keth',zone:'Keth',mini:"Give tusks to Zarka • Use Desert Map",hint:'Give the tusks to Zarka and pick Keth.'},
+ {name:'Enter The Lost City',zone:'The Lost City',mini:"Optional: Kill Kabala at the Venom Pit",hint:'In Keth look for the Venom Pit near the edge of the zone if you want the Kabala points. Take the Kabala Clan Relic for the altar.'},
+ {name:'Enter the Buried Shrines',zone:'Buried Shrines',mini:"Find the V-shaped bridge",hint:'Find the way from the Lost City to the Buried Shrines.'},
+ {name:'Turn in the water essence',zone:'The Ardura Caravan',mini:"Kill Azarian • Use the embers → Water Goddess Essence",hint:'Go down to Azarian. After the fight use the embers to get the water essence, then return to Zarka.'},
+ {name:'Enter the Valley of the Titans',zone:'Valley of the Titans',mini:"Give essence to Zarka • Use Desert Map",hint:'Turn in the essence and pick the Valley of the Titans.'},
+ {name:'Enter The Titan Grotto',zone:'The Titan Grotto',mini:"Activate 3 seals • Optional: Place both relics",hint:'Look for the seals near the titan heads. If you have both relics, activate the altar on the way.'},
+ {name:'Return with the Flame Ruby',zone:'The Ardura Caravan',mini:"Kill Zalmarath → Flame Ruby",hint:'Defeat Zalmarath, pick up the ruby and return to the caravan.'},
+ {name:'Enter Deshar',zone:'Deshar',mini:"Move caravan to Traitor’s Passage • Blow the horn • Use Desert Map",hint:'Talk to Zarka and Asala. Move the caravan to Traitor’s Passage, blow the horn on the caravan and pick Deshar.'},
+ {name:'Enter the Path of Mourning',zone:'Path of Mourning',mini:"Find the Fallen Dekhara",hint:'In Deshar find the Fallen Dekhara for the points. If you plan the first ascendancy later, check the side area with the vultures.'},
+ {name:'Enter The Spires of Deshar',zone:'The Spires of Deshar',mini:"Follow the path to the spires",hint:'In the Path of Mourning head for the exit shown on the world map.'},
+ {name:'Return to Asala after Tor Gul',zone:'The Ardura Caravan',mini:"Use the Sisters’ shrine • Kill Tor Gul",hint:'In the Spires activate the shrine of the Sisters of Garukhan and defeat Tor Gul. Return to Asala.'},
+ {name:'Enter the Dreadnought',zone:'Dreadnought',mini:"Check lightning resistance • Use Desert Map",hint:'Turn in quests and check lightning resistance, weapon and flask if needed. Pick the Dreadnought on the map.'},
+ {name:'Defeat Jamanra',zone:'',mini:"Kill Jamanra",hint:'Push through to the final arena and split on the Jamanra kill.'},
+];

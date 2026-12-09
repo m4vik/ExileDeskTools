@@ -2,15 +2,24 @@
 /-/
 /ExileDesk-Trade/
 /exile-deskv3/
+/v4/
 
-# Build output / deps
 node_modules/
 dist/
-target/
-__pycache__/
-*.pyc
-.venv/
-desktop/release/
-desktop/backend-bin/
-desktop/app-dist/
+market-data/
+src-tauri/target/
+src-tauri/gen/
 .env
+.env.*
+/PROJECT-HISTORY.md
+/public/**/PROJECT-HISTORY*.md
+ExileDesk/*.exe
+ExileDesk/*.pdb
+
+# local artifacts
+/backup-*.tgz
+src-tauri/target-gnu/
+/research-sources/
+
+
+# Trade (Electron + Python) build artefacts live under trade/ — see trade/.gitignore

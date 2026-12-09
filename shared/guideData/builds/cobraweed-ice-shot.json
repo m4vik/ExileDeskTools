@@ -1,0 +1,818 @@
+{
+ "format": "exile-desk-build/1",
+ "id": "ice-shot",
+ "name": "Ice Shot",
+ "className": "Ranger",
+ "ascendancy": "Deadeye",
+ "author": "CobraWeed",
+ "source": "https://github.com/CobraWeed/POE2LevelingGuides",
+ "patch": "0.5",
+ "updated": "2026-09-03",
+ "summary": "Lightning Arrow + Lightning Rod until level 31, then Ice Shot with Freezing Mark and perfect Snipe for bosses.",
+ "acts": {
+  "act1": {
+   "summary": "Lightning Arrow + Rapid Attacks + Elemental Armament; Lightning Rod + Concentrated Area"
+  },
+  "act2": {
+   "summary": "From level 24: Snipe, Freezing Mark and Freezing Salvo join Lightning Arrow"
+  },
+  "act3": {
+   "summary": "Level 31: Ice Shot replaces Lightning Arrow; Herald of Ice replaces Herald of Thunder",
+   "notes": [
+    "Act-3 check: Ice Shot, Snipe, Freezing Mark, Freezing Salvo, Barrage, Ice-Tipped Arrows"
+   ]
+  }
+ },
+ "zones": {
+  "The Riverbank": {
+   "notes": [
+    "Boss: place 4 rods, cast [[gem:frost-bomb|Frost Bomb]], then fire [[gem:lightning-arrow|Lightning Arrow]] through them"
+   ]
+  },
+  "Clearfell Encampment": {
+   "notes": [
+    "Prioritize flat damage to attacks on bow, quiver, gloves and rings",
+    "Vendor check: flat-damage gloves/rings/quiver and movement-speed boots",
+    "Flat attack damage can nearly double act-1 damage",
+    "Save lvl-6 and lvl-7 gems for the lvl-24 swap",
+    "Keep flasks current: upgrade around lvls 10, 16, 23, 30, 40, 50, 60",
+    "Take needed attributes; default remaining attribute nodes to dexterity"
+   ]
+  },
+  "Clearfell": {
+   "notes": [
+    "Optional: kill The Devourer in Mud Burrow for Rapid Attacks I; it improves early damage"
+   ]
+  },
+  "The Grelwood": {
+   "notes": [
+    "For bosses, move Elemental Armament I to [[gem:lightning-rod|Lightning Rod]]"
+   ]
+  },
+  "The Red Vale": {
+   "notes": [
+    "Refined arms: farm a shortbow; reset at the nearby checkpoint if needed",
+    "Reach lvl 5, transmute + augment bow and quiver; seek flat damage"
+   ]
+  },
+  "The Grim Tangle": {
+   "notes": [
+    "Use [[gem:frost-bomb|Frost Bomb]] for boss exposure and chilled ground"
+   ]
+  },
+  "Cemetery of the Eternals": {
+   "notes": [
+    "Salvage quality weapons for whetstones and socketed items for artificers",
+    "At lvl 11, transmute and augment a Warden Bow",
+    "Save regal, exalts, alchemy, artificers, runes and whetstones for lvl 16"
+   ]
+  },
+  "Hunting Grounds": {
+   "notes": [
+    "Optional Pounce: equip a low-strength talisman in weapon set 2",
+    "Drop Pounce later if weapon swapping becomes awkward"
+   ]
+  },
+  "Ogham Farmlands": {
+   "notes": [
+    "Use [[gem:barrage|Barrage]] and [[gem:ice-tipped-arrows|Ice-Tipped Arrows]] on cooldown; Barrage rapidly triggers lightning rods"
+   ]
+  },
+  "Ogham Manor": {
+   "notes": [
+    "Seek movement speed, life, resistances, evasion, and needed attributes"
+   ]
+  },
+  "Vastiri Outskirts": {
+   "notes": [
+    "Check every vendor reset for a Recurve Bow; best prefix is increased physical damage",
+    "[[gem:frost-bomb|Frost Bomb]] lvl 3 works through monster lvl 25; drop it afterward"
+   ]
+  },
+  "Mawdun Quarry": {
+   "notes": [
+    "Lvl-16 major upgrade: fully invest in a good item-level Recurve Bow",
+    "Regal/alchemy, exalt, add 20% quality, 2 sockets, and 2 damage runes",
+    "Use lesser glacial/storm runes; the bow should last to lvl 33"
+   ]
+  },
+  "Traitor's Passage": {
+   "notes": [
+    "Before lvl 24 continue the [[gem:lightning-arrow|Lightning Arrow]] + [[gem:lightning-rod|Lightning Rod]] boss rotation"
+   ]
+  },
+  "The Halani Gates": {
+   "notes": [
+    "Reserve one lvl-7, two lvl-5/6 skill gems and 4-5 support gems for the lvl-24 swap"
+   ]
+  },
+  "The Bone Pits": {
+   "notes": [
+    "After monster lvl 25 drop [[gem:frost-bomb|Frost Bomb]]; exposure no longer applies"
+   ]
+  },
+  "The Lost City": {
+   "notes": [
+    "Use the guaranteed Lesser Jeweller on [[gem:snipe|Snipe]]",
+    "Replace Window of Opportunity with Unerring Focus if perfect timing is uncomfortable"
+   ]
+  },
+  "Buried Shrines": {
+   "notes": [
+    "Lvl-24 clear: [[gem:ice-tipped-arrows|Ice-Tipped Arrows]] + [[gem:freezing-mark|Freezing Mark]] + [[gem:lightning-arrow|Lightning Arrow]]",
+    "Freeze: [[gem:ice-tipped-arrows|Ice-Tipped Arrows]] → 3-4 [[gem:lightning-arrow|Lightning Arrow]] → [[gem:freezing-salvo|Freezing Salvo]]"
+   ]
+  },
+  "Valley of the Titans": {
+   "notes": [
+    "Boss rotation: [[gem:freezing-mark|Freezing Mark]] → [[gem:ice-tipped-arrows|Ice-Tipped Arrows]] → [[gem:lightning-arrow|Lightning Arrow]] → [[gem:freezing-salvo|Freezing Salvo]]",
+    "Once frozen, use [[gem:barrage|Barrage]]; release [[gem:snipe|Snipe]] when your character flashes"
+   ]
+  },
+  "The Titan Grotto": {
+   "notes": [
+    "Practice perfect [[gem:snipe|Snipe]]; attack speed changes its timing",
+    "Optional Escape Shot can add freeze buildup if bow damage is poor"
+   ]
+  },
+  "Deshar": {
+   "notes": [
+    "Jeweller priority: [[gem:snipe|Snipe]] first, then the future [[gem:ice-shot|Ice Shot]]",
+    "Quality [[gem:freezing-mark|Freezing Mark]] for up to 20% more freeze buildup"
+   ]
+  },
+  "Dreadnought": {
+   "notes": [
+    "Ascendancy order: Point Blank → Endless Munitions → Gathering Winds",
+    "Keep the lvl-16 recurve until an item-level 33 bow"
+   ]
+  },
+  "Ziggurat Encampment": {
+   "notes": [
+    "Check Oswald/gambling for an item-level 33 Cultist or Dualstring Bow",
+    "Boss: set-2 [[gem:freezing-mark|Freezing Mark]] → [[gem:ice-shot|Ice Shot]]/[[gem:freezing-salvo|Freezing Salvo]] to freeze → [[gem:barrage|Barrage]] → perfect [[gem:snipe|Snipe]]"
+   ]
+  },
+  "Jungle Ruins": {
+   "notes": [
+    "Use Silverfist's weapon-set points for [[gem:freezing-mark|Freezing Mark]]: set 2 mark nodes, set 1 damage nodes",
+    "Skill assignment: [[gem:ice-shot|Ice Shot]] + [[gem:snipe|Snipe]] on set 1; [[gem:freezing-mark|Freezing Mark]] on set 2",
+    "[[gem:herald-of-ice|Herald of Ice]] and [[gem:combat-frenzy|Combat Frenzy]] stay enabled on both sets"
+   ]
+  },
+  "Infested Barrens": {
+   "notes": [
+    "Lvl-33 major bow: item-level 33 Cultist Bow or Dualstring Bow",
+    "Seek high % physical or flat damage; add full quality, sockets, and runes"
+   ]
+  },
+  "Jiquani's Machinarium": {
+   "notes": [
+    "Clear: keep the [[gem:ice-tipped-arrows|Ice-Tipped Arrows]] buff active, cast mark, fire [[gem:ice-shot|Ice Shot]]",
+    "Hail adds cold damage; [[gem:herald-of-ice|Herald of Ice]] chains pack shatters"
+   ]
+  },
+  "The Matlan Waterways": {
+   "notes": [
+    "Lock the same bow and quiver to all weapon sets before assigning skills",
+    "Set 2 improves mark effect, buildup, duration, and mana cost"
+   ]
+  },
+  "Apex of Filth": {
+   "notes": [
+    "Prioritize flat attack damage on gloves/rings/quiver; bow physical DPS dominates"
+   ]
+  },
+  "Utzaal": {
+   "notes": [
+    "If freeze fails, refresh the mark and repeat [[gem:ice-shot|Ice Shot]] + [[gem:freezing-salvo|Freezing Salvo]]",
+    "Save [[gem:snipe|Snipe]] for the frozen damage window"
+   ]
+  },
+  "The Black Chambers": {
+   "notes": [
+    "Maintain evasion, life, resistances and movement-speed boots"
+   ]
+  },
+  "Kingsmarch": {
+   "notes": [
+    "Begin searching for an item-level 46 Artillery Bow; do not commit to ilvl 45 (ilvl 46 unlocks the next physical-affix tier)",
+    "Act-4 boss loop: mark → build freeze → [[gem:freezing-salvo|Freezing Salvo]] → [[gem:barrage|Barrage]] → perfect [[gem:snipe|Snipe]]"
+   ]
+  },
+  "Journey's End": {
+   "notes": [
+    "Keep [[gem:herald-of-ice|Herald of Ice]] + [[gem:combat-frenzy|Combat Frenzy]] on both weapon sets"
+   ]
+  },
+  "Volcanic Warrens": {
+   "notes": [
+    "A resistance ring is valuable; do not replace movement-speed boots"
+   ]
+  },
+  "Singing Caverns": {
+   "notes": [
+    "Freeze is defense: keep moving and shatter packs before they act"
+   ]
+  },
+  "Solitary Confinement": {
+   "notes": [
+    "Use [[gem:freezing-mark|Freezing Mark]] on set 2 for tanky rares; [[gem:ice-shot|Ice Shot]] returns you to set 1 automatically"
+   ]
+  },
+  "Eye of Hinekora": {
+   "notes": [
+    "Lvl-46 Artillery Bow: high % physical/flat, 20% quality, 2 sockets, 2 runes; the final campaign bow, can carry early maps"
+   ]
+  },
+  "Arastas": {
+   "notes": [
+    "Phased boss: save [[gem:barrage|Barrage]] + perfect [[gem:snipe|Snipe]] for each vulnerable window"
+   ]
+  },
+  "Ngakanu": {
+   "notes": [
+    "Greater Jeweller: [[gem:snipe|Snipe]] first, then [[gem:ice-shot|Ice Shot]]"
+   ]
+  },
+  "The Refuge": {
+   "notes": [
+    "Interlude check: artillery bow ilvl 46+, capped resists, current flasks"
+   ]
+  },
+  "Stones of Serle": {
+   "notes": [
+    "Mobile bosses: apply [[gem:freezing-mark|Freezing Mark]] first, then use [[gem:freezing-salvo|Freezing Salvo]] to secure freeze"
+   ]
+  },
+  "Holten": {
+   "notes": [
+    "Greater runes go into the artillery bow only if it will survive into maps"
+   ]
+  },
+  "Holten Estate": {
+   "notes": [
+    "Before maps: practice perfect [[gem:snipe|Snipe]] timing for one minute in a safe area"
+   ]
+  },
+  "The Khari Bazaar": {
+   "notes": [
+    "Keep [[gem:ice-tipped-arrows|Ice-Tipped Arrows]] active while clearing; herald shatters finish packs"
+   ]
+  },
+  "Sel Khari Sanctuary": {
+   "notes": [
+    "Third ascendancy goal: Gathering Winds after Point Blank + Endless Munitions"
+   ]
+  },
+  "Qimah": {
+   "notes": [
+    "Choose the interlude reward your gear lacks: resist, movement speed or defense"
+   ]
+  },
+  "Qimah Reservoir": {
+   "notes": [
+    "Map-ready goal: strong artillery bow, movement boots, life/resist/evasion gear"
+   ]
+  },
+  "The Glade": {
+   "notes": [
+    "Lvl 42+: keep adding links to [[gem:snipe|Snipe]] first and [[gem:ice-shot|Ice Shot]] second"
+   ]
+  },
+  "Kriar Village": {
+   "notes": [
+    "Set-2 [[gem:freezing-mark|Freezing Mark]] should last about 20 seconds"
+   ]
+  },
+  "Howling Caves": {
+   "notes": [
+    "Salvage quality weapons and socketed drops until the final bow is complete"
+   ]
+  },
+  "The Cuachic Vault": {
+   "notes": [
+    "Campaign handoff: use FubGun's endgame Ice Shot guide after entering maps",
+    "Keep [[gem:snipe|Snipe]] until gear is strong enough for one-button Ice Shot bossing"
+   ]
+  }
+ },
+ "gemPlan": {
+  "points": [
+   {
+    "zone": "The Riverbank",
+    "actions": [
+     {
+      "source": "Starting skill",
+      "gem": "Lightning Arrow",
+      "kind": "Skill"
+     },
+     {
+      "source": "The Bloated Miller · Uncut Skill (Level 1) · take it first",
+      "gem": "Lightning Rod",
+      "kind": "Skill",
+      "level": 1
+     }
+    ]
+   },
+   {
+    "zone": "Clearfell",
+    "actions": [
+     {
+      "source": "Mysterious Campsite stash · Uncut Skill (Level 1)",
+      "gem": "Frost Bomb",
+      "kind": "Skill",
+      "level": 1
+     },
+     {
+      "source": "Optional: The Devourer (Mud Burrow) → Renly · Uncut Support (Tier 1)",
+      "gem": "Rapid Attacks I",
+      "target": "Lightning Arrow",
+      "kind": "Support"
+     }
+    ]
+   },
+   {
+    "zone": "The Grelwood",
+    "step": "Enter the Red Vale",
+    "actions": [
+     {
+      "source": "Areagne's hut · Uncut Support (Tier 1)",
+      "gem": "Elemental Armament I",
+      "target": "Lightning Arrow",
+      "kind": "Support"
+     }
+    ]
+   },
+   {
+    "zone": "The Red Vale",
+    "actions": [
+     {
+      "source": "Next Uncut Support (Tier 1) · when it drops",
+      "gem": "Concentrated Area",
+      "target": "Lightning Rod",
+      "kind": "Support"
+     }
+    ]
+   },
+   {
+    "zone": "The Grim Tangle",
+    "actions": [
+     {
+      "source": "Ervig · Uncut Support (Tier 1) · second copy",
+      "gem": "Elemental Armament I",
+      "target": "Lightning Rod",
+      "kind": "Support"
+     }
+    ]
+   },
+   {
+    "zone": "Hunting Grounds",
+    "step": "Enter Freythorn",
+    "actions": [
+     {
+      "source": "Optional · Uncut Skill when it drops · weapon set 2",
+      "gem": "Pounce",
+      "kind": "Skill"
+     }
+    ]
+   },
+   {
+    "zone": "Freythorn",
+    "actions": [
+     {
+      "source": "After The King in the Mists (+30 Spirit) · Uncut Spirit Gem when it drops",
+      "gem": "Herald of Thunder",
+      "kind": "Spirit"
+     }
+    ]
+   },
+   {
+    "zone": "Ogham Farmlands",
+    "actions": [
+     {
+      "source": "Character lvl 14 · Uncut Skill (Level 5)",
+      "gem": "Barrage",
+      "kind": "Skill",
+      "level": 5,
+      "minLevel": 14
+     },
+     {
+      "source": "Character lvl 14 · Uncut Skill (Level 5)",
+      "gem": "Ice-Tipped Arrows",
+      "kind": "Skill",
+      "level": 5,
+      "minLevel": 14
+     }
+    ]
+   },
+   {
+    "zone": "The Halani Gates",
+    "step": "Return after the first Jamanra fight",
+    "actions": [
+     {
+      "source": "Character lvl 24 · saved Uncut Skill (Level 7)",
+      "gem": "Snipe",
+      "kind": "Skill",
+      "level": 7,
+      "minLevel": 24
+     },
+     {
+      "source": "Character lvl 24 · saved Uncut Skill (Level 5–6)",
+      "gem": "Freezing Mark",
+      "kind": "Skill",
+      "minLevel": 24
+     },
+     {
+      "source": "Character lvl 24 · saved Uncut Skill (Level 5–6)",
+      "gem": "Freezing Salvo",
+      "kind": "Skill",
+      "minLevel": 24
+     }
+    ]
+   },
+   {
+    "zone": "The Lost City",
+    "actions": [
+     {
+      "source": "Saved Uncut Support · when it drops",
+      "gem": "Concentrated Area",
+      "target": "Snipe",
+      "kind": "Support"
+     },
+     {
+      "source": "Saved Uncut Support · when it drops",
+      "gem": "Window of Opportunity I",
+      "target": "Snipe",
+      "kind": "Support"
+     },
+     {
+      "source": "Uncut Support (Tier 2) · when it drops",
+      "gem": "Elemental Armament II",
+      "target": "Snipe",
+      "kind": "Support"
+     }
+    ]
+   },
+   {
+    "zone": "Sandswept Marsh",
+    "actions": [
+     {
+      "source": "Rootdredge · Uncut Skill (Level 9) · character lvl 31",
+      "gem": "Ice Shot",
+      "kind": "Skill",
+      "level": 9,
+      "minLevel": 31,
+      "replace": "Lightning Arrow"
+     },
+     {
+      "source": "Uncut Spirit Gem when it drops",
+      "gem": "Herald of Ice",
+      "kind": "Spirit",
+      "replace": "Herald of Thunder"
+     }
+    ]
+   },
+   {
+    "zone": "Jungle Ruins",
+    "step": "Enter the Infested Barrens",
+    "actions": [
+     {
+      "source": "Uncut Spirit Gem when it drops · both weapon sets",
+      "gem": "Combat Frenzy",
+      "kind": "Spirit"
+     }
+    ]
+   }
+  ],
+  "drops": {
+   "plans": {
+    "act1": {
+     "Skill": [
+      [
+       1,
+       "Lightning Rod",
+       "",
+       "First skill gem"
+      ],
+      [
+       1,
+       "Frost Bomb",
+       "",
+       "Boss exposure"
+      ],
+      [
+       5,
+       "Barrage",
+       "",
+       "From level 14"
+      ],
+      [
+       5,
+       "Ice-Tipped Arrows",
+       "",
+       "From level 14"
+      ],
+      [
+       0,
+       "Lightning Arrow",
+       "",
+       "Level upgrade"
+      ]
+     ],
+     "Support": [
+      [
+       1,
+       "Rapid Attacks I",
+       "Lightning Arrow"
+      ],
+      [
+       1,
+       "Elemental Armament I",
+       "Lightning Arrow"
+      ],
+      [
+       1,
+       "Concentrated Area",
+       "Lightning Rod"
+      ],
+      [
+       1,
+       "Elemental Armament I",
+       "Lightning Rod",
+       "Second copy"
+      ]
+     ]
+    },
+    "act2": {
+     "Skill": [
+      [
+       7,
+       "Snipe",
+       "",
+       "From level 24"
+      ],
+      [
+       5,
+       "Freezing Mark",
+       "",
+       "From level 24 · lvl 5–6 is enough"
+      ],
+      [
+       5,
+       "Freezing Salvo",
+       "",
+       "From level 24 · lvl 5–6 is enough"
+      ],
+      [
+       0,
+       "Lightning Arrow",
+       "",
+       "Level upgrade"
+      ]
+     ],
+     "Support": [
+      [
+       1,
+       "Concentrated Area",
+       "Snipe",
+       "New this act"
+      ],
+      [
+       1,
+       "Window of Opportunity I",
+       "Snipe",
+       "New this act"
+      ],
+      [
+       2,
+       "Elemental Armament II",
+       "Snipe",
+       "New this act"
+      ]
+     ]
+    },
+    "act3": {
+     "Skill": [
+      [
+       9,
+       "Ice Shot",
+       "",
+       "Level 31 · replaces Lightning Arrow"
+      ],
+      [
+       0,
+       "Snipe",
+       "",
+       "Level upgrade · first"
+      ],
+      [
+       0,
+       "Ice Shot",
+       "",
+       "Level upgrade · second"
+      ]
+     ],
+     "Support": []
+    },
+    "act4": {
+     "Skill": [
+      [
+       0,
+       "Snipe",
+       "",
+       "Level upgrade · first"
+      ],
+      [
+       0,
+       "Ice Shot",
+       "",
+       "Level upgrade · second"
+      ]
+     ],
+     "Support": []
+    },
+    "interlude": {
+     "Skill": [
+      [
+       0,
+       "Snipe",
+       "",
+       "Level upgrade · first"
+      ],
+      [
+       0,
+       "Ice Shot",
+       "",
+       "Level upgrade · second"
+      ]
+     ],
+     "Support": []
+    }
+   },
+   "targets": {
+    "act1": [
+     [
+      "Lightning Arrow",
+      "Rapid Attacks I",
+      "Elemental Armament I"
+     ],
+     [
+      "Lightning Rod",
+      "Concentrated Area",
+      "Elemental Armament I"
+     ],
+     [
+      "Frost Bomb"
+     ],
+     [
+      "Barrage"
+     ],
+     [
+      "Ice-Tipped Arrows"
+     ],
+     [
+      "Herald of Thunder"
+     ]
+    ],
+    "act2": [
+     [
+      "Snipe",
+      "Concentrated Area",
+      "Window of Opportunity I",
+      "Elemental Armament II"
+     ],
+     [
+      "Lightning Arrow",
+      "Rapid Attacks I",
+      "Elemental Armament I"
+     ],
+     [
+      "Freezing Mark"
+     ],
+     [
+      "Freezing Salvo"
+     ],
+     [
+      "Barrage"
+     ],
+     [
+      "Ice-Tipped Arrows"
+     ],
+     [
+      "Herald of Thunder"
+     ]
+    ],
+    "act3": [
+     [
+      "Ice Shot"
+     ],
+     [
+      "Snipe",
+      "Concentrated Area",
+      "Window of Opportunity I",
+      "Elemental Armament II"
+     ],
+     [
+      "Freezing Mark"
+     ],
+     [
+      "Freezing Salvo"
+     ],
+     [
+      "Barrage"
+     ],
+     [
+      "Ice-Tipped Arrows"
+     ],
+     [
+      "Herald of Ice"
+     ],
+     [
+      "Combat Frenzy"
+     ]
+    ],
+    "act4": [
+     [
+      "Ice Shot"
+     ],
+     [
+      "Snipe",
+      "Concentrated Area",
+      "Window of Opportunity I",
+      "Elemental Armament II"
+     ],
+     [
+      "Freezing Mark"
+     ],
+     [
+      "Freezing Salvo"
+     ],
+     [
+      "Barrage"
+     ],
+     [
+      "Ice-Tipped Arrows"
+     ],
+     [
+      "Herald of Ice"
+     ],
+     [
+      "Combat Frenzy"
+     ]
+    ],
+    "interlude": [
+     [
+      "Ice Shot"
+     ],
+     [
+      "Snipe",
+      "Concentrated Area",
+      "Window of Opportunity I",
+      "Elemental Armament II"
+     ],
+     [
+      "Freezing Mark"
+     ],
+     [
+      "Freezing Salvo"
+     ],
+     [
+      "Barrage"
+     ],
+     [
+      "Ice-Tipped Arrows"
+     ],
+     [
+      "Herald of Ice"
+     ],
+     [
+      "Combat Frenzy"
+     ]
+    ]
+   },
+   "swaps": {
+    "act1": [
+     "Optional Pounce on weapon set 2",
+     "Low-strength talisman in set 2"
+    ],
+    "act2": [
+     "Lvl 24: Snipe, Freezing Mark and Freezing Salvo join",
+     "Recurve Bow from level 16"
+    ],
+    "act3": [
+     "Set 1: Ice Shot + Snipe · Set 2: Freezing Mark",
+     "Same bow and quiver locked to all weapon sets"
+    ],
+    "act4": [
+     "Freezing Mark on set 2 for tanky rares",
+     "Item-level 46 Artillery Bow"
+    ],
+    "interlude": [
+     "Links: Snipe first, Ice Shot second",
+     "Artillery Bow ilvl 46+"
+    ]
+   }
+  }
+ }
+}

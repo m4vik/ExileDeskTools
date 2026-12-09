@@ -1,0 +1,122 @@
+{
+  "format": "exile-desk-build/1",
+  "id": "glacial-cascade-monk",
+  "name": "Glacial Cascade Monk",
+  "className": "Monk",
+  "ascendancy": "Invoker",
+  "author": "CobraWeed",
+  "source": "https://github.com/CobraWeed/POE2LevelingGuides",
+  "patch": "0.5",
+  "summary": "Cold melee Monk: Frozen Locus detonated by Glacial Cascade, Tempest Flurry on weapon set 2 to shock, Frost Bomb for exposure.",
+  "acts": {
+    "act2": {"notes": [
+      "Hourglass support: use it when the extra cooldown will not slow your clear (the guide does not name its link)"
+    ]},
+    "act3": {"notes": [
+      "Boss rotation: Tempest Flurry → Frost Bomb → Frozen Locus → Glacial Cascade"
+    ]},
+    "act4": {"notes": [
+      "Use a high-evasion body armour so Ghost Dance pays off"
+    ]}
+  },
+  "zones": {
+    "The Grelwood": {"notes": [
+      "Skill speed first, then Cold Attunement (guide order)",
+      "Place Frozen Locus, then hit it with Glacial Cascade"
+    ]},
+    "The Grim Tangle": {"notes": ["Keep Glacial Cascade and Frozen Locus at the highest usable level"]},
+    "Hunting Grounds": {"notes": [
+      "Equip the talisman for faster travel",
+      "Look for +melee skill levels on an amulet"
+    ]},
+    "The Manor Ramparts": {"notes": ["Save the lvl-1 support gem for a later link"]},
+    "Traitor's Passage": {"notes": ["Choose Invoker for your ascendancy"]},
+    "The Halani Gates": {"notes": [
+      "Put Tempest Flurry and its shock passives on weapon set 2",
+      "The talisman blocks the swap; unequip it before using Tempest Flurry"
+    ]},
+    "Sandswept Marsh": {"notes": [
+      "Check vendors for 15% movement-speed boots",
+      "Prioritize cold damage to attacks, +melee levels, and evasion"
+    ]},
+    "Apex of Filth": {"notes": [
+      "Look for +melee levels on gloves and an amulet",
+      "Use Pounce for travel; unequip the talisman before swapping weapons"
+    ]},
+    "Volcanic Warrens": {"notes": ["Choose the resistance ring you need; topaz helps against lightning"]},
+    "Eye of Hinekora": {"notes": ["Keep movement-speed boots; add life and resistances on other gear"]},
+    "Arastas": {"notes": ["Phased bosses: shock, apply exposure, then burst the locus"]},
+    "The Refuge": {"notes": ["Gear check: upgraded quarterstaff, movement boots, life, evasion, and capped resistances"]},
+    "Stones of Serle": {"notes": ["Pre-place Frozen Locus and Frost Bomb before predictable boss spawns"]},
+    "Holten Estate": {"notes": ["Check weapon-set assignments if Tempest Flurry will not activate"]},
+    "Sel Khari Sanctuary": {"notes": ["Continue the Invoker ascendancy path"]},
+    "Qimah Reservoir": {"notes": ["Map goal: strong quarterstaff, +melee levels, movement speed, life, evasion, and resistances"]},
+    "Kriar Village": {"notes": ["Keep Ghost Dance active with high-evasion gear"]},
+    "The Cuachic Vault": {"notes": [
+      "Maps setup: Glacial Cascade, Frozen Locus, Tempest Flurry, and Frost Bomb",
+      "Shock first, apply exposure, then burst Frozen Locus with Glacial Cascade"
+    ]}
+  },
+  "gemPlan": {
+    "points": [
+      {"zone": "The Grelwood", "step": "Enter the Red Vale", "actions": [
+        {"source": "Uncut Skill Gem · taken by the Grelwood", "gem": "Glacial Cascade", "level": 1, "kind": "Skill"},
+        {"source": "Uncut Skill Gem · taken by the Grelwood", "gem": "Frozen Locus", "level": 2, "kind": "Skill"},
+        {"source": "Uncut Support Gem (Tier 1)", "gem": "Concentrated Area", "target": "Glacial Cascade", "level": 1, "kind": "Support"},
+        {"source": "Areagne · Uncut Support Gem (Tier 1) · after skill speed", "gem": "Cold Attunement", "target": "Glacial Cascade", "level": 1, "kind": "Support"}
+      ]},
+      {"zone": "Hunting Grounds", "step": "Enter Freythorn", "actions": [
+        {"source": "Uncut Skill Gem · engrave it here", "gem": "Pounce", "level": 3, "kind": "Skill"}
+      ]},
+      {"zone": "The Halani Gates", "step": "Return after the first Jamanra fight", "actions": [
+        {"source": "Jamanra · Uncut Skill Gem (Level 7) · Weapon 2", "gem": "Tempest Flurry", "level": 5, "kind": "Skill"}
+      ]},
+      {"zone": "Dreadnought", "actions": [
+        {"source": "Uncut Skill Gem · when it drops · keep it leveled", "gem": "Frost Bomb", "level": 1, "kind": "Skill"}
+      ]},
+      {"zone": "Infested Barrens", "actions": [
+        {"source": "Uncut Support Gem · when it drops", "gem": "Potent Exposure", "target": "Frost Bomb", "level": 2, "kind": "Support"}
+      ]},
+      {"zone": "Kingsmarch", "step": "Sail to Whakapanu", "actions": [
+        {"source": "Uncut Spirit Gem · when your evasion is high enough", "gem": "Ghost Dance", "kind": "Spirit"}
+      ]}
+    ],
+    "drops": {
+      "plans": {
+        "act1": {
+          "Skill": [[1, "Glacial Cascade"], [2, "Frozen Locus"], [3, "Pounce", "", "Travel"], [0, "Glacial Cascade", "", "Level upgrade"], [0, "Frozen Locus", "", "Level upgrade"]],
+          "Support": [[1, "Concentrated Area", "Glacial Cascade"], [1, "Cold Attunement", "Glacial Cascade"]]
+        },
+        "act2": {
+          "Skill": [[5, "Tempest Flurry", "", "New this act · weapon set 2"], [1, "Frost Bomb", "", "New this act"], [0, "Glacial Cascade", "", "Level upgrade"], [0, "Frozen Locus", "", "Level upgrade"]],
+          "Support": [[1, "Concentrated Area", "Glacial Cascade"], [1, "Cold Attunement", "Glacial Cascade"]]
+        },
+        "act3": {
+          "Skill": [[0, "Glacial Cascade", "", "Level upgrade"], [0, "Frozen Locus", "", "Level upgrade"], [0, "Frost Bomb", "", "Level upgrade"]],
+          "Support": [[2, "Potent Exposure", "Frost Bomb", "New this act"], [1, "Concentrated Area", "Glacial Cascade"], [1, "Cold Attunement", "Glacial Cascade"]]
+        },
+        "act4": {
+          "Skill": [[0, "Glacial Cascade", "", "Level upgrade"], [0, "Frozen Locus", "", "Level upgrade"], [0, "Frost Bomb", "", "Level upgrade"]],
+          "Support": [[2, "Potent Exposure", "Frost Bomb"], [1, "Concentrated Area", "Glacial Cascade"], [1, "Cold Attunement", "Glacial Cascade"]]
+        },
+        "interlude": {
+          "Skill": [[0, "Glacial Cascade", "", "Level upgrade"], [0, "Frozen Locus", "", "Level upgrade"], [0, "Frost Bomb", "", "Level upgrade"]],
+          "Support": [[2, "Potent Exposure", "Frost Bomb"], [1, "Concentrated Area", "Glacial Cascade"], [1, "Cold Attunement", "Glacial Cascade"]]
+        }
+      },
+      "targets": {
+        "act1": [["Glacial Cascade", "Concentrated Area", "Cold Attunement"], ["Frozen Locus"], ["Pounce"]],
+        "act2": [["Glacial Cascade", "Concentrated Area", "Cold Attunement"], ["Frozen Locus"], ["Tempest Flurry"], ["Frost Bomb"], ["Pounce"]],
+        "act3": [["Glacial Cascade", "Concentrated Area", "Cold Attunement"], ["Frozen Locus"], ["Tempest Flurry"], ["Frost Bomb", "Potent Exposure"], ["Pounce"]],
+        "act4": [["Glacial Cascade", "Concentrated Area", "Cold Attunement"], ["Frozen Locus"], ["Tempest Flurry"], ["Frost Bomb", "Potent Exposure"], ["Pounce"]],
+        "interlude": [["Glacial Cascade", "Concentrated Area", "Cold Attunement"], ["Frozen Locus"], ["Tempest Flurry"], ["Frost Bomb", "Potent Exposure"], ["Pounce"]]
+      },
+      "swaps": {
+        "act2": ["Tempest Flurry on weapon set 2", "Unequip the talisman before swapping"],
+        "act3": ["Tempest Flurry on weapon set 2", "Unequip the talisman before swapping"],
+        "act4": ["Tempest Flurry on weapon set 2", "Unequip the talisman before swapping"],
+        "interlude": ["Tempest Flurry on weapon set 2", "Check weapon-set assignments if it will not activate"]
+      }
+    }
+  }
+}
