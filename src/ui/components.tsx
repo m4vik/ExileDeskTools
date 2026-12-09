@@ -2,15 +2,10 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {poe2dbUrl, type ItemInfo} from '../../shared/itemInfo';
 import {ArtImage, CurrencyIcon, currencyName, hasItemArt, itemKind, useCurrencyCatalog} from '../currencyArt';
-import {call, read} from '../native';
+import {read} from '../native';
+import {openLink} from '../externalLinks';
+export {openLink} from '../externalLinks';
 import './ui.css';
-
-/* ---- Links ----------------------------------------------------------------------------------- */
-
-/** Opens a page of a known site (poe2db, poe.ninja, Trade…) in the user's browser. */
-export function openLink(url: string): void {
-  void call('open_link', {url}).catch(() => {});
-}
 
 /* ---- Item cards from poe2db (through the local market server, cached there for 30 days) ------- */
 

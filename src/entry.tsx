@@ -2,6 +2,10 @@ import {Suspense, lazy} from 'react';
 import {createRoot} from 'react-dom/client';
 // Design tokens and shared blocks first, so every window (dashboard, overlay, bars, panels) uses them.
 import './ui/ui.css';
+import {installExternalLinks} from './externalLinks';
+
+const stopExternalLinks = installExternalLinks();
+if (import.meta.hot) import.meta.hot.dispose(stopExternalLinks);
 
 // Entry point. The helper bar windows (?band=top|bottom) only need the bar module, so they no
 // longer parse the whole dashboard (campaign tracker, regex library, HUD…) on start-up.

@@ -44,6 +44,13 @@ const isPoeUrl = (url) => /^https:\/\/([a-z0-9-]+\.)*pathofexile\.com\//i.test(S
 // ExiledExchange2 lets the Steam redirect complete in-window on the shared session.
 const isAuthUrl = (url) =>
   isPoeUrl(url) || /^https:\/\/([a-z0-9-]+\.)*(steamcommunity|steampowered)\.com\//i.test(String(url))
+// Renderer links, including pack sources, may leave the app only through a web browser.
+function openPublisherUrl(raw) {
+  let url
+  try { url = new URL(raw) } catch { return }
+  if (!['https:', 'http:'].includes(url.protocol) || !url.hostname || url.username || url.password) return
+  void shell.openExternal(url.href).catch(error => ignored('links:open-browser', error))
+}
 const LOCAL_BACKEND_PORT = 8210
 // Launched by Exile Desk, which docks the main window into its own (the docking itself lives in
 // exile-desk src-tauri/src/trade_app.rs). Only changes how the window first appears.
@@ -298,7 +305,7 @@ function connectPoeFlow() {
     wc.setWindowOpenHandler(({ url }) => {
       log(`popup ${url}`)
       if (isAuthUrl(url)) return { action: 'allow' }
-      shell.openExternal(url); return { action: 'deny' }
+      openPublisherUrl(url); return { action: 'deny' }
     })
     const log = (m) => { const t = new Date().toISOString().slice(11, 19); buf.push(`${t} ${m}`) }
     wc.on('did-start-navigation', (_e, u, inPage, isMain) => { if (isMain) log(`nav-start ${u}`) })
@@ -770,7 +777,7 @@ app.whenReady().then(async () => {
   win.on('page-title-updated', (e) => e.preventDefault())
   startClientLogWatcher() // tails PoE 2 Client.txt if present; starts before loadURL so client-log:status awaits it
   win.loadURL(uiUrl)
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' } })
+  win.webContents.setWindowOpenHandler(({ url }) => { openPublisherUrl(url); return { action: 'deny' } })
   win.webContents.on('did-finish-load', () => { _history?.setSender((ch, p) => { try { win?.webContents.send(ch, p) } catch (e) { ignored('ee2-history:send', e) } }) })
   win.on('closed', () => { _history?.setSender(null) })
   // TEMPORARY DEV DIAGNOSTIC (beta/dev only): which link of the icon chain broke — see icondiag.js.
@@ -825,11 +832,11 @@ app.on('web-contents-created', (_e, contents) => {
   try { contents.setZoomFactor(1); Promise.resolve(contents.setVisualZoomLevelLimits(1, 1)).catch(e => ignored('zoom:lock-webview', e)) } catch (e) { ignored('zoom:lock-webview', e) }
   contents.setWindowOpenHandler(({ url }) => {
     if (isAuthUrl(url)) return { action: 'allow' }
-    shell.openExternal(url)
+    openPublisherUrl(url)
     return { action: 'deny' }
   })
   contents.on('will-navigate', (ev, url) => {
-    if (!isAuthUrl(url)) { ev.preventDefault(); shell.openExternal(url) }
+    if (!isAuthUrl(url)) { ev.preventDefault(); openPublisherUrl(url) }
   })
   // The trade SPA updates the URL without firing <webview> DOM events, but the guest
   // webContents DOES fire did-navigate/did-navigate-in-page. Forward those to the renderer

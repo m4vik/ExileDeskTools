@@ -251,3 +251,15 @@
 /* Exactly three short steps in one row (falls back to one column on narrow windows). */
 .ui-steps.steps-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 860px) { .ui-steps.steps-3 { grid-template-columns: minmax(0, 1fr); } }
+
+
+#external-link-error {
+  position: fixed;
+  z-index: 2147483647;
+  inset: auto 1rem 1rem auto;
+  max-width: min(28rem, 95vw);
+  padding: .7rem 1rem;
+  color: #fff;
+  background: #422921;
+  border: 1px solid #ca8864;
+}

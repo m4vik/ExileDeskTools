@@ -398,12 +398,11 @@ fn open_craft_video(video_id: String, seconds: u32) -> Result<(), String> {
  let url = format!("https://www.youtube.com/watch?v={video_id}&t={seconds}s");
  open_in_browser(&url)
 }
-/// Sites the UI may open in the browser (item icons link to poe2db, references to the wikis and Trade).
-const LINK_HOSTS: [&str; 6] = ["poe2db.tw", "poe.ninja", "www.pathofexile.com", "www.poe2wiki.net", "mobalytics.gg", "www.youtube.com"];
+/// Imported guides can reference independent publishers. Only validated web URLs go to the OS.
 fn allowed_link(url: &str) -> Option<String> {
  let parsed = tauri::Url::parse(url.trim()).ok()?;
- let plain = parsed.scheme() == "https" && parsed.username().is_empty() && parsed.password().is_none() && parsed.port().is_none();
- (plain && parsed.host_str().is_some_and(|host| LINK_HOSTS.contains(&host))).then(|| parsed.to_string())
+ (parsed.scheme() == "https" && parsed.host_str().is_some() && parsed.username().is_empty()
+  && parsed.password().is_none()).then(|| parsed.to_string())
 }
 #[tauri::command]
 fn open_link(url: String) -> Result<(), String> {
@@ -411,10 +410,11 @@ fn open_link(url: String) -> Result<(), String> {
  open_in_browser(&url)
 }
 #[test]
-fn only_known_sites_open_from_the_ui() {
+fn external_links_accept_https_publishers_only() {
  assert!(allowed_link("https://poe2db.tw/us/Kaoms_Heart").is_some());
  assert!(allowed_link("http://poe2db.tw/us/x").is_none());
- assert!(allowed_link("https://poe2db.tw.evil.com/x").is_none());
+ assert!(allowed_link("https://www.bilibili.com/video/guide#step").is_some());
+ assert!(allowed_link("javascript:alert(1)").is_none());
  assert!(allowed_link("https://user@poe2db.tw/x").is_none());
  assert!(allowed_link("file:///C:/Windows").is_none());
 }
@@ -428,8 +428,7 @@ pub fn open_in_browser(url: &str) -> Result<(), String> {
   let (verb, target) = (wide("open"), wide(url));
   let code = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), target.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL) } as isize;
   if code > 32 { return Ok(()) }
-  std::process::Command::new("rundll32.exe").args(["url.dll,FileProtocolHandler", url]).spawn().map(|_| ())
-   .map_err(|e| format!("Could not open the browser: {e}"))
+  Err(format!("Windows could not open the default browser (ShellExecute error {code})."))
  }
  #[cfg(not(windows))]
  std::process::Command::new("xdg-open").arg(url).spawn().map(|_| ()).map_err(err)
