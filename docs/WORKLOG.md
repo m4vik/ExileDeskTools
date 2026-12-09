@@ -38,3 +38,33 @@ Live checks drove the dev apps over CDP (WebView2 `--remote-debugging-port=9223`
 
 - Added `docs/WORKLOG.md` (this file); every later step appends what it did and the commands it ran.
 - Commands: `git log --reverse --format="%h %ad %s"`, then `git add docs/WORKLOG.md && git commit && git push`.
+
+## Step 8 — folder icon catalog + tab icons (ExileDesk Trade)
+
+- `trade/frontend/src/components/IconPicker.jsx` (new) + `lib/iconPicker.js` (new): an icon catalog
+  dialog with three sections — **Currency** (every exchange item with its in-game icon, grouped and
+  searchable: currency, fragments, essences, runes, omens…), **Game items** (bundled art: waystone,
+  tablets) and **Symbols** (drawn glyphs). "Default" resets the folder icon; Esc closes.
+- `lib/folderMenu.js`: folder right-click → **Icon catalog…** (the old Icon submenu stays).
+- `components/TreeGlyph.jsx`: new glyphs `chest`, `map`, `tablet`, `skull`, `key`, `hourglass`, `scroll`,
+  `eye`, `gear`; `art:<file>` icons render bundled game art. `lib/folderLive.js`: those glyphs added to
+  `FOLDER_ICONS`.
+- `App.jsx`: top tabs get game icons (Board = Divine, Stash = chest, Trading = Exalted, Economy = Chaos,
+  Settings = gear); `<IconPicker />` mounted once. `styles.css`: `.tab-icon`, `.ip-*` (tokens only).
+- `test/icon-picker.test.mjs` (new): grouping/filter/ordering of the catalog.
+
+Verified: `npm run lint:style` OK, `npm run build` OK, `npx vitest run` 200/200,
+`node --test test/*.mjs` 750 pass / 9 fail (the same 9 failed before this step). Live: backend + Electron
+dev, created a group, right-click → Icon catalog… → dialog open with 240 currency cells (CDP returned
+`[true,true,240]`), screenshot checked.
+
+Commands:
+
+```
+cd trade/frontend && npm run lint:style && npm run build && npx vitest run && node --test test/*.mjs
+cd trade/backend && DATA_DIR=$TEMP/trade-data PORT=8210 MARKET_SEED= ../.venv/Scripts/python run_desktop.py
+cd trade/desktop && ARBITER_DEV_BACKEND_URL=http://127.0.0.1:8210 ./node_modules/electron/dist/electron.exe . --remote-debugging-port=9224
+WSMOD=trade/desktop/node_modules node $TEMP/drive/cdp.mjs 9224 "<click New group, right-click, Icon catalog…>"
+node $TEMP/drive/cap.mjs 9224 $TEMP/drive/picker.png 1400 900
+git add -A && git commit && git push
+```

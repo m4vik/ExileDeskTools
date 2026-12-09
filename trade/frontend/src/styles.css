@@ -1442,3 +1442,28 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
   font-size: 10.5px; font-weight: 700; border: 1px solid var(--line-strong); color: var(--muted); }
 .rx-affix.pre { color: var(--live); border-color: rgba(var(--live-rgb),.45); }
 .rx-affix.suf { color: var(--digest); border-color: rgba(var(--digest-rgb),.45); }
+
+/* Top tabs carry a game icon (Exile Desk's sidebar look). */
+.tabs .tab-icon { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -3px; opacity: .85; }
+.tabs button[aria-selected="true"] .tab-icon { opacity: 1; color: var(--gold); }
+.tabs .tab-icon .cur-img { display: block; }
+
+/* Folder icon catalog (components/IconPicker.jsx). */
+.ip-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0,0,0,.55); }
+.ip-dialog { width: min(720px, calc(100vw - 48px)); max-height: min(640px, calc(100vh - 64px)); display: flex; flex-direction: column;
+  background: var(--surface-pop); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); overflow: hidden; }
+.ip-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.ip-head strong { font-size: 13.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.ip-head .spacer { flex: 1; }
+.ip-filter { margin: 10px 14px 0; }
+.ip-body { overflow: auto; padding: 10px 14px 14px; display: grid; gap: 12px; }
+.ip-empty { margin: 8px 0; }
+.ip-group-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
+.ip-grid.labelled { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.ip-cell { display: grid; place-items: center; height: 44px; padding: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-2); cursor: pointer; }
+.ip-cell.labelled { grid-template-columns: auto 1fr; justify-items: start; gap: 8px; height: 52px; padding: 0 10px; font: inherit; font-size: 12.5px; text-align: left; }
+.ip-cell:hover { background: var(--panel-hi); border-color: var(--line-hover); color: var(--ink); }
+.ip-cell:focus-visible { outline: 2px solid rgba(var(--accent-rgb),.6); outline-offset: 1px; }
+.ip-cell.on { border-color: rgba(var(--accent-rgb),.6); background: rgba(var(--accent-rgb),.12); color: var(--gold); }
+.ip-cell img { object-fit: contain; }

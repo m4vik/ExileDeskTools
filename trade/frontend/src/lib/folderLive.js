@@ -93,7 +93,7 @@ export function folderLook(tree, folderId) {
 }
 
 // The folder look choices (icon ids are rendered by FolderGlyph; `cur:<name>` is a currency icon).
-export const FOLDER_ICONS = ['folder', 'star', 'bolt', 'gem', 'sword', 'shield', 'ring', 'flask', 'target', 'flame', 'crown', 'coin']
+export const FOLDER_ICONS = ['folder', 'star', 'bolt', 'gem', 'sword', 'shield', 'ring', 'flask', 'target', 'flame', 'crown', 'coin', 'chest', 'map', 'tablet', 'skull', 'key', 'hourglass', 'scroll', 'eye']
 export const FOLDER_CURRENCY_ICONS = ['Divine Orb', 'Exalted Orb', 'Chaos Orb', 'Orb of Annulment', 'Regal Orb', 'Vaal Orb', 'Mirror of Kalandra']
 export const FOLDER_COLORS = [
   { id: 'gold', label: 'Gold', hex: '#d6a84b' },

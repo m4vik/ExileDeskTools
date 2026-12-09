@@ -37,6 +37,8 @@ import Cur from './components/Cur.jsx'
 import DownloadApp from './components/DownloadApp.jsx'
 import UpdateStatus from './components/UpdateStatus.jsx'
 import BrandOrb from './components/BrandOrb.jsx'
+import TreeGlyph from './components/TreeGlyph.jsx'
+import IconPicker from './components/IconPicker.jsx'
 
 const StashTab = lazy(() => import('./components/StashTab.jsx'))
 const EconomyView = lazy(() => import('./components/EconomyView.jsx'))
@@ -44,6 +46,14 @@ const TradingView = lazy(() => import('./components/TradingView.jsx'))
 const SettingsView = lazy(() => import('./components/SettingsView.jsx'))
 
 const TABS = ['Board', 'Stash', 'Trading', 'Economy', 'Settings']   // owner's order, 2026-10-08
+// Exile Desk's look: each section wears a game icon (the stash a chest, trading an Exalted, …).
+const TAB_ICONS = {
+  Board: <Cur id="divine" size={16} />,
+  Stash: <TreeGlyph icon="chest" size={15} />,
+  Trading: <Cur id="exalted" size={16} />,
+  Economy: <Cur id="chaos" size={16} />,
+  Settings: <TreeGlyph icon="gear" size={15} />,
+}
 // Screens that consume useHorizon (the rest ignore the global time window).
 const HORIZON_SCREENS = new Set(['board', 'economy-hold', 'economy-movers'])
 export default function App() {
@@ -265,7 +275,7 @@ export default function App() {
           <div className="tabs" role="tablist">
             {TABS.map(t => (
               <button type="button" key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
-                {t}
+                <span className="tab-icon" aria-hidden="true">{TAB_ICONS[t]}</span>{t}
                 {t === 'Trading' && <VaalPingOrb onClick={goLive} />}
                 {tab === t && <motion.span className="tab-underline" layoutId="tab-underline"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
@@ -312,6 +322,7 @@ export default function App() {
         {tab === 'Settings' && <SettingsView currencies={currencies} status={status} onSaved={refreshHeader} />}
       </Suspense>
 
+      <IconPicker />
       <CommandPalette
         open={cmdOpen} onClose={() => setCmdOpen(false)}
         tabs={TABS} onGoTab={setTab}

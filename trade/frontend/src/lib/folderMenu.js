@@ -1,6 +1,7 @@
 import { FOLDER_ICONS, FOLDER_CURRENCY_ICONS, FOLDER_COLORS } from './folderLive.js'
 import { TONES, playPing } from './ping-sound.js'
 import { notifyPrefs } from './notifications.js'
+import { openIconPicker } from './iconPicker.js'
 
 // The folder right-click submenus shared by Workspace and Live: icon, color, ping sound, OS
 // notification. Every choice is a field on the folder node (persisted with the workspace document);
@@ -19,6 +20,8 @@ export function folderStyleItems(d, setField) {
   const prefs = notifyPrefs()
   return [
     { id: 'folder-style', sep: true },
+    // The catalog (game currency art, items, symbols) first; the quick list below stays for the regulars.
+    { id: 'icon:catalog', label: 'Icon catalog…', run: () => openIconPicker({ value: d.icon, title: `Icon for “${d.name || 'folder'}”`, onPick: (icon) => setField(d.id, { icon }) }) },
     { label: 'Icon', children: [
       { id: 'icon:none', label: `${tick(!d.icon)}Default`, run: () => setField(d.id, { icon: undefined }) },
       ...FOLDER_ICONS.map(i => ({ id: `icon:${i}`, label: `${tick(d.icon === i)}${ICON_LABEL[i] || i}`, run: () => setField(d.id, { icon: i }) })),
