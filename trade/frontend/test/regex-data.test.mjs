@@ -101,6 +101,7 @@ test('every file under data/regex is in MANIFEST.json and hashes as recorded, an
 const NO_TRADE_ID = {
   waystone: 5,
   tablet: 6,
+  relic: 11,   // sanctum relic lines GGG's trade site doesn't list
 }
 
 for (const kind of KINDS) {

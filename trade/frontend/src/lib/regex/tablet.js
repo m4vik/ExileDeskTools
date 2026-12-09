@@ -3,7 +3,7 @@
 // line every tablet of that kind prints ("Adds a Mirror of Delirium to a Map") and the token the
 // sync script computed for it with the same uniqueness rule as the mods.
 import { rangeRegex, priceRange } from './number.js'
-import { rarity, wantedTerms, joinTerms } from './terms.js'
+import { rarity, wantedTerms, avoidTerm, joinTerms } from './terms.js'
 
 // "10 uses remaining" / "1 use remaining" is on every tablet and no waystone (including rare
 // waystones named "* Remnant"); the kind anchor when no uses term is.
@@ -15,7 +15,9 @@ export function tabletRegex(s, table) {
     rarity(s.rarity),
     kindTerm(s.type, table.kinds || []),
     uses,
+    ...wantedTerms(s.must, 'all', table, s.round10),
     ...wantedTerms(s.want, s.wantMode, table, s.round10),
+    avoidTerm(s.avoid, table),
     s.price?.on ? priceRange(s.price.min, s.price.max, s.price.currency) : null,
     s.append || null,
   ], ANCHOR, !!uses)

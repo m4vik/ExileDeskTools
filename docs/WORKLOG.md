@@ -147,3 +147,49 @@ DATA_DIR=$TEMP/trade-data-fresh ... run_desktop.py      # empty-folder live chec
 node $TEMP/drive/cdp.mjs 9224 "<Trading → Mods>" ; node $TEMP/drive/cap.mjs 9224 mods-built.png 1400 900
 git add -A && git commit && git push
 ```
+
+## Step 11 — one regex tool: Exile Desk's Atlas / Trade merged into Trade's Trading → Regex
+
+Trade's Regex layout stays as it was: kind tiles, settings on the left (tier, revives, rarity,
+corrupted/uncorrupted, yields, price) and Trade's way of writing the string (shortest unique tokens,
+minimum rolls). From Exile Desk's Atlas it gains:
+- **Must have (BIS)**, a third mod column: every mod there is its own required term in the string and
+  its own stat group in the trade search, whatever Include's Any/All is set to. A mod sits in only one
+  of Must have / Include / Exclude.
+- **Exclude on tablets** (the Atlas had it; Trade's Regex only had it on waystones).
+- **Relics** (Trial of the Sekhemas) as a third kind: `data/regex/pools/relic.txt` (the 36 relic mods
+  from `src/poe2Catalog.json`) built by Trade's own `scripts/sync-regex-data.mjs` into `relic.json`
+  (Trade-style tokens; 25 of 36 mods have sanctum trade ids), its string generator
+  (`lib/regex/relic.js`) and a `sanctum.relic` trade search. Relic themes in the grouped list (Honour,
+  Sacred Water, Keys/rooms/relics, Monsters and bosses, Survival); no prefix/suffix filter for relics.
+- **Presets** (`lib/regex/presets.js`): the Atlas quick starts (waystones: no curses, no extra chaos,
+  no −max res; tablets: waystone drops, item rarity, farming any of three; plus relic Honour / Sacred
+  Water) and the 7 ready-made T15/T16 waystone searches (tier, drop chance, yields), under "Ready-made
+  searches". Monster effectiveness / monster rarity now also go into the waystone trade search
+  (they were only in the string).
+- Exile Desk (`src/tradePage.tsx`): the main window no longer shows "Atlas / Trade" (the docked Trade
+  has it); the in-game overlay keeps it, because Trade can't dock there. Exile Desk's regex library
+  builder (Vendors, Custom text, the in-game regex hotkeys) is a different tool and is unchanged.
+
+Files: `trade/frontend/src/lib/regex/{defaults,trade,waystone,tablet,index,atlas}.js`, new `relic.js`,
+`presets.js`; `components/RegexView.jsx`, `components/ModPicker.jsx`, `styles.css`;
+`data/regex/{pools/relic.txt,relic.json,MANIFEST.json}` (waystone/tablet tables byte-identical after the
+rebuild); tests `test/regex-merge.test.mjs` (new, 5) and the kind lists in `regex-settings`,
+`regex-generators`, `regex-data` (relic: 11 rows without a trade id).
+
+Verified: frontend `node --test` 756 pass / 9 fail (the same 9 as before), vitest 200/200, lint OK,
+build OK; root `npx tsc --noEmit`, `npm test` 318/0. Live (Electron + backend over CDP, screenshots):
+three columns on waystones; "No curses" put the three curse mods in Exclude (`"!We|h En|hai"`); the
+T16 ready-made search gave `"r 16\)" … "p c.*[1-9]..%" "r rar.*([8-9].|\d..)%"`; relics: Honour preset
+filled Include with 9 mods; tablets render. The first relic try blanked the page (the rarity block read
+a setting relics don't have); fixed and rechecked.
+
+Commands:
+
+```
+node scripts/sync-regex-data.mjs                       # in trade/frontend; cmp'd waystone/tablet.json before/after
+cd trade/frontend && node --test test/regex-*.test.mjs && node --test test/*.mjs && npx vitest run && npm run lint:style && npm run build
+npx tsc --noEmit && npm test                           # root
+trade backend on 8210 + Electron --remote-debugging-port=9224; node $TEMP/drive/cdp.mjs 9224 "<clicks>"; node $TEMP/drive/cap.mjs …
+git add -A && git commit && git push
+```

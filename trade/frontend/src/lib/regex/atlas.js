@@ -52,6 +52,10 @@ const MECHANICS = [
 /** The theme a mod is listed under. */
 export function themeOf(kind, mod) {
   const text = String(mod.text)
+  if (kind === 'relic') {
+    for (const [name, re] of RELIC_THEMES) if (re.test(text)) return name
+    return 'Survival'
+  }
   if (kind === 'tablet') {
     for (const [name, re] of MECHANICS) if (re.test(text)) return name
     return LOOT.test(text) ? 'Loot and rewards' : 'Monsters and experience'
@@ -64,7 +68,14 @@ export function themeOf(kind, mod) {
   return 'Monster damage'
 }
 
-export const THEME_ORDER = ['Loot and rewards', 'Monsters and experience', ...MECHANICS.map(([name]) => name),
+const RELIC_THEMES = [
+  ['Honour', /honour/i],
+  ['Sacred Water', /sacred water/i],
+  ['Keys, rooms and relics', /keys?|rooms?|relics|merchant|trial map|floor/i],
+  ['Monsters and bosses', /monsters|bosses|traps/i],
+]
+
+export const THEME_ORDER = [...RELIC_THEMES.map(([name]) => name), 'Survival', 'Loot and rewards', 'Monsters and experience', ...MECHANICS.map(([name]) => name),
   'Monster damage', 'Monster durability', 'Curses and ground', 'Weaken the player']
 
 /** The atlas annotation for every mod of a table: Map id → { side, name, theme }. */

@@ -1204,7 +1204,7 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 .rx-result details.adv { margin: 0; }
 .rx-options { display: flex; gap: 8px 20px; align-items: center; flex-wrap: wrap; padding-top: 4px; }
 .rx-options .field { margin: 0; flex: 1 1 240px; }
-.rx-body { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; align-items: start; }
+.rx-body { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 980px) { .rx-body { grid-template-columns: 1fr; } }
 .rx-side { padding: 6px 16px 14px; }
 .rx-section { padding: 10px 0 12px; }
@@ -1217,7 +1217,7 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 .rx-num input { font-variant-numeric: tabular-nums; }
 .rx-toggles { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 2px 0; }
 .rx-toggles.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-.rx-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+.rx-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; }
 .rx-picker { display: grid; gap: 8px; padding: 12px 14px 14px; }
 .rx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
 .rx-head .settings-sub { margin: 0; }
@@ -1467,3 +1467,11 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 .ip-cell:focus-visible { outline: 2px solid rgba(var(--accent-rgb),.6); outline-offset: 1px; }
 .ip-cell.on { border-color: rgba(var(--accent-rgb),.6); background: rgba(var(--accent-rgb),.12); color: var(--gold); }
 .ip-cell img { object-fit: contain; }
+
+/* Regex presets (Exile Desk's Atlas quick starts and ready-made searches) */
+.rx-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.rx-presets.col { flex-direction: column; align-items: stretch; }
+.rx-presets .chip { padding: 5px 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink);
+  font: inherit; font-size: 12px; text-align: left; cursor: pointer; transition: border-color .15s var(--ease), background .15s var(--ease); }
+.rx-presets .chip:hover { background: var(--panel-hi); border-color: rgba(var(--accent-rgb),.45); }
+.rx-presets .chip:focus-visible { outline: 2px solid rgba(var(--accent-rgb),.6); outline-offset: 1px; }

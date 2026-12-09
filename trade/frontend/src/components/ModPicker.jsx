@@ -15,7 +15,7 @@ import { THEME_ORDER } from '../lib/regex/atlas.js'
 // marked with the side it rolls on.
 const SIDES = [['all', 'All'], ['Prefix', 'Prefixes'], ['Suffix', 'Suffixes']]
 
-function ModPicker({ mods, selected, hide, onToggle, onMin, header, children, cmd, atlas }) {
+function ModPicker({ mods, selected, hide, onToggle, onMin, header, children, cmd, atlas, title }) {
   const [filter, setFilter] = useState('')
   const [side, setSide] = useState('all')
   const filterKey = norm(filter)
@@ -45,6 +45,8 @@ function ModPicker({ mods, selected, hide, onToggle, onMin, header, children, cm
     const themed = [...byTheme.entries()].sort((a, b) => rank(a[0]) - rank(b[0]))
     return [...(picked.length ? [['Selected', picked]] : []), ...themed]
   }, [atlas, shown, order])
+  // Relics have no prefix/suffix sides: no side filter for a list without any.
+  const hasSides = useMemo(() => !!atlas && [...atlas.values()].some(a => a.side), [atlas])
   const minOf = (id) => (selected instanceof Map ? selected.get(id) : 0) || ''
   const row = (m) => {
     const on = selected.has(m.id)
@@ -64,10 +66,10 @@ function ModPicker({ mods, selected, hide, onToggle, onMin, header, children, cm
   }
   return (
     <div className={`rx-picker rx-surface ${atlas ? 'atlas' : ''}`}>
-      <div className="rx-head"><span className="settings-sub">{header}</span>{children}</div>
+      <div className="rx-head"><span className="settings-sub" title={title}>{header}</span>{children}</div>
       <div className="rx-filter-row">
         <input className="ws-filter-input" data-cmd={cmd} value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filter modifiers" spellCheck={false} />
-        {atlas && <Seg value={side} options={SIDES} onChange={setSide} title="Which side of the item the mod rolls on" />}
+        {hasSides && <Seg value={side} options={SIDES} onChange={setSide} title="Which side of the item the mod rolls on" />}
       </div>
       <div className="rx-list" role="listbox" tabIndex={-1} aria-multiselectable="true" aria-label={header} onMouseLeave={() => setOrder(snapshot())}>
         {groups

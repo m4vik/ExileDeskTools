@@ -13,7 +13,7 @@ test('merge of nothing is the defaults, and never the same object', () => {
   assert.notEqual(m.waystone, defaults.waystone)
   assert.deepEqual(merge(null).tablet, defaults.tablet)
   assert.deepEqual(merge('junk').waystone, defaults.waystone)
-  assert.deepEqual(KINDS, ['waystone', 'tablet'])
+  assert.deepEqual(KINDS, ['waystone', 'tablet', 'relic'])
 })
 
 test('a partial blob keeps what it has and fills the rest', () => {

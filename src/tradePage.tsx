@@ -1,5 +1,6 @@
-// Trade page: ExileDesk Trade (the Electron trading desk) docked into Exile Desk, plus the two Market
-// tools that stay ours — the Atlas / Trade mod picker and the trade journal.
+// Trade page: ExileDesk Trade (the Electron trading desk) docked into Exile Desk, plus the trade journal.
+// The Atlas / Trade mod picker now lives in ExileDesk Trade (Trading → Regex: waystones, tablets, relics,
+// Must have / Include / Exclude, the Atlas presets). The in-game overlay, where Trade can't dock, keeps it.
 //
 // The docked window is a separate process placed over `.trade-dock` (src-tauri/src/trade_app.rs).
 // It is a native child window, so it sits above the page: whenever the dock isn't what the user
@@ -39,12 +40,14 @@ function storedPinned(): boolean {
 
 /** docked=false in the in-game overlay window: ExileDesk Trade docks into the main window only. */
 export function TradePage({league, docked = true}: {league: string; docked?: boolean}) {
-  const [view, setView] = useState<View>(storedView);
+  const [stored, setView] = useState<View>(storedView);
+  // A main window that last showed Atlas / Trade opens on the docked desk (Trading → Regex has it).
+  const view: View = stored === 'atlas' && docked ? 'desk' : stored;
   useEffect(() => { try { localStorage.setItem(VIEW_KEY, view); } catch { /* ignore */ } }, [view]);
 
   return <div className="trade-page">
     <nav className="ui-segmented trade-views" aria-label="Trade views">
-      {views.map(item => <button key={item.id} type="button" aria-pressed={view === item.id} onClick={() => setView(item.id)}>
+      {views.filter(item => item.id !== 'atlas' || !docked).map(item => <button key={item.id} type="button" aria-pressed={view === item.id} onClick={() => setView(item.id)}>
         <CurrencyIcon id={item.icon} size={18}/><span>{item.name}</span>
       </button>)}
     </nav>

@@ -35,7 +35,7 @@ const TT = { mods, kinds }
 
 test('the limit is the game search box; the kinds are the two tabs', () => {
   assert.equal(LIMIT, 250)
-  assert.deepEqual(KINDS, ['waystone', 'tablet'])
+  assert.deepEqual(KINDS, ['waystone', 'tablet', 'relic'])
 })
 
 test('rarity term', () => {

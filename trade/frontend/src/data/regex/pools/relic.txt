@@ -1,0 +1,39 @@
+// The modifiers that roll on a Trial of the Sekhemas relic, one per line, as the game prints them with
+// # where the number goes (from Exile Desk's Atlas catalog, src/poe2Catalog.json). Input of
+// frontend/scripts/sync-regex-data.mjs, like waystone.txt and tablet.txt.
+# additional Rooms are revealed on the Trial Map
+#% chance for each of your Keys to upgrade on completing a Floor
+#% chance if you were to lose all your Honour to have # Honour instead
+#% chance to Avoid gaining an Affliction
+#% increased Defences
+#% increased Honour restored
+#% increased Movement Speed
+#% increased maximum Honour
+#% increased maximum Life
+#% increased quantity of Keys dropped by Monsters
+#% increased quantity of Relics dropped by Monsters
+#% reduced Merchant Prices
+#% reduced Slowing Potency of Debuffs on You
++#% to Honour Resistance
++#% to Maximum Honour Resistance
++# metres to Dodge Roll distance
+An additional Room is revealed on the Trial Map
+Bosses deal #% reduced Damage
+Bosses take #% increased Damage
+Fountains have #% chance to grant double Sacred Water
+Gain # Sacred Water at the start of the Trial
+Gain # Sacred Water when you complete a Room
+Hits against you have #% reduced Critical Damage Bonus
+Monsters deal #% reduced Damage
+Monsters have #% chance to drop double Sacred Water
+Monsters have #% reduced Attack, Cast and Movement Speed
+Monsters take #% increased Damage
+Rare Monsters deal #% reduced Damage
+Rare Monsters take #% increased Damage
+Restore # Honour on killing a Boss
+Restore # Honour on picking up a Key
+Restore # Honour on room completion
+Restore # Honour on venerating a Maraketh Shrine
+The Merchant has an additional Choice
+Traps deal #% reduced Damage
+When you gain a Key #% chance to gain another

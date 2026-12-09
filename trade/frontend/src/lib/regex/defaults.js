@@ -4,7 +4,7 @@
 
 export const LIMIT = 250   // the in-game search box
 
-export const KINDS = ['waystone', 'tablet']
+export const KINDS = ['waystone', 'tablet', 'relic']
 
 const price = () => ({ on: false, trade: false, min: 0, max: 999, currency: 'exalted' })
 const rarity = () => ({ normal: false, magic: false, rare: false })
@@ -18,6 +18,7 @@ export const defaults = Object.freeze({
     itemRarity: 0, dropChance: 0, monsterEffect: 0, monsterRarity: 0, packSize: 0,   // 0 = any
     round10: false,
     wantMode: 'any',           // 'any' | 'all'
+    must: [],                  // [{ id, min }]  must-have (BIS): every one required, whatever wantMode
     want: [],                  // [{ id, min }]  min 0 = no number
     avoid: [],                 // [id]
     price: price(),
@@ -30,7 +31,19 @@ export const defaults = Object.freeze({
     uses: 0,                   // 0 = any, else the minimum uses remaining (1..18)
     round10: false,
     wantMode: 'any',
+    must: [],
     want: [],
+    avoid: [],
+    price: price(),
+    append: '',
+  }),
+  // Trial of the Sekhemas relics (pools/relic.txt, from Exile Desk's Atlas catalog).
+  relic: Object.freeze({
+    round10: false,
+    wantMode: 'any',
+    must: [],
+    want: [],
+    avoid: [],
     price: price(),
     append: '',
   }),

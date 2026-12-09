@@ -12,6 +12,7 @@ export function waystoneRegex(s, table) {
     rarity(s.rarity),
     tier,
     revivesTerm(s.revives),
+    ...wantedTerms(s.must, 'all', table, s.round10),
     ...wantedTerms(s.want, s.wantMode, table, s.round10),
     avoidTerm(s.avoid, table),
     stateTerm(s.state),

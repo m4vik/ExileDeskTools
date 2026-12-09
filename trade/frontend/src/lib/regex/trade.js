@@ -8,6 +8,9 @@ import { normalizePrice } from './number.js'
 export const INSTANT_BUYOUT = { option: 'securable' }
 const DELIRIOUS = 'enchant.stat_1715784068'
 const USES = 'pseudo.pseudo_number_of_uses_remaining'
+// The waystone yield lines the map_filters block has no field for (ids from Exile Desk's ready-made searches).
+const MONSTER_EFFECT = 'explicit.stat_2065500219'
+const MONSTER_RARITY = 'explicit.stat_4142653832'
 
 const minOf = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? { min: n } : undefined }
 
@@ -58,9 +61,15 @@ export function baseQuery(typeFilters, stats, price, extraFilters = {}) {
   return q
 }
 
+// Must-have (BIS) mods: one group each, every one required, whatever the Include mode.
+const mustGroups = (must, table) => wantGroups(must, 'all', table)
+
 export function waystoneQuery(s, table) {
-  const stats = [...wantGroups(s.want, s.wantMode, table), ...avoidGroup(s.avoid, table)]
+  const stats = [...mustGroups(s.must, table), ...wantGroups(s.want, s.wantMode, table), ...avoidGroup(s.avoid, table)]
   if (s.state.delirious) stats.push({ type: 'and', filters: [{ id: DELIRIOUS }] })
+  const effect = minOf(s.monsterEffect), monsterRarity = minOf(s.monsterRarity)
+  if (effect) stats.push({ type: 'and', filters: [{ id: MONSTER_EFFECT, value: effect }] })
+  if (monsterRarity) stats.push({ type: 'and', filters: [{ id: MONSTER_RARITY, value: monsterRarity }] })
 
   const map = {}
   const { min, max } = s.tier
@@ -124,9 +133,15 @@ export function tabletQuery(s, table) {
   const picked = kinds.filter(k => s.type[k.key])
   const rarity = rarityFilter(s.rarity)
   // Always 10 uses remaining, whatever the string asks for (owner, 2026-09-24).
-  const stats = withFullUses(wantGroups(s.want, s.wantMode, table), 10)
+  const stats = withFullUses([...mustGroups(s.must, table), ...wantGroups(s.want, s.wantMode, table), ...avoidGroup(s.avoid, table)], 10)
   const q = baseQuery({ category: { option: 'map.tablet' }, ...(rarity ? { rarity } : {}) }, stats, priceFilter(s.price))
   // The trade site takes one base type; several picked kinds leave the category-only filter.
   if (picked.length === 1) q.query.type = picked[0].base
   return q
+}
+
+// A Trial of the Sekhemas relic: the relic category and the picked mods' sanctum stats.
+export function relicQuery(s, table) {
+  const stats = [...mustGroups(s.must, table), ...wantGroups(s.want, s.wantMode, table), ...avoidGroup(s.avoid, table)]
+  return baseQuery({ category: { option: 'sanctum.relic' } }, stats, priceFilter(s.price))
 }

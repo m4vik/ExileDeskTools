@@ -1,0 +1,458 @@
+{
+  "mods": [
+    {
+      "id": "91a97f05",
+      "text": "# additional Rooms are revealed on the Trial Map",
+      "regex": "oms",
+      "trade": [],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": " "
+      }
+    },
+    {
+      "id": "540df2be",
+      "text": "#% chance for each of your Keys to upgrade on completing a Floor",
+      "regex": "pg",
+      "trade": [
+        "sanctum.stat_2155917449"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "dcea2f7e",
+      "text": "#% chance if you were to lose all your Honour to have # Honour instead",
+      "regex": " if",
+      "trade": [],
+      "num": null
+    },
+    {
+      "id": "9dbcdc3a",
+      "text": "#% chance to Avoid gaining an Affliction",
+      "regex": "Af",
+      "trade": [
+        "sanctum.stat_1960517795"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "7932f6ae",
+      "text": "#% increased Defences",
+      "regex": "Def",
+      "trade": [],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "e3604e30",
+      "text": "#% increased Honour restored",
+      "regex": "d H",
+      "trade": [
+        "sanctum.stat_1583320325"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "9da9c9f0",
+      "text": "#% increased maximum Honour",
+      "regex": "d maximum H",
+      "trade": [
+        "sanctum.stat_3970123360"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "5903e9fb",
+      "text": "#% increased maximum Life",
+      "regex": "Lif",
+      "trade": [
+        "explicit.stat_983749596",
+        "implicit.stat_983749596",
+        "fractured.stat_983749596",
+        "crafted.stat_983749596",
+        "rune.stat_983749596",
+        "desecrated.stat_983749596",
+        "sanctum.stat_1200789871"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "e71a8781",
+      "text": "#% increased Movement Speed",
+      "regex": "ed Mov",
+      "trade": [
+        "explicit.stat_2250533757",
+        "pseudo.pseudo_increased_movement_speed",
+        "implicit.stat_2250533757",
+        "fractured.stat_2250533757",
+        "crafted.stat_2250533757",
+        "enchant.stat_2250533757",
+        "rune.stat_2250533757",
+        "desecrated.stat_2250533757",
+        "sanctum.stat_1416455556"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "0ac5f28f",
+      "text": "#% increased quantity of Keys dropped by Monsters",
+      "regex": "f Ke",
+      "trade": [
+        "sanctum.stat_729354668"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "26780d6f",
+      "text": "#% increased quantity of Relics dropped by Monsters",
+      "regex": "cs",
+      "trade": [
+        "sanctum.stat_1680962389"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "f729a139",
+      "text": "#% reduced Merchant Prices",
+      "regex": "d Me",
+      "trade": [],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "63aed0ac",
+      "text": "#% reduced Slowing Potency of Debuffs on You",
+      "regex": "fs",
+      "trade": [],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "72e4db83",
+      "text": "+# metres to Dodge Roll distance",
+      "regex": "met",
+      "trade": [],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": " "
+      }
+    },
+    {
+      "id": "83175215",
+      "text": "+#% to Honour Resistance",
+      "regex": "o Ho",
+      "trade": [
+        "sanctum.stat_2287831219"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "828769d3",
+      "text": "+#% to Maximum Honour Resistance",
+      "regex": "o M",
+      "trade": [
+        "sanctum.stat_3096543632"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "e0b9137e",
+      "text": "An additional Room is revealed on the Trial Map",
+      "regex": "^An ",
+      "trade": [
+        "sanctum.stat_386901949"
+      ],
+      "num": null
+    },
+    {
+      "id": "dfad44b1",
+      "text": "Bosses deal #% reduced Damage",
+      "regex": "es d",
+      "trade": [],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "b2c6be4e",
+      "text": "Bosses take #% increased Damage",
+      "regex": "es ta",
+      "trade": [
+        "sanctum.stat_3226329527"
+      ],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "0450285b",
+      "text": "Fountains have #% chance to grant double Sacred Water",
+      "regex": "^Fou",
+      "trade": [
+        "sanctum.stat_2363402715"
+      ],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "a50037c2",
+      "text": "Gain # Sacred Water at the start of the Trial",
+      "regex": "at ",
+      "trade": [
+        "sanctum.stat_2393318075"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": " "
+      }
+    },
+    {
+      "id": "f6ed94fa",
+      "text": "Gain # Sacred Water when you complete a Room",
+      "regex": " wh",
+      "trade": [
+        "sanctum.stat_4057192895"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": " "
+      }
+    },
+    {
+      "id": "0b7745ca",
+      "text": "Hits against you have #% reduced Critical Damage Bonus",
+      "regex": "nu",
+      "trade": [
+        "explicit.stat_3855016469",
+        "implicit.stat_3855016469",
+        "fractured.stat_3855016469",
+        "crafted.stat_3855016469",
+        "rune.stat_3855016469",
+        "desecrated.stat_3855016469",
+        "sanctum.stat_2948404493"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "3927074b",
+      "text": "Monsters deal #% reduced Damage",
+      "regex": "^Monsters d",
+      "trade": [],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "ddcd626e",
+      "text": "Monsters have #% chance to drop double Sacred Water",
+      "regex": "o dr",
+      "trade": [
+        "sanctum.stat_231205265"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "5eae4c36",
+      "text": "Monsters have #% reduced Attack, Cast and Movement Speed",
+      "regex": "k,",
+      "trade": [],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "0f7fcbcc",
+      "text": "Monsters take #% increased Damage",
+      "regex": "^Monsters t",
+      "trade": [
+        "sanctum.stat_3114474137"
+      ],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "4d8335ad",
+      "text": "Rare Monsters deal #% reduced Damage",
+      "regex": " Monsters d",
+      "trade": [],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "18bfb9ca",
+      "text": "Rare Monsters take #% increased Damage",
+      "regex": " Monsters t",
+      "trade": [
+        "sanctum.stat_408585189"
+      ],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "320d273a",
+      "text": "Restore # Honour on killing a Boss",
+      "regex": "n k",
+      "trade": [
+        "sanctum.stat_3865020351"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": " "
+      }
+    },
+    {
+      "id": "3d937a12",
+      "text": "Restore # Honour on picking up a Key",
+      "regex": " pi",
+      "trade": [
+        "sanctum.stat_521869848"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": " "
+      }
+    },
+    {
+      "id": "24864b49",
+      "text": "Restore # Honour on room completion",
+      "regex": "on r",
+      "trade": [
+        "sanctum.stat_2114314842"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": " "
+      }
+    },
+    {
+      "id": "aee7666e",
+      "text": "Restore # Honour on venerating a Maraketh Shrine",
+      "regex": "ara",
+      "trade": [
+        "sanctum.stat_2492340460"
+      ],
+      "num": {
+        "side": "after",
+        "gap": true,
+        "after": " "
+      }
+    },
+    {
+      "id": "3d6dcea3",
+      "text": "The Merchant has an additional Choice",
+      "regex": "^The",
+      "trade": [
+        "sanctum.stat_290775436"
+      ],
+      "num": null
+    },
+    {
+      "id": "93340a7c",
+      "text": "Traps deal #% reduced Damage",
+      "regex": "ps ",
+      "trade": [],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    },
+    {
+      "id": "5899db36",
+      "text": "When you gain a Key #% chance to gain another",
+      "regex": "^Wh",
+      "trade": [
+        "sanctum.stat_3170238729"
+      ],
+      "num": {
+        "side": "before",
+        "gap": true,
+        "after": "%"
+      }
+    }
+  ]
+}
