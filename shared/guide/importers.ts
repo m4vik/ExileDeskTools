@@ -46,6 +46,11 @@ export function fromNative(raw: Record<string, unknown>): ImportResult {
     })).filter(b => b.text) : undefined,
     vendorRegex: regexList(raw.vendorRegex),
     bosses: Array.isArray(raw.bosses) ? raw.bosses.filter(isRecord).map(b => ({boss: str(b.boss), zone: str(b.zone) || undefined, text: str(b.text)})).filter(b => b.boss && b.text) : undefined,
+    gemsByLevel: Array.isArray(raw.gemsByLevel) ? raw.gemsByLevel.filter(isRecord).flatMap(entry => {
+      const level = num(entry.level);
+      const gems = strings(entry.gems);
+      return level !== undefined && Number.isInteger(level) && level > 0 && gems.length ? [{level, gems}] : [];
+    }) : undefined,
     loadouts: loadouts(raw.loadouts),
     gemPlan: gemPlan(raw.gemPlan),
   }};

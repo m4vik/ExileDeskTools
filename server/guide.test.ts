@@ -113,3 +113,11 @@ test('Shipped guide data is well formed', async () => {
   assert.deepEqual([...missing], []);
   assert.ok(zoneHints({zone: 'G1_2', route}).some(h => h.kind === 'step'), 'area id finds Clearfell');
 });
+
+test('native build imports retain per-level gems for the guide reader', () => {
+  const result = importBuild(JSON.stringify({format: BUILD_FORMAT, name: 'Leveling gems', gemsByLevel: [
+    {level: 7, gems: ['Spark', ' Frost Bomb ']}, {level: 'bad', gems: ['Unexpected']}, {level: 9, gems: []},
+  ]}));
+  assert.ok(result.ok);
+  assert.deepEqual(result.build.gemsByLevel, [{level: 7, gems: ['Spark', 'Frost Bomb']}]);
+});

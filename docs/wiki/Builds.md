@@ -1,13 +1,12 @@
 # Builds
 
-![The Builds page with the active build and packs.](img/page-builds.png)
-
 The Builds tab picks the build the info bars and the campaign use, and imports new ones.
 
-## Active build
+## Reading a build
 
-- Pick a build with **Use**. Its gems, regex, breakpoints and notes then show in the info bars under
-  the generic route.
+- Search the build library by name, class, ascendancy or author. Select a card to preview the guide. Its overview includes the source patch, author and source link when supplied.
+- Choose **Skills & gear** to inspect a loadout and its linked supports. Switch variants to see equipment for another stage. **Progression & notes** includes the act selector, breakpoints, zone notes, gem schedule, boss notes and vendor regex supplied by the guide.
+- **Use for leveling** applies the selected guide to the campaign and info bars. Its gems, regex, breakpoints and notes appear under the generic route. Browsing another card keeps the active build in place.
 - **Generic only** shows the campaign hints with no build-specific gems or tips.
 - Built-in builds are listed first; your imported builds follow.
 
@@ -31,7 +30,7 @@ A pack adds campaign hints for every build, and/or whole builds.
 1. **Copy AI prompt**, paste it into ChatGPT or Claude with the guide's text (gems per act, vendor regex,
    gear breakpoints) and ask for an `exile-desk-pack` file.
 2. Save the answer as a `.json` file and **Open a JSON file**. Fix any error it points at; warnings import.
-3. **Use** the new build. From the next zone, the info bars show its gems and notes under the route, and
+3. Select the new build and click **Use for leveling**. From the next zone, the info bars show its gems and notes under the route, and
    the [Library](Library.md) is the place for its vendor regex.
 
 ## Making a build

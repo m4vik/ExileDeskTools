@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {BuildGear, BuildLoadout, BuildSkill} from '../shared/guide/schema';
+import {GemArt} from './gemChip';
 import {ItemIcon} from './ui/components';
 import './buildsPage.css';
 
@@ -12,16 +13,17 @@ const WEAPON_TAG: Record<string, string> = {'1': 'Weapon 1', '2': 'Weapon 2', bo
 export function BuildLoadoutView({loadouts}: {loadouts: BuildLoadout[]}) {
   const [index, setIndex] = useState(0);
   const current = loadouts[Math.min(index, loadouts.length - 1)];
-  return <section className="loadout" aria-label="Loadout">
+  if (!current) return null;
+  return <div className="loadout" aria-label="Loadout">
     <div className="loadout-head">
-      <h3>Loadout</h3>
+      <h3>Loadout{loadouts.length === 1 && current.label && <small> · {current.label}</small>}</h3>
       {loadouts.length > 1 && <div className="ui-segmented" role="group" aria-label="Variant">
-        {loadouts.map((variant, i) => <button key={variant.label} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>{variant.label}</button>)}
+        {loadouts.map((variant, i) => <button key={variant.label + i} type="button" aria-pressed={current === variant} onClick={() => setIndex(i)}>{variant.label}</button>)}
       </div>}
     </div>
     <SkillLinks skills={current.skills}/>
     <GearGrid gear={current.gear}/>
-  </section>;
+  </div>;
 }
 
 function SkillLinks({skills}: {skills: BuildSkill[]}) {
@@ -29,7 +31,7 @@ function SkillLinks({skills}: {skills: BuildSkill[]}) {
   return <div className="skill-list">
     <h4>Skills</h4>
     {skills.map((skill, i) => <div key={skill.gem + i} className="skill-row">
-      <span className="skill-main">{skill.gem}</span>
+      <span className="skill-main"><GemArt name={skill.gem} size={22}/>{skill.gem}</span>
       {skill.supports.length > 0 && <span className="skill-links">
         {skill.supports.map((support, j) => <span key={support + j} className="skill-support">{support}</span>)}
       </span>}
