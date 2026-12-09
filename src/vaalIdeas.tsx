@@ -65,7 +65,7 @@ export function FlipIdeasList({embedded = false}: {embedded?: boolean}) {
           </span>
         </button>;
       })}
-      {ideas && <p className="vsi-note">GGG archive{hours !== null ? ` · ${hours === 0 ? 'this hour' : `${hours} h ago`}` : ''} · check live with <kbd>Alt</kbd>+<kbd>R</kbd>{embedded ? '' : ' · click to fill the flip row'}</p>}
+      {ideas && <p className="vsi-note">ExileDesk Trade{hours !== null ? ` · ${hours === 0 ? 'this hour' : `${hours} h ago`}` : ''} · check live with <kbd>Alt</kbd>+<kbd>R</kbd>{embedded ? '' : ' · click to fill the flip row'}</p>}
     </div>
   </>;
 }

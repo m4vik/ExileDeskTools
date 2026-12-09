@@ -42,3 +42,24 @@ export function MarketServerSwitch() {
     {error && <p role="alert">{error}</p>}
   </div>;
 }
+
+/** Settings → ExileDesk Trade: start it in the background with Exile Desk (its backend feeds the prices). */
+export function TradeAutostartSwitch() {
+  const [on, setOn] = useState<boolean>();
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!isTauri()) return;
+    void call<boolean>('trade_autostart', {}).then(setOn).catch(issue => setError(String(issue)));
+  }, []);
+  async function toggle() {
+    setError('');
+    try { setOn(await call<boolean>('trade_autostart', {enabled: !on})); } catch (issue) { setError(String(issue)); }
+  }
+  if (!isTauri() || on === undefined) return error ? <p role="alert">{error}</p> : null;
+  return <div className="market-server-bar">
+    <span className="market-server-dot" aria-hidden="true" data-off={on ? undefined : ''}/>
+    <span>{on ? 'Starts with Exile Desk' : 'Starts when you open the Trade page'}</span>
+    <button type="button" onClick={() => void toggle()}>{on ? 'Turn off' : 'Turn on'}</button>
+    {error && <p role="alert">{error}</p>}
+  </div>;
+}

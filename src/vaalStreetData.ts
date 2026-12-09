@@ -14,11 +14,12 @@ export const MARKET_LAST_KEY = 'vaal-street-market-last';
 /** Why the market service did not answer, in words the player can act on. */
 export function marketProblem(error: unknown, ratesBelow = true): string {
   const text = String(error);
-  if (/HTTP 404/.test(text)) return "The market server doesn't have this data. Restart it: Turn off, then Turn on, on the Market tab.";
+  if (/HTTP 503/.test(text)) return 'ExileDesk Trade is not running, and its market data feeds these prices. Open the Trade page to start it' + (ratesBelow ? ', or type the rates below.' : '.');
+  if (/HTTP 404/.test(text)) return "The market server doesn't have this data. Restart it: Turn off, then Turn on, in Settings → Market server.";
   if (/HTTP 401|HTTP 403/.test(text)) return 'The market service refused the request. Check the connection token in Settings.';
   if (/HTTP \d+/.test(text)) return `The market service answered with an error (${text.match(/HTTP \d+/)?.[0]}).`;
-  if (/abort|timeout/i.test(text)) return 'The market service did not answer in time. It may still be loading the archive.';
-  return 'The market service is not running. Turn it on on the Market tab' + (ratesBelow ? ', or type the rates below.' : '.');
+  if (/abort|timeout/i.test(text)) return 'The market service did not answer in time. ExileDesk Trade may still be starting.';
+  return 'The market service is not running. Turn it on in Settings → Market server' + (ratesBelow ? ', or type the rates below.' : '.');
 }
 
 /** The league answered, but the archive has nothing for it (ended or not loaded yet). */
@@ -74,7 +75,7 @@ export function useVsRates(): VsRatesState {
           setProblem('');
         } else {
           setMarket(null);
-          setProblem(`No Chaos / Divine prices for ${used} yet. Load the GGG archive on the Market tab, or type the rates below.`);
+          setProblem(`No Chaos / Divine prices for ${used} yet. ExileDesk Trade is still collecting this league; or type the rates below.`);
         }
       })
       .catch(error => {
@@ -118,7 +119,7 @@ export function useFlipIdeas(quote: VsCurrency): IdeasState {
       .then(({body}) => {
         if (!live) return;
         setIdeas(body);
-        setProblem(body.latest ? '' : 'The market archive is empty. Load it on the Market tab.');
+        setProblem(body.latest ? '' : 'ExileDesk Trade has no exchange history for this league yet. It fills in as it collects.');
       })
       .catch(error => {
         if (live) setProblem(marketProblem(error, false));

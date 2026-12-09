@@ -954,6 +954,43 @@ async def market_spreads(hours: int = 24, min_hours: int = 3):
     )
 
 
+@app.get("/api/exiledesk/prices")
+async def exiledesk_prices():
+    """Exile Desk feed (exiledesk_feed.py): every currency's value in Exalted with its GGG ids."""
+    from . import exiledesk_feed
+
+    s = get_settings()
+    g = await run_in_threadpool(arbitrage.cached_graph)
+    values = await run_in_threadpool(g.values)
+    rows = exiledesk_feed.prices_from_values(values, s["reference"], registry.metas, registry.name)
+    return {"league": s["league"], "prices": rows}
+
+
+@app.get("/api/exiledesk/trend")
+async def exiledesk_trend(ids: str = ""):
+    """Exile Desk feed: per currency id, (price an hour ago) / (price now) in Exalted."""
+    from . import exiledesk_feed
+
+    wanted = [i for i in dict.fromkeys(x.strip() for x in ids.split(",")) if i][:24]
+    g = await run_in_threadpool(arbitrage.cached_graph)
+    league = get_settings()["league"]
+    moves = await run_in_threadpool(exiledesk_feed.trend, g, wanted, league)
+    return {"league": league, "moves": moves}
+
+
+@app.get("/api/exiledesk/series")
+async def exiledesk_series(quote: str = "chaos", hours: int = 168):
+    """Exile Desk feed: hourly units/amount of every item traded directly against `quote`."""
+    from . import exiledesk_feed
+
+    metas = registry.metas(quote)
+    if not metas:
+        raise HTTPException(400, "unknown quote currency")
+    league = get_settings()["league"]
+    out = await run_in_threadpool(exiledesk_feed.series, league, metas, max(1, min(hours, 24 * 14)))
+    return {"league": league, "quote": quote, "quote_metas": metas, **out}
+
+
 @app.get("/api/exchange/ratio")
 def exchange_ratio(rate: float, max_qty: int = 100, side: str = "any"):
     """Whole amounts closest to `rate` (get per give) — the in-game exchange takes integers only."""

@@ -32,7 +32,7 @@ import {regexCategoryCommands} from '../shared/regexLibrary';
 import {sameRoute} from './reference';
 import {UiIcon} from './ui/icons';
 import {Card} from './ui/components';
-import {MarketServerSwitch} from './marketServer';
+import {MarketServerSwitch, TradeAutostartSwitch} from './marketServer';
 import './style.css';
 import './overlay.css';
 
@@ -689,7 +689,12 @@ function App() {
                 })}>Save connection</button>
               </Card>
 
-              <Card title="League" sub="Used by the market, price check, crafting and overlay">
+              <Card title="ExileDesk Trade" sub="Market data for the info bars, Vaal Street and flip ideas"
+                help={<p>Exchange rates, trends and flip ideas come from ExileDesk Trade's market service. Started with Exile Desk it keeps them current and the Trade page opens instantly; turned off, prices appear once you open the Trade page.</p>}>
+                <TradeAutostartSwitch/>
+              </Card>
+
+              <Card title="League" sub="Shared with ExileDesk Trade: used by the market, price check, crafting and overlay">
                 <label>App league<select value={league} onChange={e => {const next = e.target.value; setLeague(next); guard(() => setManualLeague(next));}}>
                   {[...new Set([league, ...leagueOptions])].filter(Boolean).map(name => <option key={name}>{name}</option>)}
                 </select></label>

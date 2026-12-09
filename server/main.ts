@@ -1,14 +1,14 @@
-import {historicalStarts, investmentHistoryQueue, investmentQuotes, type InvestmentQuote, type MarketServerStatus} from '../shared/investments.ts';
+import {investmentQuotes} from '../shared/investments.ts';
 import defaultLeagues from '../shared/trade2Leagues.json' with {type: 'json'};
 import {pickActiveLeague, summarizeTradeListings, TradeRateLimiter, type TradeListing} from '../shared/tradeRateLimit.ts';
 import Fastify from 'fastify';
 import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {timingSafeEqual} from 'node:crypto';
-import {Archive,type Digest} from './store.ts';
-import {BAR_TARGETS,cleanBarPins,exchangeCatalog,marketBarFromPairs,pinnedBarItems,ratesFromItems,type BarItem} from '../shared/marketBar.ts';
+import {Archive} from './store.ts';
 import {archiveDays,rankLongIdeas,rankShortIdeas,type FlipIdeas} from '../shared/flipIdeas.ts';
 import {parsePoe2dbItem,poe2dbUrl,type ItemInfo} from '../shared/itemInfo.ts';
+import {barFromTrade,barTradeIds,exchangeItemsFromTrade,leagueIds,type TradePrice,type TradeSeries} from '../shared/tradeFeed.ts';
 const root=process.env.DATA_DIR??'market-data'; mkdirSync(root,{recursive:true});
 // Per-request info logging wrote a line to market.log for every UI poll; keep warnings only.
 const store=new Archive(join(root,'market.sqlite'));const api=Fastify({logger:{level:process.env.MARKET_LOG_LEVEL??'warn'}});
@@ -40,70 +40,31 @@ async function upstream(url:string,etag?:string,init?:RequestInit){
   if(res.status===429){const retry=res.headers.get('retry-after')??'300';const end=/^\d+$/.test(retry)?Date.now()+Number(retry)*1000:Date.parse(retry);blockedUntil.set(site,Number.isFinite(end)?end:Date.now()+300000);}
   if(res.status!==304&&!res.ok)throw Error('Source: HTTP '+res.status);return res;
 }
-// GGG hourly archive: ~80 KB gzip / ~1.4 MB JSON per hour, ~35 ms to ingest. Requests are made one
-// at a time with a pause between them so the server never bursts while the game is running.
-const ARCHIVE = 'https://web.poecdn.com/api/currency-exchange/poe2/';
-const archiveGapMs = Number(process.env.MARKET_ARCHIVE_GAP_MS ?? 3000);
-const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms).unref());
-// Ordered so every day of every tracked league gets 3 samples first (see investmentHistoryQueue).
-const checkpointHours = investmentHistoryQueue(historicalStarts);
-const hourSaved = store.db.prepare('SELECT 1 FROM hours WHERE hour=?');
-/** Hours GGG answered for but has not published yet (next_change_id === hour). Retried next session. */
-const unpublished = new Set<number>();
-const latestClosedHour = () => (Math.floor(Date.now() / 3600000) - 1) * 3600;
-
-async function downloadHour(hour: number) {
-  const res = await upstream(ARCHIVE + hour);
-  if (!store.ingest(hour, await res.json() as Digest, Math.floor(Date.now() / 1000))) unpublished.add(hour);
-  await pause(archiveGapMs);
+// Exchange rates, history and flip series come from ExileDesk Trade's backend (one market crawl for
+// both apps; Exile Desk starts Trade in the background). This server no longer downloads the GGG
+// archive; it keeps the on-demand sources Trade has no endpoint for (trade price check, poe.ninja
+// overviews, poe2db item cards) and serves the Trade data in the shapes the screens read.
+const TRADE_URL=process.env.EXILEDESK_TRADE_URL??'http://127.0.0.1:8210';
+const TRADE_DOWN='ExileDesk Trade is not running: start it on the Trade page (it starts with Exile Desk unless turned off in Settings).';
+async function tradeGet<T>(path:string,init?:RequestInit):Promise<T>{
+  let res:Response;
+  try{res=await fetch(TRADE_URL+path,{...init,headers:{'Content-Type':'application/json',...(init?.headers??{})},signal:AbortSignal.timeout(60000)});}
+  catch{throw Error(TRADE_DOWN)}
+  if(!res.ok)throw Error('ExileDesk Trade: HTTP '+res.status);
+  return await res.json() as T;
 }
-const missingCheckpoints = (latest: number) =>
-  checkpointHours.filter(hour => hour <= latest && !unpublished.has(hour) && !hourSaved.get(hour));
-
-const historyState: MarketServerStatus['history'] = {total: 0, saved: 0, running: false};
-function refreshHistoryState() {
-  const due = checkpointHours.filter(hour => hour <= latestClosedHour());
-  historyState.total = due.length;
-  historyState.saved = due.filter(hour => hourSaved.get(hour)).length;
+// Trade's price table is rebuilt at most every few minutes; a short memo keeps every bar poll cheap.
+const memo=new Map<string,{at:number;value:Promise<unknown>}>();
+function memoTrade<T>(path:string,ttlMs:number):Promise<T>{
+  const hit=memo.get(path);
+  if(hit&&Date.now()-hit.at<ttlMs)return hit.value as Promise<T>;
+  const value=tradeGet<T>(path);
+  memo.set(path,{at:Date.now(),value});
+  value.catch(()=>memo.delete(path));
+  return value;
 }
-
-/** Fills the launch checkpoints of past/current leagues in the background, one paced request at a time. */
-async function syncHistory() {
-  if (historyState.running) return;
-  historyState.running = true;
-  try {
-    for (;;) {
-      const next = missingCheckpoints(latestClosedHour())[0];
-      if (next === undefined) break;
-      try {
-        await downloadHour(next);
-        historyState.error = undefined;
-      } catch (e) {
-        historyState.error = String(e);
-        api.log.warn('history ' + next + ': ' + String(e));
-        const blocked = Math.max(0, ...[...blockedUntil.values()].map(until => until - Date.now()));
-        await pause(Math.max(60_000, blocked));
-      }
-      refreshHistoryState();
-    }
-  } finally {
-    historyState.running = false;
-    refreshHistoryState();
-  }
-}
-
-let syncing=false;
-async function sync(){
-  if(syncing)return;syncing=true;
-  try{
-    const latest=latestClosedHour();
-    for(let h=latest;h>latest-86400;h-=3600){
-      if(hourSaved.get(h)||unpublished.has(h))continue;
-      await downloadHour(h);
-    }
-  }catch(e){api.log.warn(String(e))}finally{syncing=false;refreshHistoryState()}
-  void syncHistory();
-}
+const tradePrices=()=>memoTrade<{league:string;prices:TradePrice[]}>('/api/exiledesk/prices',60_000);
+const tradeSeries=(quote:string,hours:number)=>memoTrade<TradeSeries>('/api/exiledesk/series?'+new URLSearchParams({quote,hours:String(hours)}),120_000);
 
 async function cachedJson(url:string,ttlMs:number,sourceName:string){
   const old=store.db.prepare('SELECT * FROM cache WHERE url=?').get(url);
@@ -123,6 +84,15 @@ async function cachedJson(url:string,ttlMs:number,sourceName:string){
 }
 
 async function resolveLiveLeagues(){
+  // ExileDesk Trade owns the league: one league for both apps, from GGG's own trade list.
+  try{
+    const [rows,status]=await Promise.all([tradeGet<unknown>('/api/leagues'),tradeGet<{league?:string}>('/api/status')]);
+    const leagues=leagueIds(rows);
+    const active=String(status.league??'').trim()||pickActiveLeague(leagues,'Standard');
+    if(leagues.length)return {active,leagues:[...new Set([active,...leagues])],source:'ExileDesk Trade',received:Date.now()};
+  }catch{
+    // Trade not running yet: fall back to the public lists below
+  }
   const merged:string[]=[];
   let source='archive';
   let received=Date.now();
@@ -150,61 +120,43 @@ async function resolveLiveLeagues(){
       // Fall back to archive/defaults below
     }
   }
-  for(const l of store.leagues())merged.push(l);
   for(const l of defaultLeagues.leagues)merged.push(l);
   const leagues=[...new Set(merged.filter(Boolean))];
   const active=pickActiveLeague(leagues,'Standard');
   return {active,leagues,source,received};
 }
 
-api.get('/v1/leagues',async()=>store.leagues());
-api.get('/v1/status',async():Promise<MarketServerStatus>=>{
-  refreshHistoryState();
-  return {latest:Number(store.db.prepare('SELECT MAX(hour) AS h FROM hours').get()?.h??0),history:{...historyState}};
-});
 api.get('/v1/leagues/active',async()=>resolveLiveLeagues());
-
-api.get<{Querystring:{league?:string;pins?:string}}>('/v1/market/bar',async(req,reply)=>{
-  const activeInfo=await resolveLiveLeagues();
-  const league=isValidLeagueName(req.query.league)?req.query.league.trim():activeInfo.active;
-  // Pinned slots always come from the GGG archive (exact exchange ids), whatever priced the main ticker.
-  const pins=cleanBarPins(String(req.query.pins??'').split(','));
-  const m=store.market(league);
-  const pinned=pins.length?pinnedBarItems(m.pairs,pins):[];
-  // Exact names / GGG ids only: a loose match took Chaos shards and Corrupted Essences for the orbs.
-  const scoutNames:Record<string,RegExp>={
-    divine:/^divine orb$/i,chaos:/^chaos orb$/i,exalted:/^exalted orb$/i,annul:/^orb of annulment$/i,vaal:/^vaal orb$/i,
-    'perfect-jeweller':/^perfect jeweller'?s orb$/i,
-  };
-  const targets=BAR_TARGETS.map(t=>({...t,match:(value:string)=>scoutNames[t.id]?.test(value)||value.split('/').at(-1)===t.gggId}));
-  // 1. Try poe2scout currency summary (10-minute cache)
+// The league picked in Exile Desk becomes ExileDesk Trade's league (its crawl follows it).
+api.post<{Body:{league?:string}}>('/v1/leagues/active',async(req,reply)=>{
+  const league=req.body?.league;
+  if(!isValidLeagueName(league))return reply.code(400).send({error:'Provide a league.'});
   try{
-    const url='https://api.poe2scout.com/api/items/currency/currency?'+new URLSearchParams({league,page:'1',perPage:'100'});
-    const scout=await cachedJson(url,600_000,'poe2scout');
-    const list=Array.isArray((scout.data as {items?:unknown[]})?.items)?(scout.data as {items:unknown[]}).items:Array.isArray(scout.data)?scout.data:[];
-    const items=targets.flatMap(t=>{
-      const found=list.find(row=>{
-        const r=row as {text?:string;name?:string;apiId?:string};
-        return t.match(String(r.text??r.name??'').trim())||t.match(String(r.apiId??''));
-      }) as {currentPrice?:number;price?:number;text?:string;name?:string}|undefined;
-      const price=Number(found?.currentPrice??found?.price);
-      if(!found||!Number.isFinite(price)||price<=0)return [];
-      return [{id:t.id,label:t.label,name:String(found.text??found.name??t.label),priceEx:Number(price.toFixed(4))}] as BarItem[];
-    });
-    if(items.length)return {league,source:scout.source,received:scout.received,stale:scout.stale,items,rates:ratesFromItems(items),pinned};
-  }catch{
-    // Fall back to local GGG archive pairs
-  }
-  const {items,rates}=marketBarFromPairs(m.pairs);
-  return {league,source:'GGG archive',received:m.latest?m.latest*1000:Date.now(),stale:!items.length,items,rates,pinned};
+    await tradeGet('/api/settings',{method:'PUT',body:JSON.stringify({patch:{league:league.trim()}})});
+    memo.clear();
+    return {league:league.trim()};
+  }catch(e){return reply.code(503).send({error:String(e instanceof Error?e.message:e)})}
 });
 
-// Everything that traded on the exchange in the latest archive hour, for picking pinned ticker slots.
-api.get<{Querystring:{league?:string}}>('/v1/market/exchange-items',async req=>{
-  const activeInfo=await resolveLiveLeagues();
-  const league=isValidLeagueName(req.query.league)?req.query.league.trim():activeInfo.active;
-  const m=store.market(league);
-  return {league,latest:m.latest,items:exchangeCatalog(m.pairs)};
+// The info-bar ticker (Divine, Chaos, Exalted, … plus pinned slots), valued by ExileDesk Trade.
+api.get<{Querystring:{league?:string;pins?:string}}>('/v1/market/bar',async(req,reply)=>{
+  try{
+    const pins=String(req.query.pins??'').split(',');
+    const {league,prices}=await tradePrices();
+    const ids=barTradeIds(prices,pins);
+    const moves=await memoTrade<{moves:Record<string,number>}>('/api/exiledesk/trend?'+new URLSearchParams({ids:ids.join(',')}),60_000)
+      .then(r=>r.moves).catch(()=>({}));
+    const {items,rates,pinned}=barFromTrade(prices,moves,pins);
+    return {league,source:'ExileDesk Trade',received:Date.now(),stale:!items.length,items,rates,pinned};
+  }catch(e){return reply.code(503).send({error:String(e instanceof Error?e.message:e)})}
+});
+
+// Every currency with a value, most traded first, for picking pinned ticker slots.
+api.get<{Querystring:{league?:string}}>('/v1/market/exchange-items',async(_req,reply)=>{
+  try{
+    const [{league,prices},exSeries]=await Promise.all([tradePrices(),tradeSeries('exalted',3).catch(()=>null)]);
+    return {league,latest:exSeries?.latest??0,items:exchangeItemsFromTrade(prices,exSeries)};
+  }catch(e){return reply.code(503).send({error:String(e instanceof Error?e.message:e)})}
 });
 
 api.post<{Body:{league?:string;query?:Record<string,unknown>}}>('/v1/price-check',async(req,reply)=>{
@@ -273,40 +225,16 @@ api.post<{Body:{league?:string;query?:Record<string,unknown>}}>('/v1/price-check
   }
 });
 
-api.get<{Querystring:{league:string;base?:string;quote?:string}}>('/v1/market',async(req,reply)=>{
-  if(typeof req.query.league!=='string')return reply.code(400).send({error:'League is required'});
-  return store.market(req.query.league,req.query.base,req.query.quote);
-});
-api.get<{Querystring:{league:string;quote?:string;end?:string}}>('/v1/market/liquidity', async(req,reply)=>{
-  const {league,quote='exalted',end}=req.query;
-  const epoch=end===undefined?undefined:Number(end);
-  if(typeof league!=='string'||!league.trim()||!Object.hasOwn(investmentQuotes,quote))
-    return reply.code(400).send({error:'Provide a league and volume currency.'});
-  if(epoch!==undefined&&(!Number.isSafeInteger(epoch)||epoch<=0||epoch%3600!==0||epoch>Date.now()/1000))
-    return reply.code(400).send({error:'Invalid snapshot hour.'});
-  return store.marketLiquidity(league, quote as InvestmentQuote, epoch);
-});
-// Flip ideas for the Vaal Street window: swing trades of the last day and moves of the last week.
+// Flip ideas for the Vaal Street window: swing trades of the last day and moves of the last week,
+// ranked here as before, on ExileDesk Trade's hourly exchange series.
 api.get<{Querystring:{league?:string;quote?:string}}>('/v1/market/flips',async(req,reply)=>{
   const {quote='chaos'}=req.query;
   if(!Object.hasOwn(investmentQuotes,quote))return reply.code(400).send({error:'Unknown currency.'});
-  const league=isValidLeagueName(req.query.league)?req.query.league.trim():(await resolveLiveLeagues()).active;
-  const {latest,series}=store.flipSeries(league,quote as InvestmentQuote);
-  const result:FlipIdeas={league,quote,latest,short:rankShortIdeas(series,latest),long:rankLongIdeas(series,latest),days:archiveDays(series,latest)};
-  return result;
-});
-api.get<{Querystring:{league:string;launch:string}}>('/v1/investments',async(req,reply)=>{
-  const {league,launch}=req.query;
-  const epoch=Number(launch);
-  if(typeof league!=='string'||!league.trim()||typeof launch!=='string'||!Number.isSafeInteger(epoch)||epoch<=0||epoch>Date.now()/1000)
-    return reply.code(400).send({error:'Provide a league and a past start time.'});
-  return store.investments(league,epoch);
-});
-api.get<{Querystring:{league:string;quote?:string}}>('/v1/investments/timeline',async(req,reply)=>{
-  const {league,quote='exalted'}=req.query;
-  if(typeof league!=='string'||!league.trim()||!Object.hasOwn(investmentQuotes,quote))
-    return reply.code(400).send({error:'Provide a league and comparison currency.'});
-  return store.investmentTimeline(league, quote as InvestmentQuote);
+  try{
+    const {league,latest,series}=await tradeSeries(quote,168);
+    const result:FlipIdeas={league,quote,latest,short:rankShortIdeas(series,latest),long:rankLongIdeas(series,latest),days:archiveDays(series,latest)};
+    return result;
+  }catch(e){return reply.code(503).send({error:String(e instanceof Error?e.message:e)})}
 });
 const flights=new Map<string,Promise<unknown>>();
 async function overview(url:string){
@@ -352,7 +280,3 @@ api.get<{Querystring:{name?:string}}>('/v1/item-info',async(req,reply)=>{
   try{return await flights.get(key)}catch(e){return reply.code(503).send({error:String(e)})}
 });
 await api.listen({host,port:Number(process.env.PORT??4178)});
-// First sync waits a little so app start-up (and game launch) isn't competing with the backfill.
-refreshHistoryState();
-setTimeout(()=>void sync(),Number(process.env.MARKET_FIRST_SYNC_MS??20000)).unref();
-setInterval(()=>void sync(),300000).unref();

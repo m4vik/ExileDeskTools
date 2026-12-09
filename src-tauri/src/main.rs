@@ -415,6 +415,13 @@ async fn set_market_server(app: tauri::AppHandle, enabled: bool) -> Result<serde
  if enabled{market.ensure_running()?}else{market.stop()?}
  market_server_state(app.clone())
 }
+/// Whether ExileDesk Trade starts in the background with Exile Desk (KV `trade-autostart`, default on).
+#[tauri::command]
+fn trade_autostart(app: tauri::AppHandle, enabled: Option<bool>) -> Result<bool, String> {
+ let state=app.state::<Shared>();let engine=state.lock().map_err(err)?;
+ if let Some(on)=enabled{put(&engine.db,"trade-autostart",if on{"1"}else{"0"})?;}
+ Ok(get(&engine.db,"trade-autostart")?.map_or(true,|value|value!="0"))
+}
 #[tauri::command]
 async fn quit_desktop(window: tauri::WebviewWindow, stop_server: bool) -> Result<(), String> {
     if window.label() != "main" {
@@ -484,6 +491,9 @@ fn main(){
    return Err(error.into());
   }
  }
+ // ExileDesk Trade is the market source (bars, Vaal Street, flip ideas): start it with us unless turned off.
+ let trade_autostart={let state=app.state::<Shared>();let engine=state.lock().map_err(err)?;get(&engine.db,"trade-autostart")?.map_or(true,|value|value!="0")};
+ if trade_autostart{trade_app::autostart(app.handle().clone());}
  let h=app.handle().clone();std::thread::spawn(move||{let mut counter=0;loop{
   std::thread::sleep(Duration::from_millis(500));
   let st=h.state::<Shared>();let mut e=st.lock().unwrap_or_else(|poisoned|poisoned.into_inner());
@@ -504,7 +514,7 @@ fn main(){
    if w.label()=="overlay"{api.prevent_close();let _=overlay::open_overlay(w.app_handle().clone(),"hide".into());}
   }
  })
- .invoke_handler(tauri::generate_handler![quit_desktop,trade_app::trade_state,trade_app::trade_start,trade_app::trade_place,trade_app::trade_pin,open_link,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::band_keyboard,vaal_street::vaal_street_values,vaal_street::vaal_street_close,vaal_street::vaal_street_layout,vaal_street::vaal_street_fit,vaal_street::vaal_street_drag,vaal_street::vaal_ideas_toggle,vaal_street::vaal_street_read_names,vaal_street::vaal_street_calibrate,vaal_street::vaal_street_frozen,vaal_street::vaal_street_test_tables,vaal_street::vaal_street_save_calibration,vaal_street::vaal_street_reset_calibration,reprice::reprice_apply,reprice::reprice_read,reprice::reprice_close,reprice::reprice_fit,map_mods_ocr::region_pick_start,map_mods_ocr::region_pick_close,bands::set_band_input,bands::paste_regex_to_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan,reward_ocr::rewards_watch]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
+ .invoke_handler(tauri::generate_handler![quit_desktop,trade_autostart,trade_app::trade_state,trade_app::trade_start,trade_app::trade_place,trade_app::trade_pin,open_link,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::band_keyboard,vaal_street::vaal_street_values,vaal_street::vaal_street_close,vaal_street::vaal_street_layout,vaal_street::vaal_street_fit,vaal_street::vaal_street_drag,vaal_street::vaal_ideas_toggle,vaal_street::vaal_street_read_names,vaal_street::vaal_street_calibrate,vaal_street::vaal_street_frozen,vaal_street::vaal_street_test_tables,vaal_street::vaal_street_save_calibration,vaal_street::vaal_street_reset_calibration,reprice::reprice_apply,reprice::reprice_read,reprice::reprice_close,reprice::reprice_fit,map_mods_ocr::region_pick_start,map_mods_ocr::region_pick_close,bands::set_band_input,bands::paste_regex_to_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan,reward_ocr::rewards_watch]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
 
 /// Where crash and startup logs go: the isolated profile, else %APPDATA%\work.exiledesk.personal.
 fn log_dir()->PathBuf{

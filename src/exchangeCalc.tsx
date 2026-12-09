@@ -163,7 +163,7 @@ export function ExchangeCalcStandalone() {
     </div>
     {state === 'loading' && <small>Loading the exchange list…</small>}
     {state === 'offline' && <p className="ui-notice ui-notice-warning">{problem}</p>}
-    {state === 'ready' && items.length === 0 && <EmptyState icon="divine" title="No exchange data for this league">Pick another league in the header, or load the GGG archive on the Market tab.</EmptyState>}
+    {state === 'ready' && items.length === 0 && <EmptyState icon="divine" title="No exchange data for this league">Pick another league in the header. ExileDesk Trade fills this in as it collects the league.</EmptyState>}
     {state === 'ready' && items.length > 0 && <ul className="vs-list">
       {rows.map(item => {
         const price = convertBarPrice(item.priceEx, currency, rates);

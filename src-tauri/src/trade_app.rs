@@ -310,6 +310,9 @@ mod imp {
                 s.error = None;
                 if s.pinned {
                     dock(s);
+                    // Docked but the Trade page isn't showing it (started in the background): hide
+                    // it now instead of leaving it drawn over whatever page is open.
+                    apply(s);
                 }
             } else if s.started_at.map_or(false, |t| t.elapsed() > FIND_TIMEOUT) && s.child.is_some() {
                 s.error = Some("ExileDesk Trade started but its window did not appear.".into());
@@ -386,6 +389,27 @@ impl TradeApp {
     pub fn place(&self, _: Option<(i32, i32, i32, i32)>, _: bool) -> TradeState { self.state() }
     pub fn set_pinned(&self, _: bool) -> TradeState { self.state() }
     pub fn shutdown(&self) {}
+}
+
+/// Starts ExileDesk Trade in the background when Exile Desk opens: its backend is the market source
+/// for the info bars, Vaal Street and flip ideas (server/main.ts reads it), and the Trade page then
+/// opens instantly. Polls until the window shows up so it is docked and hidden right away.
+pub fn autostart(app: tauri::AppHandle) {
+    use tauri::Manager;
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        let trade = app.state::<TradeApp>();
+        if trade.start(&app).is_err() {
+            return;
+        }
+        for _ in 0..240 {
+            let s = trade.state();
+            if s.running || (!s.starting && s.error.is_some()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+    });
 }
 
 #[tauri::command]

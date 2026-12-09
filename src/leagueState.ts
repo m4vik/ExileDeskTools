@@ -45,10 +45,13 @@ export async function resolveInitialLeague(host: string, token: string): Promise
     // Offline preview or market server not running yet — fall back to cached/default leagues
   }
 
+  // ExileDesk Trade owns the league once it answers: its list is GGG's live one, and a league picked
+  // here was already handed to it (setManualLeague), so the two apps always show the same league.
+  const fromTrade = source === 'ExileDesk Trade' && !!serverActive;
   const cached = serverLeagues.length ? serverLeagues : await read<string[]>('leagues:' + host, []);
-  const leagues = [...new Set([...cached, ...defaultLeagues.leagues].filter(Boolean))];
+  const leagues = fromTrade ? serverLeagues : [...new Set([...cached, ...defaultLeagues.leagues].filter(Boolean))];
   const detectedActive = serverActive || pickActiveLeague(leagues, 'Standard');
-  const active = manual && saved ? saved : (saved && !/^standard$/i.test(saved) ? saved : detectedActive);
+  const active = fromTrade ? serverActive : manual && saved ? saved : (saved && !/^standard$/i.test(saved) ? saved : detectedActive);
 
   if (active && active !== saved) {
     await write(LEAGUE_KEY, active);
@@ -62,5 +65,17 @@ export async function setManualLeague(nextLeague: string): Promise<void> {
   if (!clean) return;
   await write(LEAGUE_KEY, clean);
   await write(LEAGUE_MANUAL_KEY, true);
+  // One league for both apps: ExileDesk Trade follows (and its market crawl with it).
+  try {
+    const conn = await read<{host: string; token: string}>('connection', {host: 'http://127.0.0.1:4178', token: ''});
+    await fetch(conn.host + '/v1/leagues/active', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', ...(conn.token ? {Authorization: 'Bearer ' + conn.token} : {})},
+      body: JSON.stringify({league: clean}),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    // Trade not running: it keeps its own league until the next pick
+  }
   await broadcast('league-changed');
 }
