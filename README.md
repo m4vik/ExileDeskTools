@@ -1,40 +1,86 @@
 # Exile Desk
 
-Личный мультитул и игровой оверлей для Path of Exile 2 (версия **1.0.0**). Дашборд и HUD работают на Tauri 2, React и TypeScript (с автономным браузерным режимом для предпросмотра и отладки). Rust отвечает за Windows-окна, глобальные горячие клавиши и чтение `Client.txt`. Рыночные данные собирает отдельный локальный или приватный сервер на Node.js + Fastify + SQLite.
+**A companion for Path of Exile 2.** Campaign route and timer, in-game overlays, a trading desk,
+a currency exchange helper and reference tools, in one Windows app.
 
-## Основные модули
+[Wiki](https://github.com/m4vik/ExileDeskTools/wiki) · [Use cases](https://github.com/m4vik/ExileDeskTools/wiki/Use-Cases) · [Hotkeys](https://github.com/m4vik/ExileDeskTools/wiki/Hotkeys) · [Changelog](CHANGELOG.md) · [Русская версия](README.ru.md)
 
-- **Кампания**: встроенные маршруты актов 1–4 и интерлюдий (0.5.5, 121 этап), три стартера с подсказками для городских остановок и переходов, автосплиты по `Client.txt`, эталон, история и разбор сегментов, профиль билда PoB2 и доска разметки зон. Для актов 5–6 доступен ручной шаблон, коды зон ожидают проверки в PoE 2 1.0.
-- **Рынок**: почасовая история GGG Currency Exchange, отбор кандидатов старта лиги, тепловая карта, конвертер, калькулятор флипов с безубыточностью и стресс-сценарием, журнал фактических покупок и продаж, офлайн демо-сводка.
-- **Предметы**: разбор скопированного предмета, ссылки на Trade по базе, имени уника, бюджету и поддерживаемым свойствам, сравнение с экипировкой PoB2 в наборах I/II, дельты DPS и защиты по двум экспортам, оценка уников (poe.ninja), подбор ролла уника и личный сундук.
-- **Крафт**: рецепты с YouTube-таймкодами и ссылки на состояния симулятора, библиотека проектов, импорт и экспорт JSON с ветками, расходами и версией механик. Встроенные пулы `0.5.5` предназначены для тренировок. Для поддерживаемых операций расчёт вероятностей доступен с импортированным пулом, для которого автор данных указал `weightsVerified: true`.
-- **Лут-фильтр**: импорт, редактирование стиля блока, предварительная проверка и ценовая подсветка. В Windows кнопка «Записать в PoE 2» публикует отдельный `Exile Desk (managed).filter` в папке документов игры. История позволяет вернуть предыдущую версию в этот же файл. В настройках игры выбери `Exile Desk (managed)` и обнови фильтр.
-- **Библиотека, Ритуал, Instilling и Справочники**: конструктор regex, чек-листы, оптимальный подбор наград Ritual, калькулятор Instilling (875 рецептов), справочник классов/восхождений, трекер 20 постоянных бонусов кампании/рун/Well of Souls, пресеты Waystones/Tablets/Relics и локальная библиотека `.hideout`.
+![Campaign page](docs/wiki/img/page-campaign.png)
 
-## Запуск из исходников
+## What it does
 
-Нужны Node.js 24, Rust stable, Microsoft C++ Build Tools с Windows SDK и WebView2 (для Windows-сборки Tauri).
+- **Campaign timer.** Follows your run through the route with `Client.txt`. Zones split by themselves,
+  and the timer compares you against a reference run. A compact overlay stays on top of the game.
+- **ExileDesk Trade.** A separate trading window: live search, bulk buy, spreads and flips, and a regex
+  builder for the in-game search box. Pin it into the Trade tab or keep it as its own window.
+- **Vaal Street.** A panel beside the Currency Exchange. It reads the order tables, shows the spread and
+  flip ideas, and types your numbers into the game. You still place every order.
+- **Reward prices.** Price tags on Expedition, vendor and Ritual rewards.
+- **Info bars.** Strips around the game window, with narrowing (F2) for a wide screen.
+- **Builds and packs.** Keep your active build, and import build and hint packs as JSON.
+- **Library, Conveyor, Craft, Ritual, Instilling, References.** Regex library, stash pricing,
+  crafting recipes, Tribute and amulet pickers, and reference sheets for classes and runes.
+
+![Vaal Street page](docs/wiki/img/page-vaal-street.png)
+
+## How it stays honest
+
+- It reads the game's `Client.txt` log and the screen, only while you use a feature. It does not read
+  game memory.
+- Nothing is sent or clicked for you. Every order, whisper and purchase is your click.
+- Every key is a default you can change in Settings → Hotkeys.
+
+## Requirements
+
+- Windows 10 or 11, x64
+- Path of Exile 2, in windowed or borderless mode for the overlays
+
+## Install
+
+No packaged release yet. Build the installer from source:
+
+1. Install Git, then clone this repository.
+2. Double-click `Build-Installer-Full.cmd`. It installs what's missing (Node.js 24, Rust, Visual Studio
+   Build Tools with C++), runs the tests, builds the installer and opens its folder. Use `-CheckOnly` to
+   see what's missing without building.
+
+Manual build: run `npm ci`, then `pwsh -File .\Build-Installer.ps1`. The installer lands in
+`src-tauri/target/installer/`.
+
+## Quick start
+
+1. **Settings → Game log**: let Exile Desk find `Client.txt`.
+2. **Campaign**: pick a route and press **Start run** when you enter the first zone.
+3. Press **Ctrl+Shift+F10** to show the timer over the game.
+4. Copy an item in game with **Ctrl+C** and press **Ctrl+Shift+E** for reward prices.
+
+Full walkthroughs are in the [Use cases](https://github.com/m4vik/ExileDeskTools/wiki/Use-Cases) page.
+
+| Keys | What it does |
+|---|---|
+| Ctrl+Shift+Space | Dashboard |
+| Ctrl+Shift+F9 | Campaign split |
+| Ctrl+Shift+F10 | Timer overlay on or off |
+| Ctrl+Shift+E | Reward prices |
+| Ctrl+Shift+X | Vaal Street panel |
+| Ctrl+D | Price check the copied item |
+
+## Develop
 
 ```powershell
 npm ci
-npm run desktop -- build --no-bundle
-.\Start-ExileDesk.cmd
+npm run dev        # web preview on http://localhost:3000
+npm run desktop -- dev   # Tauri app
+npm test           # server and shared logic tests
+npm run build      # type check and UI build
 ```
 
-Для веб-разработки и предпросмотра используй `npm run dev` (порт `3000`). Для разработки Tauri используй `npm run desktop -- dev`. Чтобы запустить рыночный сервис отдельно, выполни `npm run market` (слушает `127.0.0.1:4178`). Для Docker Compose перед запуском укажи `MARKET_TOKEN` и `MARKET_AGENT` в окружении.
+The market service runs separately with `npm run market` on `127.0.0.1:4178`.
 
-## Установщик Windows x64
+## Project
 
-**Проще всего:** дважды щёлкни `Build-Installer-Full.cmd`. Скрипт сам поставит недостающее (Node.js 24 портативно, Rust через rustup, Visual Studio Build Tools с C++ — для них один раз подтверди окно администратора), подтянет свежую версию из GitHub, если в папке нет локальных правок, выполнит `npm ci` и тесты, соберёт установщик и откроет папку с ним. Параметры: `-NoPull`, `-SkipTests`, `-CheckOnly` (только показать, чего не хватает).
+- Desktop shell: Tauri 2, Rust (windows, global hotkeys, log reading) and React + TypeScript.
+- Trade: its own Electron app with a React front end, docked into the Exile Desk window on Windows.
+- Market data: a local or private Node.js + Fastify + SQLite service.
 
-Вручную: после `npm ci` запусти `pwsh -File .\Build-Installer.ps1`. Скрипт проверяет контрольную сумму официального архива Node.js и собирает NSIS-установщик в `src-tauri/target/installer/x86_64-pc-windows-msvc/release/bundle/nsis/`.
-
-Установка выполняется для текущего пользователя. При отсутствии WebView2 установщик загружает его с сайта Microsoft. Установленный Exile Desk содержит среду Node.js и запускает свой рыночный сервер на `127.0.0.1:4178`, когда этот порт свободен и в настройках выбран локальный адрес. При первом запуске сервер собирает архив GGG. После закрытия приложения останавливается только запущенный им экземпляр сервера.
-
-Маршруты, история и настройки остаются в профиле Exile Desk. База рынка и журнал запуска встроенного сервера хранятся там же, отдельно от каталога установки.
-
-В оконном режиме PoE 2 без рамки нажми **Shift + Пробел**, чтобы открыть колесо инструментов. Выбери раздел или **Все разделы** для раскрытия оверлея. **Esc** закрывает его, а **Ctrl + Shift + F10** показывает или скрывает компактный HUD кампании. Для быстрой проверки наведи курсор на предмет, скопируй его через **Ctrl + C** и нажми **Ctrl + Shift + E**. Если ранее менял хоткеи, посмотри свои назначения в настройках Exile Desk.
-
-## Версии и проверки
-
-История выпусков ведётся в [CHANGELOG.md](CHANGELOG.md). Личный архив переписки хранится в локальном `PROJECT-HISTORY.md`. `npm test` запускает модульные тесты сервера и общей логики. `npm run build` проверяет типы и собирает интерфейс.
+This is an unofficial fan tool. It is not affiliated with Grinding Gear Games.
