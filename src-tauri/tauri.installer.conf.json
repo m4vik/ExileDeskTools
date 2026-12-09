@@ -1,15 +1,24 @@
 {
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "resources": {
-      "target/installer-assets/market-runtime/": "market-runtime/"
+      "target/installer-assets/market-runtime/": "market-runtime/",
+      "target/installer-assets/trade/": "trade/"
     },
     "windows": {
-      "webviewInstallMode": {"type": "downloadBootstrapper", "silent": true},
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["Russian", "English"],
+        "languages": [
+          "Russian",
+          "English"
+        ],
         "installerHooks": "installer-hooks.nsh"
       }
     }

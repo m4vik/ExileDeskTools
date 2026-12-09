@@ -1,3 +1,4 @@
+param([switch]$SkipTrade)
 $ErrorActionPreference = 'Stop'
 $runtimeVersion = '24.14.1'
 $archiveName = "node-v$runtimeVersion-win-x64.zip"
@@ -43,6 +44,22 @@ foreach ($file in 'package.json','package-lock.json','server/main.ts','server/st
 [guid]::NewGuid().ToString() | Set-Content -LiteralPath (Join-Path $runtime 'build-id.txt') -Encoding ascii -NoNewline
 npm.cmd ci --prefix $runtime --omit=dev --ignore-scripts --no-audit --no-fund --prefer-offline
 if ($LASTEXITCODE) { throw "Failed to prepare runtime dependencies ($LASTEXITCODE)." }
+
+# ExileDesk Trade (trade/): Electron app + its PyInstaller backend, built unpacked and shipped as the
+# `trade/` resource. Exile Desk docks it into the Trade page (src-tauri/src/trade_app.rs).
+# Needs Python 3.12 and Git for Windows (see trade/Build-Exe.cmd). -SkipTrade keeps the last build.
+$tradeAssets = Join-Path $assets 'trade'
+if (!$SkipTrade) {
+    & cmd.exe /c "`"$(Join-Path $PSScriptRoot 'trade/Build-Exe.cmd')`" --dir"
+    if ($LASTEXITCODE) { throw "ExileDesk Trade build failed ($LASTEXITCODE)." }
+    $unpacked = Join-Path $PSScriptRoot 'trade/desktop/release/win-unpacked'
+    if (!(Test-Path -LiteralPath (Join-Path $unpacked 'ExileDeskTrade.exe'))) { throw "ExileDeskTrade.exe missing in $unpacked." }
+    if (Test-Path -LiteralPath $tradeAssets) { Remove-Item -LiteralPath $tradeAssets -Recurse -Force }
+    Copy-Item -LiteralPath $unpacked -Destination $tradeAssets -Recurse
+    # Tells Trade it ships inside Exile Desk: its own updater stays off (Exile Desk updates carry it).
+    Set-Content -LiteralPath (Join-Path $tradeAssets 'resources/exiledesk-bundled') -Value 'exile-desk' -Encoding ascii -NoNewline
+}
+if (!(Test-Path -LiteralPath (Join-Path $tradeAssets 'ExileDeskTrade.exe'))) { throw "No ExileDesk Trade build in $tradeAssets; run without -SkipTrade." }
 
 $env:CARGO_TARGET_DIR = Join-Path $PSScriptRoot 'src-tauri/target/installer'
 Push-Location $PSScriptRoot

@@ -61,7 +61,21 @@ $needMsvc = !(Find-Msvc)
 if ($needNode) { Missing 'Node.js 24+' } else { Ok "Node.js $(node -v)" }
 if ($needRust) { Missing 'Rust' } else { Ok (cargo --version) }
 if ($needMsvc) { Missing 'Visual Studio Build Tools (C++)' } else { Ok 'Visual Studio Build Tools (C++)' }
+# ExileDesk Trade (trade/) builds its Python backend with PyInstaller: Python 3.12 + Git Bash.
+$needPython = !((Test-Path "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe") -or (Test-Path "$env:ProgramFiles\Python312\python.exe"))
+$needGit = !((Test-Path "$env:ProgramFiles\Git\bin\bash.exe") -or (Test-Path "${env:ProgramFiles(x86)}\Git\bin\bash.exe") -or (Test-Path "$env:LOCALAPPDATA\Programs\Git\bin\bash.exe"))
+if ($needPython) { Missing 'Python 3.12 (ExileDesk Trade)' } else { Ok 'Python 3.12' }
+if ($needGit) { Missing 'Git for Windows (ExileDesk Trade)' } else { Ok 'Git for Windows' }
 if ($CheckOnly) { return }
+
+foreach ($pkg in @(@($needPython, 'Python.Python.3.12', 'Python 3.12'), @($needGit, 'Git.Git', 'Git for Windows'))) {
+    if (!$pkg[0]) { continue }
+    Step "Установка $($pkg[2]) (winget, для текущего пользователя)"
+    if (!(Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw "Нет winget: установи $($pkg[2]) вручную." }
+    winget install -e --id $pkg[1] --source winget --scope user --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE) { throw "winget не установил $($pkg[2]) ($LASTEXITCODE)." }
+    Refresh-Path
+}
 
 if ($needNode) {
     Step "Установка Node.js $nodeVersion (портативно, без прав администратора)"

@@ -477,8 +477,12 @@ function _applyChannel(au) {
   return beta
 }
 
+// Shipped inside the Exile Desk installer (its Build-Installer.ps1 drops this marker): Exile Desk's
+// own updates carry Trade, so Trade's updater must not install a second, standalone copy.
+const BUNDLED_IN_EXILE_DESK = (() => { try { return fs.existsSync(path.join(process.resourcesPath || '', 'exiledesk-bundled')) } catch { return false } })()
+
 function setupUpdates() {
-  if (!app.isPackaged) return
+  if (!app.isPackaged || BUNDLED_IN_EXILE_DESK) return
   try {
     const { autoUpdater } = require('electron-updater')
     _autoUpdater = autoUpdater

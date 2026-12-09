@@ -58,7 +58,12 @@ if not exist node_modules (call npm ci --no-audit --no-fund || (popd & echo [!] 
 rem The bundled market seed is optional (no seed channel in the fork): an empty folder keeps
 rem electron-builder's extraResources happy and the app crawls market history live on first run.
 if not exist market-seed mkdir market-seed
-call npx electron-builder --win --publish never || (popd & echo [!] electron-builder failed & exit /b 1)
+rem --dir: only the unpacked app (release\win-unpacked), for the Exile Desk installer (Build-Installer.ps1).
+if /i "%~1"=="--dir" (
+  call npx electron-builder --win --dir --publish never || (popd & echo [!] electron-builder failed & exit /b 1)
+) else (
+  call npx electron-builder --win --publish never || (popd & echo [!] electron-builder failed & exit /b 1)
+)
 popd
 
 echo.
