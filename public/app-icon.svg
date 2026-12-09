@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="tile" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#2a2f29"/><stop offset=".55" stop-color="#151816"/><stop offset="1" stop-color="#0a0c0b"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d48e" stop-opacity=".85"/><stop offset="1" stop-color="#6b5722" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6dc98"/><stop offset=".5" stop-color="#d9b866"/><stop offset="1" stop-color="#9a7a34"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="40%">
+      <stop offset="0" stop-color="#d9b866" stop-opacity=".3"/><stop offset="1" stop-color="#d9b866" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#tile)" stroke="url(#edge)" stroke-width="5"/>
+  <circle cx="128" cy="128" r="72" fill="url(#glow)"/>
+  <path d="M146.90 46.15 A84 84 0 0 1 209.85 109.10" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M209.85 146.90 A84 84 0 0 1 146.90 209.85" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M109.10 209.85 A84 84 0 0 1 46.15 146.90" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M46.15 109.10 A84 84 0 0 1 109.10 46.15" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="128.00" cy="44.00" r="10" fill="#f6dc98" stroke="#2a220c" stroke-width="1.6"/>
+  <circle cx="212.00" cy="128.00" r="7" fill="#b99442" stroke="#2a220c" stroke-width="1.6"/>
+  <circle cx="128.00" cy="212.00" r="7" fill="#b99442" stroke="#2a220c" stroke-width="1.6"/>
+  <circle cx="44.00" cy="128.00" r="7" fill="#b99442" stroke="#2a220c" stroke-width="1.6"/>
+  <g stroke="#2a220c" stroke-width="1.6" stroke-linejoin="round">
+    <polygon points="128,70 104,98 128,108" fill="#fbe7ae"/>
+    <polygon points="128,70 128,108 152,98" fill="#e3c370"/>
+    <polygon points="104,98 104,158 128,168 128,108" fill="#f0d48e"/>
+    <polygon points="128,108 128,168 152,158 152,98" fill="#b99442"/>
+    <polygon points="104,158 128,186 128,168" fill="#caa553"/>
+    <polygon points="128,168 128,186 152,158" fill="#8f6f2b"/>
+  </g>
+  <path d="M128 70 L152 98 L152 158 L128 186 L104 158 L104 98 Z" fill="none" stroke="#fff3cf" stroke-opacity=".55" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M114 100 l4 -5 l4 5 l-4 5 z" fill="#fffbe9" opacity=".9"/>
+</svg>

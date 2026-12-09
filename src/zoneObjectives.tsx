@@ -26,5 +26,5 @@ export function ZoneObjectives({zone}:{zone:string}) {
   if(!rows.length)return null;
   return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>Zone objectives · {rows.length}</summary>
     <small>MultiTool · Wex · campaign-route-poe2 v2.0</small>
-    {open && <ul>{rows.map(entry=><Objective key={entry.id} entry={entry}/>)}</ul>}</details>;
+    {open && <ul className="zone-objectives">{rows.map(entry=><Objective key={entry.id} entry={entry}/>)}</ul>}</details>;
 }

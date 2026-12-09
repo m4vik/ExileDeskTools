@@ -3,7 +3,7 @@
   "scripts": {
     "dev": "vite --port 3000 --strictPort", "build": "tsc --noEmit && vite build",
     "lint": "tsc --noEmit",
-    "market": "node --experimental-strip-types server/main.ts", "desktop": "tauri",
+    "market": "node --experimental-strip-types server/main.ts", "mcp": "node server/mcp.ts", "pack-template": "node scripts/export-pack-template.ts", "desktop": "tauri",
     "test": "node --test server/*.test.ts",
     "update-league": "node scripts/update-league-data.mjs",
     "build-price-stats": "node scripts/build-price-stats.mjs"

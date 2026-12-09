@@ -10,8 +10,8 @@ const str = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const strings = (value: unknown) => Array.isArray(value) ? value.map(str).filter(Boolean) : [];
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'build';
 
-/** Our own format, validated field by field so a bad file can never break the bars. */
-function fromNative(raw: Record<string, unknown>): ImportResult {
+/** Our own format, validated field by field so a bad file can never break the bars. Also used by packs (pack.ts). */
+export function fromNative(raw: Record<string, unknown>): ImportResult {
   const name = str(raw.name);
   if (!name) return {ok: false, error: 'The build has no name.'};
   const warnings: string[] = [];

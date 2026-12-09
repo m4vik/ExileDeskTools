@@ -288,7 +288,7 @@ export default function App() {
           <span className="tb-spacer" />
           <RefreshControls />
           <DivinePingOrb onOpenSignal={(s) => assetModal.open(s.name)} />
-          {titleBar && <WindowControls maximized={win.maximized} />}
+          {titleBar && <WindowControls maximized={win.maximized} hosted={win.hosted} />}
         </div>
 
         {/* Row 2 — league + app-wide horizon (left); sync/status + capital + version (right) */}

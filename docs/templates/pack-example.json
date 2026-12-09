@@ -1,0 +1,135 @@
+{
+  "format": "exile-desk-pack/1",
+  "id": "my-pack",
+  "name": "My hints and builds",
+  "author": "your name",
+  "version": "1",
+  "patch": "0.5.5",
+  "generic": {
+    "zones": [
+      {
+        "act": "act1",
+        "zone": "The Grelwood",
+        "mode": "add",
+        "steps": [
+          "Tip: your own advice for this zone, one action per line."
+        ]
+      },
+      {
+        "act": "act1",
+        "zone": "Clearfell Encampment",
+        "visit": 2,
+        "mode": "add",
+        "steps": [
+          "Only on the second visit: talk to [[npc:renly|Renly]] before leaving."
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "New Zone Name",
+        "areaId": "G5_1",
+        "steps": [
+          "First thing to do here."
+        ],
+        "cues": [
+          "How to read the map layout."
+        ]
+      }
+    ]
+  },
+  "builds": [
+    {
+      "format": "exile-desk-build/1",
+      "id": "my-build",
+      "name": "My Build Name",
+      "className": "Sorceress",
+      "ascendancy": "Stormweaver",
+      "author": "your name",
+      "source": "https://mobalytics.gg/poe-2/builds/…",
+      "patch": "0.5.5",
+      "updated": "2026-12-09",
+      "summary": "One line: what the build is and what it needs from the campaign.",
+      "acts": {
+        "act1": {
+          "summary": "What the build does in Act 1.",
+          "notes": [
+            "One action per line."
+          ],
+          "tree": "Passive path for the act."
+        }
+      },
+      "zones": {
+        "The Riverbank": {
+          "gems": [
+            "Uncut Skill Gem (Lv 1) → Ice Nova"
+          ],
+          "notes": [
+            "Kill the Bloated Miller after socketing the gem."
+          ]
+        }
+      },
+      "breakpoints": [
+        {
+          "text": "Swap to a +1 cold wand at level 12",
+          "act": "act1",
+          "minLevel": 12
+        }
+      ],
+      "vendorRegex": [
+        {
+          "label": "Vendor: wands with + cold",
+          "regex": "\"\\+1.*cold\"",
+          "act": "act1",
+          "maxLevel": 20
+        }
+      ],
+      "bosses": [
+        {
+          "boss": "The Bloated Miller",
+          "zone": "The Riverbank",
+          "text": "Stay at range; kite the slam."
+        }
+      ],
+      "loadouts": [
+        {
+          "label": "Act 1",
+          "act": "act1",
+          "skills": [
+            {
+              "gem": "Ice Nova",
+              "supports": [
+                "Cold Attunement"
+              ],
+              "weaponSet": 1,
+              "level": 1
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Weapon",
+              "item": "Withered Wand",
+              "mods": [
+                "+1 to Level of all Cold Spell Skills"
+              ]
+            }
+          ]
+        }
+      ],
+      "gemPlan": {
+        "points": [
+          {
+            "zone": "The Riverbank",
+            "actions": [
+              {
+                "source": "Bloated Miller · Uncut Skill Gem (Lv 1)",
+                "gem": "Ice Nova",
+                "kind": "Skill",
+                "level": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

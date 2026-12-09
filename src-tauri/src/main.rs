@@ -12,6 +12,7 @@ mod item_clipboard;
 
 mod market_process;
 mod trade_app;
+mod guide_packs;
 mod market_ocr;
 mod overlay;
 mod regex_shortcuts;
@@ -248,6 +249,46 @@ fn reads_character_level_from_log(){
  assert_eq!(parse_area_level("2026/12/05 13:00:00 1 abc [DEBUG Client 42] Generating level 14 area \"G1_13_1\" with seed 1"),Some(14));
  assert_eq!(parse_area_level("] : Nil (Monk) is now level 15"),None);
 }
+/// The whole chain on real PoE 2 Client.txt lines: auto-start on The Riverbank, splits on
+/// "Generating level … area", one split per arrival, no skip after a portal back, level and area level.
+#[cfg(test)]
+#[test]
+fn client_log_drives_the_run_like_the_game(){
+ let dir=std::env::temp_dir().join(format!("exile-desk-poll-{}",std::process::id()));
+ fs::create_dir_all(&dir).unwrap();
+ let log=dir.join("Client.txt");
+ fs::write(&log,"").unwrap();
+ let db=Connection::open_in_memory().unwrap();
+ db.execute_batch("CREATE TABLE kv(k TEXT PRIMARY KEY,v TEXT);CREATE TABLE history(id INTEGER PRIMARY KEY,data TEXT);").unwrap();
+ let steps=[("Reach the encampment","Clearfell Encampment"),("Leave for Clearfell","Clearfell"),("Reach the Grelwood","The Grelwood"),
+  ("Enter the Red Vale","The Red Vale"),("Return to Renly","Clearfell Encampment"),("Return to the Grelwood","The Grelwood")];
+ let route=serde_json::json!({"build":"Act 1","steps":steps.iter().map(|(n,z)|serde_json::json!({"name":n,"zone":z,"hint":""})).collect::<Vec<_>>()});
+ put(&db,"route",&route.to_string()).unwrap();
+ let mut e=Engine{db,run:Run::default(),since:None,log:log.display().to_string(),offset:0,pending:vec![],awaiting_entry:false,zone:String::new(),log_error:None,edit:false};
+ let feed=|e:&mut Engine,lines:&[&str]|{
+  let mut f=fs::OpenOptions::new().append(true).open(&log).unwrap();
+  use std::io::Write;for l in lines{writeln!(f,"2026/12/09 10:00:00 123 abc {l}").unwrap();}
+  poll(e).unwrap()
+ };
+ let t="[DEBUG Client 7]";let i="[INFO Client 7]";
+ feed(&mut e,&[&format!("{t} Generating level 1 area \"G1_1\" with seed 1"),&format!("{i} [SCENE] Set Source [The Riverbank]"),&format!("{i} : You have entered The Riverbank.")]);
+ assert!(e.run.running,"auto-start on The Riverbank");
+ assert_eq!(e.run.times.len(),0);
+ feed(&mut e,&[&format!("{t} Generating level 3 area \"G1_town\" with seed 2"),&format!("{i} : You have entered Clearfell Encampment.")]);
+ assert_eq!(e.run.times.len(),1);
+ feed(&mut e,&[&format!("{t} Generating level 4 area \"G1_2\" with seed 3"),&format!("{i} : Nil (Monk) is now level 5")]);
+ assert_eq!(e.run.times.len(),2);
+ assert_eq!(get(&e.db,"character-level").unwrap().as_deref(),Some("5"));
+ assert_eq!(get(&e.db,"area-level").unwrap().as_deref(),Some("4"));
+ feed(&mut e,&[&format!("{t} Generating level 6 area \"G1_4\" with seed 4"),&format!("{i} : You have entered The Grelwood.")]);
+ assert_eq!(e.run.times.len(),3,"one split for Generating + the arrival line");
+ // Portal to town to sell, portal back: still on the Red Vale.
+ feed(&mut e,&[&format!("{i} : You have entered Clearfell Encampment."),&format!("{i} : You have entered The Grelwood.")]);
+ assert_eq!(e.run.times.len(),3,"a portal back into the Grelwood must not skip the Red Vale");
+ feed(&mut e,&[&format!("{t} Generating level 7 area \"G1_5\" with seed 5"),&format!("{t} Generating level 3 area \"G1_town\" with seed 6"),&format!("{i} : You have entered The Grelwood.")]);
+ assert!(e.run.finished,"Red Vale, town and the return finish the route");
+ let _=fs::remove_dir_all(&dir);
+}
 /// Returns (zone changed, character level changed, incoming @From trade whisper lines).
 fn poll(e:&mut Engine)->Result<(bool,bool,Vec<String>),String>{
  if e.log.is_empty(){return Ok((false,false,vec![]))}let mut f=fs::File::open(&e.log).map_err(err)?;let len=f.metadata().map_err(err)?.len();
@@ -265,7 +306,11 @@ fn poll(e:&mut Engine)->Result<(bool,bool,Vec<String>),String>{
   leveled=true;
  }
  if let Some(level)=parse_area_level(line){put(&e.db,"area-level",&level.to_string())?;leveled=true;}
- if let Some(z)=tracked_zone(line,&mut e.awaiting_entry){e.observe_zone(z)?;changed=true;
+ if let Some(z)=tracked_zone(line,&mut e.awaiting_entry){
+ // The same arrival twice ("Generating … G1_4" then "You have entered The Grelwood.") is one entry.
+ let same_place=!e.zone.trim().is_empty()&&zones::matches(&e.zone,z);
+ e.observe_zone(z)?;changed=true;
+ if same_place{continue;}
  if e.run.running{
   let step_zones:Vec<&str>=e.run.steps.iter().map(|s|s.zone.as_str()).collect();
   if let Some(target)=zones::resolve_advance(&step_zones,e.run.times.len(),z){e.split_to(target)?;}
@@ -274,7 +319,9 @@ fn poll(e:&mut Engine)->Result<(bool,bool,Vec<String>),String>{
   if let Ok(Some(saved_raw))=get(&e.db,"route"){
    if let Ok(saved)=serde_json::from_str::<serde_json::Value>(&saved_raw){
     if let (Some(build_name),Ok(saved_steps))=(saved["build"].as_str(),serde_json::from_value::<Vec<Step>>(saved["steps"].clone())){
-     if !saved_steps.is_empty()&&(zones::matches(&saved_steps[0].zone,z)||zones::matches("The Riverbank",z)){
+     let starts:Vec<(&str,String)>=saved_steps.iter().take(2).map(|s|(s.zone.as_str(),format!("{} {}",s.name,s.hint))).collect();
+     let starts:Vec<(&str,&str)>=starts.iter().map(|(zone,text)|(*zone,text.as_str())).collect();
+     if zones::should_auto_start(&starts,z){
       e.run=Run{build:build_name.to_owned(),steps:saved_steps,running:true,..Default::default()};
       e.since=Some(Instant::now());
       e.run.enter_location(z,0);
@@ -495,6 +542,7 @@ fn main(){
  // ExileDesk Trade is the market source (bars, Vaal Street, flip ideas): start it with us unless turned off.
  let trade_autostart={let state=app.state::<Shared>();let engine=state.lock().map_err(err)?;get(&engine.db,"trade-autostart")?.map_or(true,|value|value!="0")};
  if trade_autostart{trade_app::autostart(app.handle().clone());}
+ trade_app::watch(app.handle().clone());
  let h=app.handle().clone();std::thread::spawn(move||{let mut counter=0;loop{
   std::thread::sleep(Duration::from_millis(500));
   let st=h.state::<Shared>();let mut e=st.lock().unwrap_or_else(|poisoned|poisoned.into_inner());
@@ -515,7 +563,7 @@ fn main(){
    if w.label()=="overlay"{api.prevent_close();let _=overlay::open_overlay(w.app_handle().clone(),"hide".into());}
   }
  })
- .invoke_handler(tauri::generate_handler![quit_desktop,trade_autostart,trade_app::trade_state,trade_app::trade_start,trade_app::trade_place,trade_app::trade_pin,open_link,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::band_keyboard,vaal_street::vaal_street_values,vaal_street::vaal_street_close,vaal_street::vaal_street_layout,vaal_street::vaal_street_fit,vaal_street::vaal_street_drag,vaal_street::vaal_ideas_toggle,vaal_street::vaal_street_read_names,vaal_street::vaal_street_calibrate,vaal_street::vaal_street_frozen,vaal_street::vaal_street_test_tables,vaal_street::vaal_street_save_calibration,vaal_street::vaal_street_reset_calibration,reprice::reprice_apply,reprice::reprice_read,reprice::reprice_close,reprice::reprice_fit,map_mods_ocr::region_pick_start,map_mods_ocr::region_pick_close,bands::set_band_input,bands::paste_regex_to_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan,reward_ocr::rewards_watch]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
+ .invoke_handler(tauri::generate_handler![quit_desktop,trade_autostart,trade_app::trade_state,trade_app::trade_start,trade_app::trade_place,trade_app::trade_pin,guide_packs::guide_packs_list,guide_packs::guide_packs_delete,guide_packs::guide_packs_open,open_link,market_server_state,set_market_server,data_get,data_set,compare_set_craft_library,regex_shortcuts::compare_set_regex_library,regex_shortcuts::paste_overlay_regex,status,history,action,detect_client_log,set_log,hud,toggle_panel,open_craft_video,trade_link,overlay::open_overlay,overlay::fit_overlay,overlay::fit_hud,item_clipboard::read_item_clipboard,item_clipboard::clipboard_sequence,hotkeys::hotkey_settings,hotkeys::set_hotkey,bands::band_state,bands::set_help_bars,bands::set_panels_follow_game,bands::return_to_game,bands::band_keyboard,vaal_street::vaal_street_values,vaal_street::vaal_street_close,vaal_street::vaal_street_layout,vaal_street::vaal_street_fit,vaal_street::vaal_street_drag,vaal_street::vaal_ideas_toggle,vaal_street::vaal_street_read_names,vaal_street::vaal_street_calibrate,vaal_street::vaal_street_frozen,vaal_street::vaal_street_test_tables,vaal_street::vaal_street_save_calibration,vaal_street::vaal_street_reset_calibration,reprice::reprice_apply,reprice::reprice_read,reprice::reprice_close,reprice::reprice_fit,map_mods_ocr::region_pick_start,map_mods_ocr::region_pick_close,bands::set_band_input,bands::paste_regex_to_game,market_ocr::read_market_screenshot,reward_ocr::rewards_hide,reward_ocr::rewards_scan,reward_ocr::rewards_watch]).run(tauri::generate_context!()).unwrap_or_else(|error|report_fatal(&format!("Exile Desk stopped: {error}")));}
 
 /// Where crash and startup logs go: the isolated profile, else %APPDATA%\work.exiledesk.personal.
 fn log_dir()->PathBuf{

@@ -765,7 +765,7 @@ app.whenReady().then(async () => {
       zoomFactor: 1,      // never inherit a persisted per-origin zoom (see menu.js)
     },
   })
-  require('./window-chrome.js').attach(win, { docked: EMBEDDED })
+  require('./window-chrome.js').attach(win, { docked: EMBEDDED, embedded: EMBEDDED })
   // Exile Desk finds this window by its title ("ExileDesk Trade"): never let the page rename it.
   win.on('page-title-updated', (e) => e.preventDefault())
   startClientLogWatcher() // tails PoE 2 Client.txt if present; starts before loadURL so client-log:status awaits it

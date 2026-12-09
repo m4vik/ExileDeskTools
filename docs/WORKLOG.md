@@ -243,3 +243,46 @@ cd trade/desktop && npm test ; git stash && npm test && git stash pop     # fail
 node $TEMP/drive/cdp.mjs 9224|9223 "<clicks>" ; powershell -File $TEMP/drive/shot.ps1 <png>
 git add -A && git commit && git push
 ```
+
+## Step 13 — window chrome, Trade close → back into Exile Desk, wide screens, campaign, build packs
+
+**Trade unpinned → close returns it.** `trade/desktop/src/window-chrome.js`: a Trade that Exile Desk
+docked (started with `--exiledesk-embedded`, or got a dock message) no longer quits on close / Alt+F4
+while unpinned — it hides. `src-tauri/src/trade_app.rs`: `refresh()` sees the unpinned window hidden
+and docks it back; `watch()` (350 ms thread, started in `main.rs`) does that even when the Trade page
+isn't open, brings Exile Desk forward and emits `trade-returned` (main.tsx opens the Trade page).
+`WM_DOCK_STATE` wParam 2 (`DOCK_RELEASE`) is sent from `shutdown()` before `WM_CLOSE`, so quitting
+Exile Desk still closes Trade; Trade also closes normally if its parent process is gone.
+`src/tradePage.tsx` follows Rust's `pinned` instead of overriding it from localStorage. Trade's close
+button reads "Back to Exile Desk" while hosted. Test: `trade/desktop/test/window-chrome.test.mjs`.
+
+**Trade dock fills the page.** `src/style.css`: while the dock shows, the page is one window tall,
+views and the pin bar share a row and `.trade-dock` takes the rest (was `100vh - 210px`).
+
+**Exile Desk title bar + icon.** Main window `"decorations": false` (tauri.conf.json), own bar
+`src/ui/titleBar.tsx` (icon, name, section, drag/double-click, min/max/close — close still asks via
+CloseRequested). Window permissions added in `capabilities/default.json`. New icon (obsidian tile,
+gold route ring, waystone — same family as Trade's): `public/app-icon.svg` from
+`scripts/icon/make-app-icon-svg.mjs`, rasterised by `scripts/icon/render-app-icon.mjs` (headless Edge)
+into `src-tauri/icons/icon.ico` (16–256; the old one was a 766-byte placeholder).
+
+**Wide screens.** `main` lost its 1380 px cap; Builds splits into two columns from 1800 px; Info bars
+fields are capped; Campaign (fork) moved the timer into the run's top row and splits into two columns
+from 1800 px. Zone objectives list got its missing styles.
+
+**Campaign progression audit** (details in the fork report): re-entering an already finished zone
+(town portal and back) skipped steps in 8 places of the built-in route — fixed in `zones.rs`
+`resolve_advance` and `shared/campaignTracker.ts`; the same arrival logged twice counts once; Riverbank
+no longer auto-starts non-Act-1 routes. `server/campaignProgression.test.ts` (real log lines) + Rust tests.
+
+**Build / hint packs** (`exile-desk-pack/1`): `shared/guide/pack.ts` (validator with JSON paths, merge,
+migration of `exile-desk-build/1`), Builds tab import/export/template/AI prompt/packs list, packs
+folder `%APPDATA%\work.exiledesk.personal\packs` (`src-tauri/src/guide_packs.rs`), MCP server
+`server/mcp.ts` (`npm run mcp`), docs `docs/PACK-AUTHORING.md`, templates in `docs/templates/`.
+
+Verified: `npx tsc --noEmit`, root `npm test` 338/0, `cargo test --no-default-features` 52/0,
+`cargo build`; Trade desktop `window-chrome` test 5/5. Screenshots via headless Edge at 2560×1440 and
+1280×800 (Campaign, Builds, Info bars, Conveyor, Craft, Trade). Live debug app: title bar, icon,
+maximise/restore, objectives. Not checked live: the Trade dock/unpin/close round trip (Trade's
+node_modules aren't installed here and no installed Trade exists), Trade frontend lint/vitest (no
+node_modules), the installer build.
