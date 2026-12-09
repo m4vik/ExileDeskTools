@@ -334,7 +334,7 @@ export function CampaignTracker({
           <div className="run-clock" aria-label="Run time">
             <span className="run-timer">
               {clock(liveElapsed)}
-              <em>.{String(Math.floor(liveElapsed / 10) % 100).padStart(2, '0')}</em>
+              {!run?.running && <em>.{String(Math.floor(liveElapsed / 10) % 100).padStart(2, '0')}</em>}
             </span>
             {(comparison && (active || run?.finished)) && <span className="run-pace" data-trend={pace === null ? 'none' : pace <= 0 ? 'ahead' : 'behind'}>
               {pace === null ? <span className="run-pace-empty">pace after the first split</span> : <>
