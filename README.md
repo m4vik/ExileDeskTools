@@ -7,6 +7,8 @@ a currency exchange helper and reference tools, in one Windows app.
 
 ![Campaign page](docs/wiki/img/campaign-running.png)
 
+The 1.0 update adds a launch farming library, a searchable English and Chinese resource directory, a gold-aware exchange planner, and importable campaign routes with manual Act 5 and 6 milestones. [Release changes](CHANGELOG_1_0_UPDATE.md)
+
 ## What it does
 
 - **Campaign timer.** Follows your run through the route with `Client.txt`. Zones split by themselves,
