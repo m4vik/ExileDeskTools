@@ -48,6 +48,15 @@ export default function ModsView() {
   const list = useApi(() => api.modPools(), [])
   const pools = list.data?.pools || EMPTY_POOLS
   const currencies = list.data?.currencies || []
+  // No tables yet: a backend without a market seed builds them itself (a few minutes the first time).
+  // Look again every 20 s until they are in.
+  const waiting = Boolean(list.data && !pools.length)
+  const reloadList = useEffectEvent(() => list.reload())
+  useEffect(() => {
+    if (!waiting) return undefined
+    const t = setInterval(reloadList, 20000)
+    return () => clearInterval(t)
+  }, [waiting])
   const poolId = s && pools.length ? (pools.find(p => p.id === s.poolId) || pools[0]).id : null
   const fetched = useApi(() => (poolId ? api.modPool(poolId).then(prepare) : Promise.resolve(null)), [poolId])
   const pool = fetched.data && fetched.data.id === poolId ? fetched.data : null
@@ -173,7 +182,7 @@ export default function ModsView() {
                onFilter={setFilter} onTag={toggleTag} disabled={!list.data}
                item={strip} onPaste={modItem ? () => onPaste('button') : null} onClearItem={() => setItem(null)} />
       {failed && <div className="empty">Reopen the tab to load the modifier tables.</div>}
-      {!failed && list.data && !pools.length && <div className="empty">The modifier tables arrive with the next market update.</div>}
+      {!failed && list.data && !pools.length && <div className="empty">{list.data.building ? 'Building the modifier tables from the game data — the first time takes a few minutes. This page fills in by itself.' : 'The modifier tables arrive with the next market update.'}</div>}
       {loading && pools.length > 0 && <div className="mods-body"><div className="sk mods-skel" /><div className="sk mods-skel" /></div>}
       {shown && emptyPool && <div className="hint mods-hint">Lower the min level or raise the item level to open the pool.</div>}
       {shown && tables(0, true)}

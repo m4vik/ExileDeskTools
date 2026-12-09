@@ -133,12 +133,51 @@ async def lifespan(app: FastAPI):
         )
     if seed_poll_enabled():
         tasks.append(asyncio.create_task(_seed_poll_loop()))
+    if not db.MARKET_SEED_PATH:
+        tasks.append(asyncio.create_task(_mods_build_loop()))
     yield
     for t in tasks:
         t.cancel()
     await asyncio.gather(*tasks, return_exceptions=True)
     await finish_write(sidecar_supervisor.stop)
     await gateway.aclose()
+
+
+MODS_START_DELAY_S = 15  # let startup traffic (static data, digest) go first
+MODS_REBUILD_S = 7 * 86400  # rebuild a week-old build (new patch / league mods)
+MODS_RETRY_S = 6 * 3600  # a failed build (offline) tries again
+MODS_CHECK_S = 86400
+_mods_building = False
+
+
+async def _mods_build_loop():
+    """Trading → Mods needs the mod_pools / mod_currencies tables. Upstream desktop builds get them
+    from the market seed; a backend with no seed (the ExileDesk build ships none) builds them here
+    from the same sources shazam uses (RePoE + poe2db, app/modpool.refresh). The first build takes a
+    few minutes (poe2db pages); after that the tables live in the market DB and a start is instant."""
+    global _mods_building
+    await asyncio.sleep(MODS_START_DELAY_S)
+    while True:
+        wait = MODS_CHECK_S
+        try:
+            empty = not await run_in_threadpool(modpool.pools)
+            built_at = float(await run_in_threadpool(db.kv_get, "mods_built_at", 0) or 0)
+            if empty or time.time() - built_at > MODS_REBUILD_S:
+                _mods_building = True
+                log.info("building the mod tables (%s)", "none yet" if empty else "weekly rebuild")
+                result = await modpool.refresh()
+                if result.get("pools") and not result.get("last_error"):
+                    await run_in_threadpool(db.kv_set, "mods_built_at", time.time())
+                    log.info("mod tables built: %s pools", result.get("pools"))
+                else:
+                    log.warning("mod tables not built: %s", result.get("last_error"))
+                    wait = MODS_RETRY_S
+        except Exception as exc:
+            log.exception("mod tables build error: %s", exc)
+            wait = MODS_RETRY_S
+        finally:
+            _mods_building = False
+        await asyncio.sleep(wait)
 
 
 async def _gold_fee_loop():
@@ -601,7 +640,11 @@ async def gold_fees_refresh():
 # Reads only: the tables ride the market seed and are rebuilt on shazam (app/modpool.py).
 @app.get("/api/mods/pools")
 def mod_pools():
-    return {"pools": modpool.pools(), "currencies": modpool.currencies()}
+    return {
+        "pools": modpool.pools(),
+        "currencies": modpool.currencies(),
+        "building": _mods_building,  # no seed: the first build is running (_mods_build_loop)
+    }
 
 
 @app.get("/api/mods/pool/{pool_id}")

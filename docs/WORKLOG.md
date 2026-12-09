@@ -113,3 +113,37 @@ cd src-tauri && cargo test --no-default-features hotkey && cargo check
 npx tsc --noEmit && npm test                           # root
 git add -A && git commit && git push
 ```
+
+## Step 10 — Trading → Mods showed no item types (bases)
+
+Cause (not the league): the Mods tab reads the `mod_pools` / `mod_currencies` tables. Upstream Trade
+gets them from its market seed; our build ships no seed and nothing built them, so they stayed empty
+(`/api/mods/pools` → `{"pools":[],"currencies":[]}`). A manual `POST /api/mods/refresh` filled them
+(94 pools, 16 currencies) in about 5.5 minutes (it reads RePoE and poe2db).
+
+Changes:
+- `trade/backend/app/main.py`: `_mods_build_loop` runs when there is no seed. It builds the tables 15 s
+  after start if they are empty or older than a week, stamps `mods_built_at` in kv, retries after 6 h
+  if the build fails (offline), and checks once a day. `/api/mods/pools` also returns `building`.
+- `trade/frontend/src/components/ModsView.jsx`: while the tables are empty, the tab says it is building
+  them (when `building`) and re-reads every 20 s, so it fills in without a restart.
+- `trade/backend/tests/test_mods_build_loop.py` (new): empty → one build + stamp; fresh → no build;
+  failed → retry sooner.
+
+Verified: pytest 3/3; frontend lint OK, vitest 200/200, node tests 750 / 9 (unchanged). Live, with
+an empty data folder: the tab showed the "building" note (screenshot), the backend logged
+"building the mod tables (none yet)" and then "mod tables built: 94 pools" after about 5.5 minutes, and
+the tab filled in by itself (Rings: prefix/suffix tables). After a restart the tables were there at
+once and no rebuild ran.
+
+Commands:
+
+```
+cd trade/backend && DATA_DIR=$TEMP/trade-data PORT=8210 MARKET_SEED= ../.venv/Scripts/python run_desktop.py
+curl -s http://127.0.0.1:8210/api/mods/pools ; curl -s -X POST http://127.0.0.1:8210/api/mods/refresh
+DATA_DIR=$TEMP/trade-test-data ../.venv/Scripts/python -m pytest tests/test_mods_build_loop.py -q
+cd trade/frontend && npm run lint:style && npx vitest run && node --test test/*.mjs && npm run build
+DATA_DIR=$TEMP/trade-data-fresh ... run_desktop.py      # empty-folder live check + restart check
+node $TEMP/drive/cdp.mjs 9224 "<Trading → Mods>" ; node $TEMP/drive/cap.mjs 9224 mods-built.png 1400 900
+git add -A && git commit && git push
+```
