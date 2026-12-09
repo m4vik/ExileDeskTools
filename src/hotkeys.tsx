@@ -20,7 +20,8 @@ const actions = {
   'regex-category-3': 'Category menu 3',
 };
 export type HotkeyCommand = keyof typeof actions;
-export type Bindings = Partial<Record<HotkeyCommand | 'widescreen', {key: string; error: string | null}>>;
+/** shared: another app on this PC that also reacts to the combo (ExileDesk Trade's travel hotkey, Exiled Exchange 2). */
+export type Bindings = Partial<Record<HotkeyCommand | 'widescreen', {key: string; error: string | null; shared?: string | null}>>;
 export const shortcutLabel = (key: string) => key.replace(/Control/gi, 'Ctrl');
 
 /** One global shortcut with its own save button, for places that explain a single command in context. */
@@ -49,6 +50,7 @@ export function HotkeyField({command, label, bindings, onChange}: {command: Hotk
     {value !== undefined && value !== (binding?.key ?? '') && <button disabled={busy || !current.trim()}>Save</button>}
     {!binding && <small>Works in the Windows app</small>}
     {binding?.error && <small role="alert">Couldn't register this shortcut.</small>}
+    {binding?.shared && <small role="note">Also used by {binding.shared}</small>}
     {message && <small role="status">{message}</small>}
   </form>;
 }
@@ -90,7 +92,7 @@ export function HotkeySettings({bindings, onChange, regex = false}: {bindings: B
               void update(command, value);
             }}
           >
-            <span className="hotkey-name">{title}{binding?.error && <small role="alert">Couldn't register</small>}</span>
+            <span className="hotkey-name">{title}{binding?.error && <small role="alert">Couldn't register</small>}{binding?.shared && <small className="hotkey-shared" title={`Pressing it also triggers ${binding.shared}`}>Also used by {binding.shared}</small>}</span>
             <input
               aria-label={title}
               value={value}

@@ -131,12 +131,19 @@ pub fn init(app:&AppHandle)->Result<(),String>{
 pub async fn hotkey_settings(app:AppHandle)->Result<serde_json::Value,String>{
  let state=app.state::<Bindings>();
  let bindings=state.lock().map_err(err)?;
- let output=serde_json::to_value(&*bindings).map_err(err)?;
+ let mut output=serde_json::to_value(&*bindings).map_err(err)?;
+ // Other apps on this PC that react to the same combo (ExileDesk Trade's travel hotkey, EE2's shortcuts).
+ let peers=super::hotkey_peers::peers();
+ if let Some(map)=output.as_object_mut(){
+  for binding in map.values_mut(){
+   let shared=binding.get("key").and_then(|key|key.as_str()).and_then(|key|super::hotkey_peers::shared_with(key,&peers));
+   binding["shared"]=serde_json::json!(shared);
+  }
+ }
  #[cfg(windows)]
  {
   let mode=app.state::<Mutex<Result<super::widescreen::Widescreen,String>>>();
   let mode=mode.lock().map_err(err)?;
-  let mut output=output;
   output["widescreen"]=serde_json::json!({"key":"F2","error":mode.as_ref().err()});
   Ok(output)
  }
@@ -148,6 +155,7 @@ pub async fn hotkey_settings(app:AppHandle)->Result<serde_json::Value,String>{
 pub async fn set_hotkey(app:AppHandle,command:String,key:String)->Result<(),String>{
  let default=DEFAULTS.iter().find(|(name,_)|*name==command).map(|(_,key)|*key).ok_or("Unknown action")?;
  let key=if key.trim().is_empty(){default.to_owned()}else{key.trim().to_owned()};
+ let next_text=key.clone();
  let next=if key.is_empty(){None}else{Some(key.parse::<Shortcut>().map_err(|_|"Shortcut format: Control+Shift+F9")?)};
  if next.is_some_and(|key|key.mods.is_empty()){return Err("Add Ctrl, Alt, Shift or Win.".into())}
  let state=app.state::<Bindings>();
@@ -158,7 +166,10 @@ pub async fn set_hotkey(app:AppHandle,command:String,key:String)->Result<(),Stri
  if previous.is_some()&&previous==next{return Ok(())}
  if let Some(key)=next{
   if app.global_shortcut().is_registered(key)||super::regex_shortcuts::conflicts_with_scoped(key){return Err("This shortcut is already assigned to another action.".into())}
-  register(&app,key,command.clone()).map_err(|e|format!("Shortcut unavailable. {e}"))?;
+  register(&app,key,command.clone()).map_err(|e|match super::hotkey_peers::shared_with(&next_text,&super::hotkey_peers::peers()){
+   Some(owner)=>format!("Shortcut unavailable: {owner} uses it. Pick another combo or change it there."),
+   None=>format!("Shortcut unavailable (another app holds it). {e}"),
+  })?;
  }
  if let Some(prior)=previous{
   if let Err(error)=app.global_shortcut().unregister(prior){

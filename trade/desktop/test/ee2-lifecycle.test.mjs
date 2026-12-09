@@ -209,3 +209,20 @@ test('an item a hotkey burst captures after stop is not emitted', async (t) => {
   h.live.bursts[0]({ name: 'Foe Slicer', raw: 'Item Class: Two Hand Swords\nRarity: Rare\nFoe Slicer' })
   assert.deepEqual(items, [])
 })
+
+// Inside Exile Desk (hotkeyOnly) Trade must not poll the clipboard: Exile Desk's own copies (its Ctrl+D
+// price check, Conveyor) would land in Trade's History. Only when the hotkey hook fails does the poll start.
+test('hotkeyOnly runs no clipboard poll while the hook works, and falls back to one when it does not', async (t) => {
+  const h = harness(t)
+  const integ = new h.Integration({ hotkeyOnly: true })
+  const started = integ.start()
+  h.live.detections[0](PRESENT)
+  await started
+  assert.deepEqual(h.held(), { hotkeys: 1, clips: 0, configWatches: 1, timers: 2 })
+  // macOS health check: no key arrived, so the hook is treated as blocked → the clipboard fallback starts
+  const health = [...h.timers.values()].find(x => x.kind === 'timeout')
+  health.fn()
+  assert.equal(h.live.clips.size, 1)
+  integ.stop()
+  assert.deepEqual(h.held(), NONE)
+})

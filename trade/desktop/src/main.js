@@ -627,7 +627,7 @@ async function startEe2Integration() {
   try {
     const { ExiledExchangeIntegration } = require('./integrations/exiled-exchange')
     const { attachEe2Telemetry } = require('./dev-ee2-telemetry')   // DEV diagnostic (see CLAUDE.md)
-    _ee2 = new ExiledExchangeIntegration()
+    _ee2 = new ExiledExchangeIntegration({ hotkeyOnly: EMBEDDED || BUNDLED_IN_EXILE_DESK })   // inside Exile Desk: EE2 hotkeys only, not every copy
     attachEe2Telemetry(_ee2)  // beta/dev only (gated in telemetry.js): report hooks so we can verify remotely
     // The actions layer (roadmap §9): every item-checked → worker → one IngestIntent to the renderer.
     // The package is untouched; this attaches beside it. Telemetry goes through the one gated sender.

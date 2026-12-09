@@ -7,6 +7,7 @@ use tauri::{Emitter,Manager,State};
 mod bands;
 mod screen_capture;
 mod hotkeys;
+mod hotkey_peers;
 mod item_clipboard;
 
 mod market_process;

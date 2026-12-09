@@ -581,7 +581,7 @@ it('focus hotkey: a combo that registered but could not be saved is not reported
     fireEvent.click(button)
     fireEvent.keyDown(button, { key: 'j', ctrlKey: true })
     await settle()
-    expect(toasts).toHaveBeenCalledWith(expect.objectContaining({ text: 'CommandOrControl+J is taken by another app — pick another', ok: false }))
+    expect(toasts).toHaveBeenCalledWith(expect.objectContaining({ text: 'CommandOrControl+J is taken by another app (Exile Desk or EE2 hotkeys?) — pick another', ok: false }))
   } finally {
     window.poe2desktop.hotkey = previous
   }

@@ -46,9 +46,14 @@ const HEALTH_MS = 10000     // if uiohook delivers no key in this long, assume b
 const HOTKEY_WINDOW_MS = 700 // an item captured within this long after an EE2 hotkey is attributed to EE2
 
 class ExiledExchangeIntegration extends EventEmitter {
+  // opts.hotkeyOnly: take items ONLY from EE2's hotkeys (no clipboard safety-net poll) while the uiohook
+  // hook works. Set when Trade runs inside Exile Desk: Exile Desk copies items itself (its Ctrl+D price
+  // check sends Ctrl+C to the game, Conveyor reads every Ctrl+C), and the safety-net poll would ingest each
+  // of those copies into Trade's History. If uiohook can't load, the clipboard fallback still runs.
   constructor(opts = {}) {
     super()
     this._opts = opts
+    this._hotkeyOnly = Boolean(opts.hotkeyOnly)
     this._started = false
     this._run = 0              // bumped by every start() and stop(): an await that comes back to a newer run drops its result
     this._present = null       // last known EE2 presence (null = unknown)
@@ -120,12 +125,8 @@ class ExiledExchangeIntegration extends EventEmitter {
     this._notifiedFallback = false
 
     // Clipboard safety net (also the fallback surface). Starts slow; we speed it
-    // up if uiohook turns out unavailable or blocked.
-    this._clip = new ClipboardWatcher({
-      intervalMs: SLOW_MS,
-      onItem: (item) => this._emitItem(item, 'clipboard'),
-    })
-    try { this._clip.start() } catch (e) { this._safeError(e) }
+    // up if uiohook turns out unavailable or blocked. hotkeyOnly: started only as the fallback.
+    if (!this._hotkeyOnly) this._startClipboard(SLOW_MS)
 
     // Passive hotkey hook (primary, deterministic).
     this._hotkey = new HotkeyWatcher({
@@ -195,6 +196,12 @@ class ExiledExchangeIntegration extends EventEmitter {
     try { captureItemBurst({ onItem: (item) => { if (hotkey === this._hotkey) this._emitItem(item, 'ee2') } }) } catch (e) { this._safeError(e) }
   }
 
+  _startClipboard(intervalMs) {
+    if (this._clip) return
+    this._clip = new ClipboardWatcher({ intervalMs, onItem: (item) => this._emitItem(item, 'clipboard') })
+    try { this._clip.start() } catch (e) { this._safeError(e) }
+  }
+
   // uiohook is healthy (a key arrived) — no need to poll the clipboard fast.
   _relaxClipboard() {
     if (this._uiohookOk && this._clip) { try { this._clip.setIntervalMs(SLOW_MS) } catch (e) { ignored('ee2:clipboard-slow', e) } }
@@ -202,6 +209,7 @@ class ExiledExchangeIntegration extends EventEmitter {
 
   // Speed the clipboard up to cover EE2's restore window when uiohook can't.
   _degradeToClipboard(message) {
+    if (this._mode === 'active') this._startClipboard(FAST_MS)
     if (this._clip) { try { this._clip.setIntervalMs(FAST_MS) } catch (e) { ignored('ee2:clipboard-fast', e) } }
     if (!this._notifiedFallback) { this._notifiedFallback = true; this._safeError(new Error(message)) }
   }

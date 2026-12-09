@@ -68,3 +68,48 @@ WSMOD=trade/desktop/node_modules node $TEMP/drive/cdp.mjs 9224 "<click New group
 node $TEMP/drive/cap.mjs 9224 $TEMP/drive/picker.png 1400 900
 git add -A && git commit && git push
 ```
+
+## Step 9 — hotkey / Ctrl+C conflicts between Exile Desk, Trade and EE2
+
+Audit: the two apps share no default combo (Exile Desk: Ctrl+D, Ctrl+Shift+…; Trade: Ctrl+G travel).
+The real overlaps were:
+1. Trade's EE2 integration polled the clipboard every 600 ms with no app/foreground filter, so every item
+   Exile Desk copies (its Ctrl+D price check sends Ctrl+C to the game; Conveyor reads each Ctrl+C) also
+   landed in Trade's Workspace → History.
+2. Exiled Exchange 2's default price check is Ctrl+D — the same press as Exile Desk's price check — and
+   nothing told the user. A combo Trade holds (RegisterHotKey) made Exile Desk's error say only
+   "Shortcut unavailable".
+
+Changes:
+- `trade/desktop/src/integrations/exiled-exchange/index.js`: `hotkeyOnly` option. Items then come only
+  from EE2's own hotkey presses; the clipboard poll starts only as the fallback when the keyboard hook
+  can't run. `trade/desktop/src/main.js` sets it when Trade runs inside Exile Desk
+  (`--exiledesk-embedded` or the bundled marker). Standalone Trade is unchanged.
+- `src-tauri/src/hotkey_peers.rs` (new): reads ExileDesk Trade's travel hotkey
+  (`%APPDATA%\ExileDesk Trade\desktop-settings.json` → `focusHotkey`, default Ctrl+G) and EE2's shortcuts
+  (`%APPDATA%\exiled-exchange-2\apt-data\config.json`, or EE2's defaults if it is installed without a
+  config). Read-only.
+- `src-tauri/src/hotkeys.rs`: `hotkey_settings` adds `shared` per binding; `set_hotkey` names the owner
+  when registration fails ("Shortcut unavailable: ExileDesk Trade — travel to hideout uses it…").
+- `src/hotkeys.tsx` + `src/campaign.css`: Settings → Hotkeys shows "Also used by …" under a shared combo.
+- `trade/frontend/src/components/TradingSettings.jsx`: Trade's "taken" toast names the likely owners;
+  `test/lifecycle/operation-recovery.test.jsx` updated to the new text.
+- Tests: `trade/desktop/test/ee2-lifecycle.test.mjs` (+1: hotkeyOnly runs no poll, falls back when the
+  hook is blocked); `hotkey_peers` Rust tests (normalizing, Trade saved/default, EE2 config/defaults).
+
+Verified: `cargo test --no-default-features hotkey` 4/4, `cargo check` (only the 3 old dead-code
+warnings), `npx tsc --noEmit`, root `npm test` 0 fail, Trade desktop `npm test` 263 pass / 16 fail
+(baseline with the change stashed: 261 / 17), Trade frontend vitest 200/200, `lint:style` OK.
+Not checked live: EE2 isn't installed on this PC, and with no saved Trade hotkey nothing in Exile Desk
+overlaps Ctrl+G, so no warning shows here.
+
+Commands:
+
+```
+cd trade/desktop && node --test test/ee2-lifecycle.test.mjs && npm test
+git stash && npm test && git stash pop                 # baseline failure count
+cd trade/frontend && npx vitest run && npm run lint:style
+cd src-tauri && cargo test --no-default-features hotkey && cargo check
+npx tsc --noEmit && npm test                           # root
+git add -A && git commit && git push
+```

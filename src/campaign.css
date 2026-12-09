@@ -205,6 +205,7 @@
 .hotkey-row:last-of-type { border-bottom:0; }
 .hotkey-name { display:grid; gap:1px; color:var(--ui-text); font-size:var(--ui-text-md); }
 .hotkey-name small { color:var(--ui-negative); }
+.hotkey-name small.hotkey-shared { color:var(--ui-warning); }
 .hotkey-row input { font-family:var(--ui-mono); font-size:var(--ui-text-sm); }
 @media (max-width: 620px) { .hotkey-row { grid-template-columns:minmax(0, 1fr) auto auto; } .hotkey-row .hotkey-name { grid-column:1 / -1; } }
 .settings-path { display:block; font-family:var(--ui-mono); word-break:break-all; color:var(--ui-faint); }
