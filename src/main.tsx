@@ -1,3 +1,4 @@
+import {DEFAULT_CAMPAIGN_BUILD, campaignDraft, isCampaignDraft} from './campaignPresets';
 import {CampaignLevel} from './campaignLevel';
 import {CampaignRewardHint} from './campaignRewardHint';
 import {stepLocations} from '../shared/campaignGuide';
@@ -39,6 +40,7 @@ import './overlay.css';
 
 // Lazy-loaded heavy tabs & optional windows so HUD, overlay, and helper bands stay lightweight (F2).
 const MiniGuide = lazy(() => import('./miniGuide').then(m => ({default: m.MiniGuide})));
+const ResourcesPage = lazy(() => import('./resourcesPage').then(m => ({default: m.ResourcesPage})));
 const FarmStrategies = lazy(() => import('./farmStrategies').then(m => ({default: m.FarmStrategies})));
 const BandSettings = lazy(() => import('./helperBands').then(m => ({default: m.BandSettings})));
 const Instilling = lazy(() => import('./instilling').then(m => ({default: m.Instilling})));
@@ -78,6 +80,7 @@ const TABS = [
   {id: 'Library', icon: 'chaos', desc: 'In-game search regex: build, save and paste with a hotkey'},
   {id: 'Ritual', icon: 'whittling', desc: 'Visual Tribute reward picker'},
   {id: 'Instilling', icon: 'Solar Amulet', desc: 'Amulet passive picker and Liquid Emotions list'},
+  {id: 'Resources', icon: 'waystone', desc: 'Game databases, economy tools, build guides and community sources'},
   {id: 'References', icon: 'exalted', desc: 'Classes, bonuses, runes and hideouts'},
   {id: 'Farming', icon:'waystone', desc:'Mechanics, atlas and farming order'},
   {id: 'Notes', icon: 'vaal', desc: 'Notes and checklists'},
@@ -86,7 +89,7 @@ const TABS = [
 const NAV_GROUPS: {label: string; ids: readonly string[]}[] = [
   {label: 'In game', ids: ['Campaign', 'Builds', 'Info bars', 'Reward prices', 'Library']},
   {label: 'Trade & craft', ids: ['Trade','Vaal Street', 'Conveyor', 'Craft', 'Ritual', 'Instilling','Farming']},
-  {label: 'Reference', ids: ['References', 'Notes']},
+  {label: 'Reference', ids: ['Resources', 'References', 'Notes']},
 ];
 
 /** Old Russian page ids saved in localStorage → current English ids. */
@@ -111,8 +114,6 @@ function isChord(event: KeyboardEvent, shortcut: string) {
     event.shiftKey === parts.includes('shift') && event.altKey === parts.includes('alt') &&
     event.metaKey === parts.some(value => ['super','win','meta','command'].includes(value)));
 }
-
-const DEFAULT_CAMPAIGN_BUILD = 'Campaign to Atlas · 0.5.5';
 
 function DesktopCloseDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -175,6 +176,10 @@ function initialUnpinned(): string[] {
 
 function App() {
   const [page, setPage] = useState(initialSavedPage);
+  function openTradePlanner() {
+    try { localStorage.setItem('exile-desk:trade-view', 'planner'); } catch { /* Trade can still open without storage. */ }
+    setPage('Trade');
+  }
   // Sections taken off the sidebar; they stay one click away in "All sections".
   const [unpinned, setUnpinned] = useState<string[]>(initialUnpinned);
   const togglePinned = (id: string) => setUnpinned(prev => {
@@ -295,10 +300,15 @@ function App() {
         call<Snapshot>('status'),
         call<Bindings>('hotkey_settings'),
       ]);
-      const draft = savedRouteRaw
-        ? (JSON.parse(savedRouteRaw) as {build: string; steps: Step[]})
-        : {build: DEFAULT_CAMPAIGN_BUILD, steps: FULL_CAMPAIGN_STEPS};
-      if (!savedRouteRaw) {
+      let stored: unknown = null;
+      if (savedRouteRaw) {
+        try { stored = JSON.parse(savedRouteRaw); } catch { /* An unreadable draft stays in storage for recovery. */ }
+      }
+      const savedDraft = isCampaignDraft(stored) ? stored : null;
+      const draft = campaignDraft(savedDraft);
+      if (savedRouteRaw && !savedDraft) {
+        if (live) setError('The saved campaign draft could not be read. Showing the built-in route.');
+      } else if (draft !== savedDraft) {
         await write('route', draft);
       }
       if (live) {
@@ -324,14 +334,13 @@ function App() {
   const [regexToast, setRegexToast] = useState('');
 
   useEffect(() => {
-    if (!run?.running) return;
+    if (!run?.running || skillsMode || guideMode) return;
     let id: number | undefined;
     const sync = () => {
       if (id !== undefined) window.clearInterval(id);
       if (document.visibilityState === 'visible') {
         setTick(performance.now());
-        // The clock shows whole seconds: 4 Hz keeps it accurate without re-rendering the HUD 10x a second over the game.
-        id = window.setInterval(() => setTick(performance.now()), 250);
+        id = window.setInterval(() => setTick(performance.now()), 1000);
       }
     };
     sync();
@@ -719,7 +728,7 @@ function App() {
                 <RegexSettings compact library={regex.library} update={regex.update} bindings={bindings} onBindings={setBindings}/>
               </Card>
             </div>
-          ) : page === 'Builds' ? <Suspense fallback={LoadingFallback}><BuildsPage/></Suspense> : page === 'Info bars' ? <Suspense fallback={LoadingFallback}><InfoBarsPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Reward prices' ? <Suspense fallback={LoadingFallback}><RewardPricesPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies/></Suspense> : page === 'Tools' ? (
+          ) : page === 'Builds' ? <Suspense fallback={LoadingFallback}><BuildsPage/></Suspense> : page === 'Info bars' ? <Suspense fallback={LoadingFallback}><InfoBarsPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Reward prices' ? <Suspense fallback={LoadingFallback}><RewardPricesPage bindings={bindings} onBindings={setBindings}/></Suspense> : page === 'Farming' ? <Suspense fallback={LoadingFallback}><FarmStrategies onOpenTrade={openTradePlanner}/></Suspense> : page === 'Tools' ? (
             <div className="sections-home">
               {bindings.dashboard && !bindings.dashboard.error && (
                 <p className="sections-hint">In game: tap <kbd className="ui-kbd">{shortcutLabel(bindings.dashboard.key)}</kbd> for the quick pick, or hold it and release over a section.</p>
@@ -758,10 +767,12 @@ function App() {
               <StashConveyor
                 host={host}
                 token={token}
-                league={league || 'Runes of Aldur'}
+                league={league || 'Standard'}
                 onSimulateWhisper={tradeWhispers.simulateDemo}
               />
             </Suspense>
+          ) : page === 'Resources' ? (
+            <Suspense fallback={LoadingFallback}><ResourcesPage /></Suspense>
           ) : page === 'References' ? (
             <Suspense fallback={LoadingFallback}><ReferencesPage /></Suspense>
           ) : page === 'Notes' ? (
@@ -808,13 +819,13 @@ function App() {
             onSimulateZone={z => guard(() => call('simulate_zone', {zone: z}))}
           />
         )}
-        {!isTauri() && wheelOpen && (
+        {!overlayWindow && !isTauri() && wheelOpen && (
           <div className="wheel-preview">
             <QuickWheel tools={WHEEL_TOOLS} open={openWheelTool} onClose={() => overlayLayout('hide')} />
           </div>
         )}
-        {!isTauri() && price && <div className="wheel-preview">{price}</div>}
-        {!isTauri() && regexPopup && <div className="wheel-preview">{regexPopup}</div>}
+        {!overlayWindow && !isTauri() && price && <div className="wheel-preview">{price}</div>}
+        {!overlayWindow && !isTauri() && regexPopup && <div className="wheel-preview">{regexPopup}</div>}
       </div>
     </>
   );
