@@ -259,7 +259,7 @@
   inset: auto 1rem 1rem auto;
   max-width: min(28rem, 95vw);
   padding: .7rem 1rem;
-  color: #fff;
-  background: #422921;
-  border: 1px solid #ca8864;
+  color: var(--ui-text-strong);
+  background: var(--ui-negative-soft);
+  border: 1px solid var(--ui-negative);
 }

@@ -1,6 +1,6 @@
 import defaultLeagues from '../shared/trade2Leagues.json';
 import {pickActiveLeague} from '../shared/tradeRateLimit';
-import {broadcast, read, write} from './native';
+import {read, write} from './native';
 
 const LEAGUE_KEY = 'league';
 const LEAGUE_MANUAL_KEY = 'league-manual';
@@ -25,7 +25,7 @@ export async function resolveInitialLeague(host: string, token: string): Promise
 
   let serverLeagues: string[] = [];
   let serverActive = '';
-  let source = 'catalog 0.5.5';
+  let source = 'bundled snapshot';
 
   try {
     const res = await fetch(host + '/v1/leagues/active', {
@@ -49,13 +49,12 @@ export async function resolveInitialLeague(host: string, token: string): Promise
   // here was already handed to it (setManualLeague), so the two apps always show the same league.
   const fromTrade = source === 'ExileDesk Trade' && !!serverActive;
   const cached = serverLeagues.length ? serverLeagues : await read<string[]>('leagues:' + host, []);
-  const leagues = fromTrade ? serverLeagues : [...new Set([...cached, ...defaultLeagues.leagues].filter(Boolean))];
+  const leagues = cached.length ? cached : defaultLeagues.leagues;
   const detectedActive = serverActive || pickActiveLeague(leagues, 'Standard');
-  const active = fromTrade ? serverActive : manual && saved ? saved : (saved && !/^standard$/i.test(saved) ? saved : detectedActive);
+  const active = fromTrade ? serverActive : manual && saved ? saved : detectedActive;
 
   if (active && active !== saved) {
     await write(LEAGUE_KEY, active);
-    await broadcast('league-changed');
   }
   return {active, leagues: [...new Set([active, ...leagues])], source};
 }
@@ -63,7 +62,6 @@ export async function resolveInitialLeague(host: string, token: string): Promise
 export async function setManualLeague(nextLeague: string): Promise<void> {
   const clean = nextLeague.trim();
   if (!clean) return;
-  await write(LEAGUE_KEY, clean);
   await write(LEAGUE_MANUAL_KEY, true);
   // One league for both apps: ExileDesk Trade follows (and its market crawl with it).
   try {
@@ -77,5 +75,5 @@ export async function setManualLeague(nextLeague: string): Promise<void> {
   } catch {
     // Trade not running: it keeps its own league until the next pick
   }
-  await broadcast('league-changed');
+  await write(LEAGUE_KEY, clean);
 }
