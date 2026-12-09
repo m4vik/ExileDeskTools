@@ -26,6 +26,14 @@ A pack adds campaign hints for every build, and/or whole builds.
 - **Packs folder** opens `%APPDATA%\work.exiledesk.personal\packs`. Any `.json` pack you put there loads
   by itself.
 
+## Use case: bring a guide you found online
+
+1. **Copy AI prompt**, paste it into ChatGPT or Claude with the guide's text (gems per act, vendor regex,
+   gear breakpoints) and ask for an `exile-desk-pack` file.
+2. Save the answer as a `.json` file and **Open a JSON file**. Fix any error it points at; warnings import.
+3. **Use** the new build. From the next zone, the info bars show its gems and notes under the route, and
+   the [Library](Library.md) is the place for its vendor regex.
+
 ## Making a build
 
 - **Download template**: every zone's current hints plus an example build. Edit it in any text editor.

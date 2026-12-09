@@ -5,7 +5,7 @@ a currency exchange helper and reference tools, in one Windows app.
 
 [Wiki](https://github.com/m4vik/ExileDeskTools/wiki) · [Use cases](https://github.com/m4vik/ExileDeskTools/wiki/Use-Cases) · [Hotkeys](https://github.com/m4vik/ExileDeskTools/wiki/Hotkeys) · [Changelog](CHANGELOG.md) · [Русская версия](README.ru.md)
 
-![Campaign page](docs/wiki/img/page-campaign.png)
+![Campaign page](docs/wiki/img/campaign-running.png)
 
 ## What it does
 
@@ -21,7 +21,7 @@ a currency exchange helper and reference tools, in one Windows app.
 - **Library, Conveyor, Craft, Ritual, Instilling, References.** Regex library, stash pricing,
   crafting recipes, Tribute and amulet pickers, and reference sheets for classes and runes.
 
-![Vaal Street page](docs/wiki/img/page-vaal-street.png)
+![Vaal Street page](docs/wiki/img/vaal-street-page.png)
 
 ## How it stays honest
 

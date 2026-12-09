@@ -1,75 +1,103 @@
 # Use cases
 
-Short walkthroughs of what people actually do with Exile Desk, in the order they tend to happen.
-Each one names the pages and keys involved.
+Short walkthroughs of what people actually do with Exile Desk, roughly in the order they happen in a
+league. Each one names the pages and keys involved and links to the full guide with a worked example.
 
-## Run the campaign with a timer
+## Levelling
+
+### Run the campaign with a timer
 
 1. Settings → Game log: let Exile Desk find `Client.txt`.
 2. Campaign: pick a route, press **Start run** when you enter the first zone.
-3. Zones split by themselves as you go. Ctrl+Shift+F9 splits by hand if something doesn't match.
-4. Ctrl+Shift+F10 shows the timer overlay over the game.
+3. Zones split by themselves. Ctrl+Shift+F9 splits by hand for steps like "collect both keys".
+4. Ctrl+Shift+F10 shows the timer over the game, or press F2 and use the [info bars](Info-Bars.md).
+5. Before leaving each act, check its permanent bonuses on the act panel.
 
 See [Campaign](Campaign.md).
 
-## Follow a build
+### Follow a build
 
 1. Builds: pick the active build, or import one from a pack.
-2. Keep the page open on a second screen, or pin the info bars (Ctrl+Shift+F7) over the game.
-3. Use the Reference pages (References, Notes) between zones without leaving the game.
+2. The info bars and the Links overlay show the build's notes and gem links for the zone you're in.
+3. Save its vendor regex in the [Library](Library.md) and paste it at every vendor with Ctrl+Shift+R.
 
-See [Builds](Builds.md) and [References](References.md).
+See [Builds](Builds.md).
 
-## Find out what a reward is worth
+## Mapping
 
-1. In an Expedition, a vendor or a Ritual, press Ctrl+Shift+E.
-2. The overlay tags each reward with its current price. Prices come from the same data as ExileDesk Trade.
+### Pick a farm and see what it really makes
 
-See [Reward prices](Reward-Prices.md) and [Ritual](Ritual.md).
+1. [Farming](Farming.md): filter by mechanic and budget, read the strategy's atlas, waystone and tablet setup.
+2. Run it for an hour with the [Strat Calculator](Trade-Strat-Calculator.md) timing from the game log.
+3. Compare its Divine per hour with your other strats.
 
-## Search for items in the stash or trade site
+### Sort and price a session's loot
 
-1. Build the regex in Trade → Trading → Regex, or in Library.
-2. Copy it, or press Ctrl+Shift+R and pick it from the regex menu.
-3. Paste it into the game's search box.
+1. [Conveyor](Conveyor.md): Start listening, Ctrl+C each waystone and tablet.
+2. List the **Sell** pile, run the **Run** ones, reroll the rest.
+3. **Copy sell regex** to find the sell pile in your stash.
+4. Buyers' whispers show as cards with Invite / Trade / Ty buttons.
 
-See [Trade](Trade.md) and [Library](Library.md).
+### Find out what a reward is worth
 
-## Flip a currency on the exchange
+Expedition, vendor or Ritual reward window open: **Ctrl+Shift+E**. The best one is starred.
+At a Ritual altar with many offers, [Ritual](Ritual.md) picks the best set for your Tribute.
 
-1. Open the Currency Exchange with your two currencies.
-2. Ctrl+Shift+X opens Vaal Street. Hold Alt, press R to read the market.
-3. Use Ideas or click a row, set the order, and place it yourself in the game.
-4. Each order is logged. Review the day's balance on the Vaal Street page.
+See [Reward prices](Reward-Prices.md).
 
-See [Vaal Street](Vaal-Street.md).
+### Is this item an upgrade?
 
-## Check a market before you commit
+Copy it, paste it into [Craft → Compare and stash](Craft.md#compare-and-stash-is-it-an-upgrade), and
+compare with your Path of Building gear.
 
-1. In Trade, open Economy → Spreads (Ctrl+K, "spreads").
-2. Check the item on Board for its history.
-3. Only then trade, through Vaal Street or the trade site.
+## Trading
 
-See [Trade](Trade.md).
+### Price check anything
 
-## Pick a Ritual or Instilling choice
+Ctrl+D in game, or Trade → [Board](Trade.md#board) for currency with its history.
 
-1. Open Ritual and tap the Tribute options you are weighing, side by side. Presets fill common combinations.
-2. Instilling: look up amulet passives and Liquid Emotions before you spend the currency.
-3. Make the actual choice in game.
+### Flip a currency on the exchange
 
-See [Ritual](Ritual.md) and [Instilling](Instilling.md).
+1. Find a pair with a stable spread and enough volume: Trade → Economy → **Spreads**.
+2. In game, open the exchange and press **Ctrl+Shift+X**, then Alt + R.
+3. Buy one step above the best buyer, sell one step under the cheapest seller.
 
-## Batch price stash items
+See [Flipping](Trade-Flipping.md) and [Vaal Street](Vaal-Street.md).
 
-1. Conveyor: press **Start listening**, then Ctrl+C on each stash item in the game. Each item is captured and priced.
-2. Set the sell threshold on the right. Items get Sell, Run, Reroll or Dangerous verdicts, and the batch value adds up the sell pile.
-3. **Copy sell regex** gives one search for everything on the sell pile.
+### Run an arbitrage loop
 
-See [Conveyor](Conveyor.md).
+Trade → Stash → **Arbitrage**: enter your holdings, pick a preset, and follow a loop that turns currency
+into more of itself through other pairs, with gold fees counted.
+
+See [Arbitrage](Trade-Arbitrage.md).
+
+### Convert currency at the best rate
+
+Trade → Stash → **Convert**: the best route and whole lots for the exchange.
+
+See [Stash and Convert](Trade-Stash.md).
+
+### Buy in bulk or snipe a listing
+
+Save the search in Trade → Trading → **Workspace**, turn on **Bulk buy**, or put it on **Live** and press
+Ctrl+G when it pings.
+
+See [Searching](Trade-Searching.md).
+
+### Protect your currency against inflation
+
+Trade → Economy → **Inflation** and **Hold**: what is losing value and what to park it in.
+
+See [Economy](Trade-Economy.md).
+
+## Crafting
+
+1. [Craft](Craft.md): pick a recipe, send it to the Shopping list to see what it costs.
+2. Check the odds in Trade → Trading → **Mods** before buying the base.
+3. Instilling an amulet: [Instilling](Instilling.md) tells you which three Emotions to buy.
 
 ## Where to start
 
-- New to the tool: [Home](Home.md), then Campaign.
-- Trading: Trade, then Vaal Street.
+- New to the tool: [Home](Home.md), then [Campaign](Campaign.md).
+- Trading: [Trade](Trade.md), then [Flipping](Trade-Flipping.md).
 - Everything keyboard: [Hotkeys](Hotkeys.md).
