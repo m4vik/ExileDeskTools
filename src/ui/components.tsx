@@ -10,28 +10,28 @@ import './ui.css';
 /* ---- Item cards from poe2db (through the local market server, cached there for 30 days) ------- */
 
 const infoCache = new Map<string, Promise<ItemInfo | null>>();
-let hostPromise: Promise<{host: string; token: string}> | null = null;
-
-function marketConnection() {
-  hostPromise ??= read<{host: string; token: string}>('connection', {host: 'http://127.0.0.1:4178', token: ''})
-    .catch(() => ({host: 'http://127.0.0.1:4178', token: ''}));
-  return hostPromise;
-}
+const MAX_ITEM_CARDS = 256;
 
 export function loadItemInfo(name: string): Promise<ItemInfo | null> {
   const key = name.trim().toLowerCase();
   if (!key) return Promise.resolve(null);
   let pending = infoCache.get(key);
-  if (!pending) {
-    pending = marketConnection().then(async ({host, token}) => {
-      const response = await fetch(host + '/v1/item-info?' + new URLSearchParams({name}), {
-        headers: token ? {Authorization: 'Bearer ' + token} : {}, signal: AbortSignal.timeout(16000),
-      });
-      return response.ok ? await response.json() as ItemInfo : null;
-    }).catch(() => null);
-    // A failed lookup (server off) is retried next time instead of being remembered.
-    void pending.then(info => {if (!info) infoCache.delete(key);});
+  if (pending) {
+    infoCache.delete(key);
     infoCache.set(key, pending);
+    return pending;
+  }
+  pending = read('connection', {host: 'http://127.0.0.1:4178', token: ''}).then(async ({host, token}) => {
+    const response = await fetch(host + '/v1/item-info?' + new URLSearchParams({name}), {
+      headers: token ? {Authorization: 'Bearer ' + token} : {}, signal: AbortSignal.timeout(16000),
+    });
+    return response.ok ? await response.json() as ItemInfo : null;
+  }).catch(() => null);
+  void pending.then(info => {if (!info && infoCache.get(key) === pending) infoCache.delete(key);});
+  infoCache.set(key, pending);
+  if (infoCache.size > MAX_ITEM_CARDS) {
+    const oldest = infoCache.keys().next();
+    if (!oldest.done) infoCache.delete(oldest.value);
   }
   return pending;
 }

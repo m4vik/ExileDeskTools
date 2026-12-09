@@ -121,16 +121,23 @@ function TradeDock() {
     const ro = new ResizeObserver(onChange);
     if (dock.current) ro.observe(dock.current);
     // Poll: the window appears seconds after launch, and modal dialogs open without an event we can hear.
+    let polling = false;
     const timer = window.setInterval(async () => {
-      await sync();
+      if (polling || document.hidden) return;
+      polling = true;
       try {
+        await sync();
+        if (!alive) return;
         const s = await call<TradeState>('trade_state');
         if (!alive) return;
-        setState(s);
+        setState(prev => prev && prev.running === s.running && prev.starting === s.starting &&
+          prev.error === s.error && prev.source === s.source && prev.available === s.available &&
+          prev.pinned === s.pinned ? prev : s);
         // Docked back by Exile Desk (the window's close button), or unpinned elsewhere.
         if (s.running && !pinBusy.current && s.pinned !== pinnedRef.current) { adoptPinned(s.pinned); void sync(true); }
-      } catch { /* ignore */ }
-    }, 400);
+      } catch { /* retry on the next visible tick */ }
+      finally { polling = false; }
+    }, 1000);
     return () => {
       alive = false;
       window.removeEventListener('resize', onChange);
