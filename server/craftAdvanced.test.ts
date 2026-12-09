@@ -99,3 +99,20 @@ test('analyzeCraftGoal считает вероятность, среднее ч�
   assert.equal(goal.hasUnknownWeights, true);
   assert.ok(BUILTIN_CRAFT_POOLS.length >= 5);
 });
+
+test('1.0 fracture counts eligible mods, locks once, and preserves excluded modifiers', () => {
+  const ordinary = POOL.map(entry => ({...entry}));
+  const desecrated = {group: 'abyss', side: 'suffix' as const, name: 'Desecrated mod', fractureExclusion: 'desecrated' as const};
+  const item: CraftItem = {name: 'Uncorrupted rare', rarity: 'rare', limit: 3, mods: [...ordinary, desecrated]};
+  assert.equal(ordinary.length, 4);
+  const hits = craftOutcomes(item, 'fracture', []);
+  assert.equal(hits.length, 4);
+  assert.ok(hits.every(hit => hit.mod.protected && hit.mod.group !== 'abyss' && hit.weight === 1));
+  assert.ok(hits.every(hit => hit.item.mods.filter(mod => mod.protected).length === 1));
+  assert.equal(item.mods.filter(mod => mod.protected).length, 0);
+  assert.deepEqual(craftOutcomes({...item, mods: [desecrated, ...ordinary.slice(1)]}, 'fracture', []), []);
+  assert.deepEqual(craftOutcomes({...item, corrupted: true}, 'fracture', []), []);
+  assert.deepEqual(craftOutcomes({...item, rarity: 'magic'}, 'fracture', []), []);
+  assert.deepEqual(craftOutcomes(hits[0].item, 'fracture', []), []);
+  assert.ok(craftOutcomes(hits[0].item, 'annul', []).every(hit => hit.item.mods.some(mod => mod.protected)));
+});

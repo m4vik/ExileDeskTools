@@ -5,6 +5,7 @@ export type Modifier = {
   side: Side;
   group: string;
   protected?: boolean;
+  fractureExclusion?: 'desecrated' | 'ineligible';
   minLevel?: number;
 };
 export type Entry = Modifier & {
@@ -30,6 +31,7 @@ export type Operation =
   | 'alchemy'
   | 'exalt'
   | 'augment'
+  | 'fracture'
   | 'annul'
   | 'regal'
   | 'chaos'
@@ -179,6 +181,17 @@ export function craftOutcomes(
     case 'alchemy':
       return []; // Four-step sampling is handled by rollAlchemy.
 
+    case 'fracture': {
+      if (item.rarity !== 'rare' || item.mods.some(mod => mod.protected)) return [];
+      const eligible = item.mods.filter(mod => !mod.fractureExclusion);
+      if (eligible.length < 4) return [];
+      return eligible.map(target => {
+        const mod = {...target, protected: true};
+        return {mod, note: 'Fractured', weight: 1,
+          item: {...item, mods: item.mods.map(existing => existing === target ? mod : existing)}};
+      });
+    }
+
     case 'annul':
       return removeModifier(item, side);
 
@@ -310,22 +323,26 @@ export function readAffixes(text: string, weighted: true): Entry[];
 export function readAffixes(text: string, weighted: boolean) {
   return text.split(/\r?\n/).flatMap<Modifier | Entry>((line, index) => {
     if (!line.trim()) return [];
-    const [side, group, name, last, lock, ...extra] = line.split('|').map(s => s.trim());
-    const minLevel = !weighted && last !== undefined && last !== 'lock' ? Number(last) : undefined;
-    if (
-      (side !== 'prefix' && side !== 'suffix') ||
-      !group ||
-      !name ||
-      extra.length ||
-      (weighted
-        ? !last || lock !== undefined || !Number.isFinite(Number(last)) || Number(last) <= 0
-        : (minLevel !== undefined && (!Number.isInteger(minLevel) || minLevel < 1 || minLevel > 100)) ||
-          (lock !== undefined && (minLevel === undefined || lock !== 'lock')))
-    ) {
-      throw Error('Check the format of line ' + (index + 1) + '.');
-    }
+    const [side, group, name, last, marker, ...extra] = line.split('|').map(s => s.trim());
+    const fail = (): never => {throw Error('Check the format of line ' + (index + 1) + '.');};
+    if ((side !== 'prefix' && side !== 'suffix') || !group || !name || extra.length) return fail();
     const mod: Modifier = {side, group, name};
-    return weighted ? [{...mod, weight: Number(last)}] :
-      [{...mod, ...(minLevel === undefined ? {} : {minLevel}), protected: last === 'lock' || lock === 'lock'}];
+    if (weighted) {
+      const weight = Number(last);
+      if (!Number.isFinite(weight) || weight <= 0 || marker !== undefined) return fail();
+      return [{...mod, weight}];
+    }
+    const lastIsMarker = last === 'lock' || last === 'desecrated' || last === 'ineligible';
+    const status = lastIsMarker ? last : marker;
+    if ((lastIsMarker && marker !== undefined) ||
+      (status !== undefined && status !== 'lock' && status !== 'desecrated' && status !== 'ineligible')) return fail();
+    if (last !== undefined && !lastIsMarker) {
+      const level = Number(last);
+      if (!Number.isInteger(level) || level < 1 || level > 100) return fail();
+      mod.minLevel = level;
+    }
+    mod.protected = status === 'lock';
+    if (status === 'desecrated' || status === 'ineligible') mod.fractureExclusion = status;
+    return [mod];
   });
 }

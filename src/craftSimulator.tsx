@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   analyzeCraftGoal,
   canRollAlchemy,
@@ -42,6 +42,7 @@ const OPERATION_ICONS: Record<Operation, {icon: string; short: string}> = {
   augment: {icon: 'augment', short: 'Augment'},
   regal: {icon: 'regal', short: 'Regal'},
   exalt: {icon: 'exalted', short: 'Exalted'},
+  fracture: {icon: 'Fracturing Orb', short: 'Fracture'},
   annul: {icon: 'annul', short: 'Annul'},
   chaos: {icon: 'chaos', short: 'Chaos'},
   omen_whittling: {icon: 'whittling', short: 'Whittling'},
@@ -61,7 +62,7 @@ async function loadLibrary(): Promise<{state: CraftLibrary; raw: string | null}>
   const legacy = await read<CraftProject | null>('craft-simulator', null);
   const projects = legacy ? [{
     id: 'migrated', title: legacy.branches[0]?.steps[0]?.item.name ?? 'Previous project',
-    project: {...legacy, mechanicsVersion: CRAFT_MECHANICS_VERSION},
+    project: {...legacy, mechanicsVersion: legacy.mechanicsVersion ?? '0.5.5'},
   }] : [];
   return {raw, state: {active: projects[0]?.id ?? '', projects}};
 }
@@ -72,6 +73,7 @@ const OPERATIONS: Record<Operation, string> = {
   augment: 'Orb of Augmentation (Magic +1)',
   regal: 'Regal Orb (Magic → Rare +1)',
   exalt: 'Exalted Orb (Rare +1)',
+  fracture: 'Fracturing Orb (lock one of at least four eligible explicit modifiers)',
   annul: 'Orb of Annulment (−1 mod)',
   chaos: 'Chaos Orb (−1 / +1 mod)',
   omen_whittling: 'Omen of Whittling + Chaos (remove lowest level)',
@@ -238,7 +240,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
   }
 
   function toggleStartingMod(entry: Entry) {
-    setPickedMods(previous => previous.includes(entry) ? previous.filter(mod => mod !== entry) :
+    setPickedMods(previous => previous.some(mod => mod.group === entry.group && mod.name === entry.name && mod.minLevel === entry.minLevel) ? previous.filter(mod => mod.group !== entry.group) :
       [...previous.filter(mod => mod.group !== entry.group), entry]);
   }
 
@@ -315,16 +317,17 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
   const poolGroups = project ? [...new Set(project.pool.map(e => e.group))] : [];
   const activeEssence = poolGroups.includes(essenceGroup) ? essenceGroup : poolGroups[0] || '';
   const isEssence = operation === 'essence' || operation === 'perfect_essence';
-  const readOnly = Boolean(project?.mechanicsVersion && project.mechanicsVersion !== CRAFT_MECHANICS_VERSION);
-  const outcomes = step && !readOnly
+  const historical = (project?.mechanicsVersion ?? '0.5.5') === '0.5.5';
+  const readOnly = Boolean(project && !historical && project.mechanicsVersion !== CRAFT_MECHANICS_VERSION);
+  const outcomes = useMemo(() => step && project && !readOnly && !(historical && operation === 'fracture')
     ? craftOutcomes(
         step.item,
         operation,
-        project!.pool,
+        project.pool,
         side || undefined,
         isEssence ? activeEssence : undefined,
       )
-    : [];
+    : [], [step, project, operation, readOnly, historical, side, isEssence, activeEssence]);
   const total = outcomes.reduce((sum, entry) => sum + entry.weight, 0);
   const unknownWeightEntries = project?.pool.filter(e => e.weightUnknown) ?? [];
 
@@ -471,7 +474,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
             {imported && (
               <p>
                 <strong>{imported.base}</strong> · {imported.entries.length}{' '}
-                modifiers
+                modifiers · pool snapshot {imported.patch}
               </p>
             )}
 
@@ -510,8 +513,18 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
 
             {kind !== 'normal' && isCatalogPool && <div className="craft-mod-picker">
               <label>Starting mods <input placeholder="Find a mod · Life, Cold Resistance…" value={modSearch} onChange={e => setModSearch(e.target.value)}/></label>
-              <div className="actions">{pickedMods.map(mod => <button key={mod.group} type="button"
-                onClick={() => setPickedMods(previous => previous.filter(entry => entry !== mod))}>{mod.name} ×</button>)}</div>
+              {pickedMods.map(mod => <div key={mod.group} className="actions">
+                <button type="button" onClick={() => setPickedMods(previous => previous.filter(entry => entry !== mod))}>{mod.name} ×</button>
+                <select aria-label={'Fracture status of ' + mod.name} value={mod.protected ? 'lock' : mod.fractureExclusion ?? ''}
+                  onChange={event => {
+                    const status = event.target.value;
+                    setPickedMods(previous => previous.map(entry => entry === mod ? {...entry, protected: status === 'lock',
+                      fractureExclusion: status === 'desecrated' || status === 'ineligible' ? status : undefined} : entry));
+                  }}>
+                  <option value="">Fracturable</option><option value="desecrated">Desecrated</option>
+                  <option value="ineligible">Other ineligible mod</option><option value="lock">Already fractured</option>
+                </select>
+              </div>)}
               <div className="craft-affix-columns">
                 {(['prefix','suffix'] as const).map(side => {
                   const picked = pickedMods.filter(mod => mod.side === side).length;
@@ -521,7 +534,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                   return <div key={side}>
                     <h3>{side === 'prefix' ? 'Prefixes' : 'Suffixes'} <small>{picked} / {limit}</small></h3>
                     <div className="craft-mod-options">{entries.map((entry, index) => <button
-                      type="button" key={entry.group + ':' + index} aria-pressed={pickedMods.includes(entry)}
+                      type="button" key={entry.group + ':' + index} aria-pressed={pickedMods.some(mod => mod.group === entry.group && mod.name === entry.name && mod.minLevel === entry.minLevel)}
                       disabled={picked >= limit && !pickedMods.some(mod => mod.group === entry.group)}
                       onClick={() => toggleStartingMod(entry)}>{entry.name}<small>ilvl {entry.minLevel}</small></button>)}</div>
                     {!entries.length && <small>No matching mods</small>}
@@ -531,7 +544,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
             </div>}
             {kind !== 'normal' && !isCatalogPool && (
               <label>
-                Starting modifiers · side | group | name | minLevel | lock
+                Starting modifiers · side | group | name | optional level | optional status (lock, desecrated, ineligible)
                 <textarea
                   rows={3}
                   placeholder="prefix | life | +100 to Maximum Life"
@@ -596,6 +609,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                   </small>
                 </div>
               </div>
+              {historical && <p>0.5.5 project · create a new project to practise the 1.0 fracture rule.</p>}
               {readOnly && <p>History is view-only. New operations require mechanics {project.mechanicsVersion}.</p>}
               {step.recipe && <p>Recipe “{step.recipe.title}”, step {step.recipe.position + 1} · {step.recipe.text}</p>}
               {recipe && !sameCraftRecipeStep(step.recipe, recipe) && <button type="button" onClick={linkRecipe}>
@@ -619,7 +633,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                   const affixes = step.item.mods.filter(mod => mod.side === side);
                   return <div key={side} className="craft-affix-panel">
                     <h3>{side === 'prefix' ? 'Prefixes' : 'Suffixes'} <small>{affixes.length} / {step.item.limit}</small></h3>
-                    {affixes.map(mod => <p key={mod.group}>{mod.name}{mod.protected && <small> · protected</small>}</p>)}
+                    {affixes.map(mod => <p key={mod.group}>{mod.name}{mod.protected && <small> · locked</small>}{mod.fractureExclusion && <small> · {mod.fractureExclusion}</small>}</p>)}
                     {!affixes.length && <small>{step.item.limit ? 'Free' : 'Normal base'}</small>}
                   </div>;
                 })}
@@ -635,6 +649,7 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
                     <button
                       key={id}
                       type="button"
+                      disabled={historical && id === 'fracture'}
                       role="radio"
                       aria-checked={activeOp}
                       title={label}
@@ -736,7 +751,9 @@ export function CraftSimulator({recipe, jump}: {recipe?: CraftRecipeStep; jump?:
               {operation === 'alchemy' && canApply && <p>The model picks four mods from the pool one after another. In-game combination odds are not calculated yet.</p>}
               {operation === 'vaal' && outcomes.length > 0 && <p>Record the outcome you observed. Corruption weights and exact values depend on the base.</p>}
               {!canApply && (operation !== 'vaal' || !outcomes.length) && (
-                <p>{operation === 'omen_whittling'
+                <p>{operation === 'fracture'
+                  ? 'Use an uncorrupted rare without a locked mod. At least four explicit mods must be fracturable. Exclude Desecrated and other ineligible lines.'
+                  : operation === 'omen_whittling'
                   ? 'Whittling needs known levels for every removable mod and valid replacements.'
                   : 'No outcome is available for the current item and pool.'}</p>
               )}

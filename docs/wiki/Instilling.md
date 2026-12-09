@@ -8,6 +8,8 @@ three Emotions to buy, in what order, and what they cost.
 
 ![Instilling: Heavy Buffer](img/page-instilling.png)
 
+The 875 combinations are a pre-launch catalogue. The 1.0 preview updates the maximum-charge notables and Growing Peril. Confirm the allocation, effect and Emotion order in game before buying materials. [Launch notes](https://poe2db.tw/us/Version_1.0.0)
+
 ## How to use it
 
 1. **Find a passive**: type a name or an effect ("Energy Shield"), or browse by **Picks**, **Defence**,

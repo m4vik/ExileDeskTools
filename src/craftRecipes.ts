@@ -1,5 +1,6 @@
 export const craftCategories = [
   {id: 'weapons', label: 'Weapons', icon: 'Obliterator Bow'},
+  {id: 'league', label: '1.0 crafting', icon: 'Fracturing Orb'},
   {id: 'amulets', label: 'Amulets', icon: 'Solar Amulet'},
   {id: 'rings', label: 'Rings', icon: 'Gold Ring'},
   {id: 'boots', label: 'Boots', icon: 'Daggerfoot Shoes'},
@@ -11,7 +12,7 @@ export const craftCategories = [
 ] as const;
 
 export type CraftCategory = typeof craftCategories[number]['id'];
-export type ReadyStep = {item: string; text: string; mod: string; extra?: string[]};
+export type ReadyStep = {item: string; text: string; mod: string; extra?: string[]; supplied?: boolean};
 export type ReadyRecipe = {
   category: CraftCategory;
   title: string;
@@ -20,6 +21,7 @@ export type ReadyRecipe = {
   baseRarity?: 'normal' | 'magic' | 'rare';
   minItemLevel?: number;
   maxItemLevel?: number;
+  source?: string;
   steps: ReadyStep[];
 };
 
@@ -28,6 +30,11 @@ function recipe(category: CraftCategory, title: string, base: string, requiremen
   settings: Pick<ReadyRecipe, 'baseRarity' | 'minItemLevel' | 'maxItemLevel'> = {}): ReadyRecipe {
   return {category, title, base, requirement, steps: [step(base, 'Base item', requirement), ...steps], ...settings};
 }
+
+const patchNotes = 'https://poe2db.tw/us/Version_1.0.0';
+const fracture = (target: string, instruction: string) => step('Fracturing Orb', target,
+  'Use an uncorrupted rare with no existing fracture and at least four fracturable explicit modifiers. ' +
+  'Desecrated lines never count and cannot be hit. The orb locks one eligible modifier at random. ' + instruction);
 
 const dextral = 'Omen of Dextral Exaltation';
 const sinistral = 'Omen of Sinistral Exaltation';
@@ -41,7 +48,7 @@ const annul = 'Orb of Annulment';
 
 function putrefaction(base: string, title: string, prefixes: string, suffixes: string) {
   return recipe('putrefaction', title, base, 'Rare · not Corrupted, no Desecrated mods. Prepare sockets and quality before corrupting.', [
-    step("Armourer's Scrap", '20% quality and the sockets you need', 'Max out quality and add sockets on the clean base. Insert augments only after you have judged the mods.', "Artificer's Orb"),
+    step("Armourer's Scrap", '20% quality and the sockets you need', 'Reach the ordinary 20% with scraps and add sockets on the clean base. Insert augments only after you have judged the mods.', "Artificer's Orb"),
     step('Preserved Rib', 'Corrupted · Unrevealed Desecrated Modifiers', 'Activate Putrefaction and apply the Rib. The craft replaces the old mods and corrupts the item.', 'Omen of Putrefaction'),
     step(base, prefixes, 'Reveal the modifiers one by one at the Well of Souls. Collect suitable prefixes for this base first.'),
     step(base, suffixes, 'Fill in suffixes for your build and check the final stats before inserting augments.'),
@@ -53,7 +60,7 @@ export const extraCraftRecipes: ReadyRecipe[] = [
   recipe('weapons', 'Physical grenade crossbow', 'Siege Crossbow', 'Rare · ilvl 82+ · fractured % Physical Damage', [
     step('Chaos Orb', 'Adds # to # Physical Damage', 'Hit a high flat physical prefix next to the fractured mod.'),
     step('Perfect Exalted Orb', 'Third physical prefix', 'Restrict the addition to a prefix. Judge whether continuing is worth it with the third mod you hit.', sinistral),
-    step('Greater Exalted Orb', 'Prepared suffixes', 'Leave room for Desecration. Prepare replaceable suffixes and a socket for Astrid if you are going for two crafted mods.', exaltation, "Astrid's Creativity"),
+    step('Greater Exalted Orb', 'Prepared suffixes', 'Leave room for Desecration. Prepare replaceable suffixes and a socket for Astrid if you are going for two crafted mods. Astrid’s Creativity is socket-bound in 1.0.', exaltation, "Astrid's Creativity"),
     step('Perfect Essence of Battle', 'Attack Skill and Ballista levels', 'Before the Essence and Alloy, check which suffixes may be removed. Use the matching Alloy for the target skills.', "The Runebinder's Alloy", 'Omen of Dextral Crystallisation'),
     step('Preserved Jawbone', 'Grenades Explode a second time', 'Aim the Desecration at the open suffix and look for the grenade mod in the Amanamu pool.', 'Omen of the Liege', dextralNecromancy),
   ], {baseRarity: 'rare', minItemLevel: 82}),
@@ -63,11 +70,10 @@ export const extraCraftRecipes: ReadyRecipe[] = [
     step('Exalted Orb', 'Attack Speed / Critical Hit Chance', 'Add suffixes, keeping one slot free if you plan a Desecration.', dextral),
     step('Preserved Jawbone', 'Useful Desecrated suffix', 'Reveal the options at the Well of Souls. For another attempt, remove only the Desecrated mod if the price is justified.', dextralNecromancy, echoes, light, annul),
   ], {baseRarity: 'rare', minItemLevel: 82}),
-  recipe('weapons', 'Attack speed spear', 'Soaring Spear', 'Rare · ilvl 80+ · a base to fracture Attack Speed or the Speed multiplier', [
-    step('Fracturing Orb', 'T1 Attack Speed or Speed Modifier Magnitudes', 'Prepare a suitable mod and weigh the fracture risk. You can start with a ready fractured base.', 'Chaos Orb', 'Divine Orb'),
-    step("Astrid's Creativity", 'Prepare several crafted mods', 'Check the crafted mod limit and sockets before replacing a suffix. The original guide uses the Creativity modifier.'),
-    step('Preserved Jawbone', 'T1 increased Attack Speed', 'Look for Speed in the open suffix. If the target Speed is already fractured, pick another compatible suffix.', dextralNecromancy, echoes),
-    step('Sovereign Alloy', 'Augment effect and Speed', 'Check the preview of each Alloy and the side of the removed mod. Finish with a speed augment and the values you need.', 'Celestial Alloy', 'Divine Orb'),
+  recipe('weapons', 'Fractured attack speed spear', 'Soaring Spear', 'Rare · ilvl 80+ · a regular high-tier attack speed suffix', [
+    fracture('Lock the attack speed suffix', 'If buying a base that already has the desired fracture, skip this orb. Retire a missed base from this route.'),
+    step('Chaos Orb', 'Physical damage', 'With speed locked, improve the other affixes. Set a limit on replacements and stop on usable damage.'),
+    step('Exalted Orb', 'Additional damage or critical stats', 'Fill a free slot only if several outcomes work for your build. Compare the result against a finished spear on Trade.'),
   ], {baseRarity: 'rare', minItemLevel: 80}),
   recipe('weapons', 'Speed and crit Talisman', 'Alpha Talisman', 'Magic · a useful starting physical mod', [
     step('Greater Essence of Seeking', 'Critical Hit Chance', 'Make the talisman rare with the essence. Leave room for a suffix if you are going for Attack Speed.'),
@@ -75,17 +81,13 @@ export const extraCraftRecipes: ReadyRecipe[] = [
     step('Perfect Exalted Orb', 'Physical damage / crit', 'Fill the remaining affixes. With two free slots you can use Omen of Greater Exaltation.', exaltation),
     step("Blacksmith's Whetstone", 'Quality and final rolls', 'Check DPS and speed before an expensive finish.', 'Divine Orb'),
   ], {baseRarity: 'magic'}),
-  recipe('weapons', 'Budget +5 Lightning wand', 'Attuned Wand', 'Magic · look for +5 Lightning Spell Skills and a free suffix', [
-    step('Greater Essence of Seeking', 'Critical Hit Chance', 'Upgrade to Rare and add crit. Keep the key skill-level suffix.'),
-    step("Astrid's Creativity", 'Prepare crafted mods', 'Use a compatible socket if you plan more than one crafted mod.'),
-    step('Transcendent Alloy', 'A suitable mod from the preview', 'If you have a replaceable prefix, check Crystallisation and the Alloy effects on this base.', 'Omen of Sinistral Crystallisation'),
-    step('Preserved Jawbone', 'Extra damage or a useful prefix', 'Reveal the Desecration. Compare the cost of improving it with the current version.', sinistralNecromancy, echoes),
+  recipe('weapons', 'Lightning spell-level wand', 'Attuned Wand', 'Magic · a Lightning Spell Gem level prefix (up to +4) and a free suffix', [
+    step('Greater Essence of Seeking', 'Increased Critical Hit Chance for Spells', 'Upgrade the magic wand to rare while keeping the spell-level prefix. Seeking adds spell crit on this base.'),
+    step('Exalted Orb', 'Cast speed or another usable suffix', 'Inspect the free slots first. If more than one suffix is valuable, consider a suffix-directed exalt. Stop if the finished wand costs less.', dextral),
   ], {baseRarity: 'magic'}),
-  recipe('weapons', 'Fractured wand with Gain as Extra', 'Attuned Wand', 'Rare · the fractured skill levels or another key modifier you need', [
-    step('Chaos Orb', 'T1/T2 Critical Hit Chance for Spells', 'Roll crit next to the locked fractured mod. First check which damage types the base can roll.'),
-    step('Transcendent Alloy', 'Useful crafted prefix', 'Work through a replaceable prefix. Before applying, check the Alloy effect and the crafted mod limit.', 'Omen of Sinistral Crystallisation'),
-    step('Celestial Alloy', 'Gain Damage as Extra', 'Pick the boost from this base\'s available pool without exceeding the free slots.'),
-    step('Preserved Jawbone', 'Last suitable prefix', 'Aim the last Desecration, reveal it at the Well of Souls and stop on a useful mod.', sinistralNecromancy, echoes),
+  recipe('weapons', 'Fractured spell-level wand', 'Attuned Wand', 'Rare · the desired spell-level prefix is already fractured', [
+    step('Chaos Orb', 'Cast speed or spell critical chance', 'Start with up to +3 all Spell Gem levels or up to +4 for a specific spell tag. Keep the existing fracture and reroll a replaceable mod.'),
+    step('Exalted Orb', 'Useful additional caster affix', 'Inspect the remaining prefix and suffix capacity. Compare an affordable random addition with buying a finished wand.'),
   ], {baseRarity: 'rare'}),
   recipe('amulets', 'Starter +2 with Spirit or Rarity', 'Solar Amulet', 'Magic · +2 to the skill group you need', [
     step('Greater Essence of Opulence', 'Suffix · (15–18)% increased Rarity of Items found', 'Upgrade the base to Rare. If you need to fill a free slot on the magic base, do it before the essence.'),
@@ -94,8 +96,8 @@ export const extraCraftRecipes: ReadyRecipe[] = [
   ], {baseRarity: 'magic'}),
   recipe('amulets', 'Fractured +3 to skills', 'Gold Amulet', 'Magic · +3 to the skill group you need', [
     step('Greater Essence of Opulence', 'Rare and high-tier Rarity', 'Make the item rare. Before fracturing, check how valuable the original +3 is.'),
-    step('Preserved Collarbone', 'Desecration prefix', 'Add a Desecrated prefix. That mod cannot be the fracture target.', sinistralNecromancy),
-    step('Fracturing Orb', 'Fracture the +3 to skills', 'Check the orb requirements and the number of regular mods. Continue this path only if the right +3 is fractured.'),
+    step('Exalted Orb', 'Four eligible explicit mods', 'Fill open slots until the rare has four eligible explicit mods, including the original +3. Stop before adding a fifth candidate if you only need one target.'),
+    fracture('Fracture the +3 to skills', 'Continue only if the +3 was hit. Otherwise compare the value of the missed item against a fresh base.'),
   ], {baseRarity: 'magic'}),
   recipe('amulets', 'Absent Amulet · Cast on Crit', 'Absent Amulet', 'Rare · ilvl 75–78 · look for fractured Spirit and the right Cast on Critical variant', [
     step('Chaos Orb', '+3 to Level of all Spell Skills', 'Buy a Spirit fracture or prepare one separately. Roll +3 to spells; other groups suit specific builds.'),
@@ -133,7 +135,7 @@ export const extraCraftRecipes: ReadyRecipe[] = [
     step("Armourer's Scrap", 'Quality and sockets', 'Max out defences and sockets. Don\'t invest in expensive augments before judging the finished item.', "Artificer's Orb"),
   ], {baseRarity: 'rare', minItemLevel: 82}),
   recipe('boots', 'Energy Shield boots with Spirit', 'Daggerfoot Shoes', 'Rare · ilvl 82+ · fractured flat ES or high starting ES to fracture', [
-    step('Fracturing Orb', 'High flat Energy Shield', 'If there is no fracture yet, roll high ES and weigh the risk. After a failed fracture, check whether the base is still usable.'),
+    fracture('High flat Energy Shield', 'Skip this orb if the starting item already has the desired fracture. On a miss, start over or use the boots for another project.'),
     step('Chaos Orb', 'High resistances', 'On a good fracture, collect useful suffixes. Leave room for speed.'),
     step('Mystic Alloy', '10–15 Spirit', 'Apply the Alloy through a replaceable suffix. Study the preview and check the Omen so you don\'t lose a useful prefix.', 'Omen of Dextral Crystallisation'),
     step('Perfect Exalted Orb', 'Movement Speed and a second ES prefix', 'Work with the remaining prefixes. Check the final ES and speed.', sinistral),
@@ -164,7 +166,7 @@ export const extraCraftRecipes: ReadyRecipe[] = [
     step('Potent Liquid Ferocity', 'Increased Effect of Prefix Modifiers', 'Verify the result text on the Sapphire. After the replacement, check which suffix remains.'),
   ], {baseRarity: 'rare'}),
   recipe('jewels', 'Diamond · ES and offensive stats', 'Diamond', 'Rare · two useful prefixes, ideally a fractured key ES mod', [
-    step('Fracturing Orb', 'Key Energy Shield', 'Choose the mod the jewel is built around in advance. Diamond has a wider pool; a good fracture can be bought.'),
+    fracture('Key Energy Shield', 'A standard rare jewel needs all four ordinary slots filled. Skip this step if you bought the right fracture.'),
     step('Potent Liquid Contempt', '+1 Prefix Modifier allowed', 'Prepare a full jewel and continue only with the prefix expansion.'),
     step('Preserved Cranium', 'ES + a suitable hybrid prefix', 'Use a directional Desecration and weigh the options at the Well of Souls.', sinistralNecromancy, echoes),
     step('Potent Liquid Ferocity', 'Prefix boost', 'Before applying, check the effect specifically on Diamond and which modifiers risk being replaced.'),
@@ -175,19 +177,16 @@ export const extraCraftRecipes: ReadyRecipe[] = [
     step('Preserved Cranium', 'Third strong suffix', 'Reveal a Desecration on the right side. Repeat only if the cost is justified and a bad Desecrated mod can be safely removed.', dextralNecromancy, echoes, light, annul),
     step(annul, 'Remove the helper expansion', 'With three target suffixes in place, remove the replaceable prefix with a directional Annul; check all possible targets.', 'Omen of Sinistral Annulment'),
   ], {baseRarity: 'rare'}),
-  recipe('jewels', 'Time-Lost · third suffix and radius', 'Time-Lost Sapphire', 'Rare · 4 mods, two suffixes you need, not Corrupted or Desecrated', [
-    step('Ancient Potent Liquid Contempt', '+1 Suffix Modifier allowed', 'Use the Ancient version for Time-Lost. If you get the prefix expansion, check the new base.'),
-    step('Preserved Cranium', 'Cast Speed / Critical Damage Bonus', 'Reveal the third suffix. On a bad outcome, remove the Desecrated mod and repeat the cycle if the budget allows.', dextralNecromancy, echoes, light, annul),
-    step(annul, 'Keep the good suffixes', 'Remove the extra prefix with a directional Annulment. Check the mod count before each next operation.', 'Omen of Sinistral Annulment'),
-    step('Ancient Potent Liquid Melancholy', 'Upgrades Radius to Very Large', 'Check whether the final radius suits the chosen tree socket, and read the possible mod replacement.'),
+  recipe('jewels', 'Time-Lost · large radius', 'Time-Lost Sapphire', 'Rare · an uncorrupted Time-Lost jewel with a replaceable modifier', [
+    step('Ancient Potent Liquid Melancholy', 'Large radius and 25% reduced effect of Small Passive Skills in radius', 'Check the socket and affected small passives in your tree before replacing a modifier. The Ancient Contempt expansion is fractured in 1.0 and cannot serve as a removable filler.'),
   ], {baseRarity: 'rare'}),
   recipe('tablets', 'Breach · additional rare monsters', 'Breach Tablet', 'Rare · 10 uses, not Corrupted', [
-    step('Chaos Orb', 'Unstable Breaches spawn additional Rare Monsters when Stabilised', 'Roll the suffix you need on cheap bases. Set a Chaos limit per tablet in advance.'),
-    step('Chaos Orb', 'Tablet Effectiveness / Monster Rarity / Pack Size', 'Keep good combinations. Each further replacement can remove a key mod you already have.'),
+    step('Chaos Orb', 'Unstable Breaches spawn 1–2 additional Rare Monsters when Stabilised', 'Roll the suffix you need on cheap bases. Set a Chaos limit per tablet in advance.'),
+    step('Chaos Orb', '15–20% increased Monster Rarity or 5–7% increased Pack Size', 'Keep good combinations. Each further replacement can remove a key mod you already have.'),
     step('Divine Orb', 'Top value of the extra monster count', 'Only on a finished pair of useful mods, compare the price of a top roll with the current one.'),
   ], {baseRarity: 'rare'}),
   recipe('tablets', 'Abyss · Rare Monsters and Effectiveness', 'Abyss Tablet', 'Rare · 10 uses, not Corrupted', [
-    step('Chaos Orb', 'Additional Rare Monsters are spawned from Abysses in Map', 'Look for the rare monster suffix on an affordable tablet.'),
+    step('Chaos Orb', '2–3 additional Rare Monsters from Abysses in Map', 'Look for the rare monster suffix on an affordable tablet.'),
     step('Chaos Orb', 'Abyssal Effectiveness / additional Abyss', 'Check the combination with a useful second line. If the main mod hit and the second is good enough, keep the tablet or roll another.'),
     step('Divine Orb', 'High numeric roll', 'Check the range of that mod and the price. You can build an exact Trade query in “Atlas / Trade”.'),
   ], {baseRarity: 'rare'}),
@@ -240,4 +239,26 @@ export const craftRecipes: ReadyRecipe[] = [
     ],
   },
   ...extraCraftRecipes,
+  {
+    ...recipe('league', 'Treasury · reforge a disposable rare', 'Gold Ring', 'Trial base · use only when the recovered Treasury material accepts this item in the client', [
+      step('Gold Ring', 'Identify the lines you can afford to replace', 'After conquering a fortress, inspect the material from its Treasury room. Read its allowed base types, item state and replacement wording. Choose an eligible low-value base and record its current modifiers.'),
+      {item: 'Recovered Treasury material', supplied: true, mod: 'Random fractured result',
+        text: 'Use the material from the fortress once in game. Compare the item before and after. Keep a useful locked line or retire the base. This reforge replaces modifiers with random fractured ones. A Fracturing Orb locks an existing eligible line.'},
+    ], {baseRarity: 'rare'}),
+    source: patchNotes,
+  },
+  {
+    ...recipe('league', 'Breach Ring · increase the quality ceiling', 'Breach Ring', 'Rare · uncorrupted ring with a replaceable explicit modifier; inspect the intrinsic +20% maximum quality', [
+      step('Essence of the Breach', 'Fractured +20% to maximum quality', 'The essence replaces a random modifier on eligible rare jewellery. Inspect the new fractured line before buying catalysts. A higher maximum does not add actual quality.'),
+      step("Tul's Catalyst", 'Cold quality up to the item’s limit', 'If cold-tagged modifiers are worth scaling, apply the matching catalyst up to the displayed maximum. Intrinsic quality has an absolute cap of 50% even if bonuses to maximum quality sum to more.'),
+    ], {baseRarity: 'rare'}),
+    source: 'https://poe2db.tw/us/Essence_of_the_Breach',
+  },
+  {
+    ...recipe('weapons', 'Quiver · bow damage and projectile speed', 'Serrated Quiver', 'Magic · start with a useful ordinary affix on a base whose Maim implicit suits the build', [
+      step('Regal Orb', 'Rare quiver retaining the starting mod', 'New Serrated Quivers have a 15–20% chance to Maim on Hit. Existing pre-patch items may have a bleeding implicit.'),
+      step('Exalted Orb', 'Bow damage or projectile speed', 'Budget for a random addition. Ordinary T1 increased Damage with Bow Skills is 41–45% and T1 increased Projectile Speed is 36–40%. The Cremating, Entombing and Electrocuting flat elemental tiers cannot roll on quivers.'),
+    ], {baseRarity: 'magic'}),
+    source: patchNotes,
+  },
 ];

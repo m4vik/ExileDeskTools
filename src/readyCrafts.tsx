@@ -23,8 +23,10 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
   const [message, setMessage] = useState('');
   useEffect(() => {void read('league', 'Standard').then(setLeague).catch(e => setMessage(String(e)));}, []);
   const recipe = craftRecipes[selected];
+  const source = recipe.source;
   const materials = new Map<string, number>();
   for (const stage of recipe.steps) {
+    if (stage.supplied) continue;
     for (const name of [stage.item, ...(stage.extra ?? [])]) if (name !== recipe.base || !materials.has(name)) materials.set(name, (materials.get(name) ?? 0) + 1);
   }
   const openBase = async () => {
@@ -41,7 +43,7 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
   const last = recipe.steps.length - 1;
 
   return <section className="catalog rc">
-    <div className="sectionhead"><h2>Ready crafts</h2><small>{craftRecipes.length} {craftRecipes.length === 1 ? 'recipe' : 'recipes'} · up to 1.0</small></div>
+    <div className="sectionhead"><h2>Ready crafts</h2><small>{craftRecipes.length} {craftRecipes.length === 1 ? 'recipe' : 'recipes'} · 1.0 launch planning</small></div>
 
     <div className="craft-category-grid" aria-label="Ready craft categories">
       {craftCategories.map(group => <button key={group.id} aria-pressed={category === group.id} onClick={() => {
@@ -85,6 +87,7 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
         <footer className="rc-item-actions">
           <button disabled={!league} onClick={() => void openBase()}>Base on Trade <UiIcon name="external" size={14}/></button>
           <button type="button" className="ghost" onClick={() => openLink(poe2dbUrl(recipe.base))}>Mods on poe2db <UiIcon name="external" size={14}/></button>
+          {source && <button className="ghost" type="button" onClick={() => openLink(source)}>Recipe source <UiIcon name="external" size={14}/></button>}
           <button className="primary" onClick={() => onBudget(recipe.title, [...materials].map(([name, quantity]) => ({name, quantity})))}>Shopping list →</button>
         </footer>
       </article>
@@ -108,9 +111,10 @@ export function ReadyCrafts({onBudget}: {onBudget: (title: string, items: {name:
               {state === 'now' && <div className="rc-step-body">
                 <div className="rc-step-use">
                   <small>Use</small>
-                  <span>{tools.map(tool => <span key={tool} className="rc-use-chip"><ItemIcon id={tool} size={22} label/></span>)}</span>
+                  <span>{tools.map(tool => <span key={tool} className="rc-use-chip"><ItemIcon id={tool} size={22} label link={!stage.supplied}/></span>)}</span>
                 </div>
                 <p className="rc-step-text">{stage.text}</p>
+                {stage.supplied && <small>Bring this material from the Treasury. The shopping list covers the other ingredients.</small>}
                 {index > 0 && <p className="rc-step-result"><small>Expected result</small><span>+ {stage.mod}</span></p>}
               </div>}
             </li>;

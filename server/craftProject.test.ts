@@ -36,3 +36,15 @@ test('import rejects an invalid branch index, socket count and negative cost', (
     assert.throws(() => readCraftProject(invalid), label);
   }
 });
+
+test('explicit fracture eligibility survives project export and manual modifier entry', async () => {
+  const {readAffixes} = await import('../shared/craftSimulation.ts');
+  const mods = readAffixes('prefix | hp | Life | 70 | lock\nsuffix | abyss | Abyssal | desecrated\nsuffix | other | Special | 10 | ineligible', false);
+  assert.deepEqual(mods.map(mod => [mod.protected, mod.fractureExclusion]), [[true, undefined], [false, 'desecrated'], [false, 'ineligible']]);
+  const input = {title: 'Fracture', project: {...saved.project, mechanicsVersion: '1.0.0', branch: 0, step: 0,
+    branches: [{name: 'main', steps: [{...start, item: {...bow, mods}}]}]}};
+  const decoded = readCraftProject(writeCraftProject(input));
+  assert.deepEqual(decoded.project.branches[0].steps[0].item.mods.map(mod => mod.fractureExclusion), [undefined, 'desecrated', 'ineligible']);
+  assert.throws(() => readCraftProject(writeCraftProject(input).replace('"desecrated"', '"guess"')), /fractureExclusion/);
+  assert.throws(() => readAffixes('prefix | a | A | ineligible | lock', false));
+});

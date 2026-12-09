@@ -85,7 +85,7 @@ export function Instilling({host, token}: {host: string; token: string}) {
   return <section className="catalog instil-workspace">
     <div className="instil-summary">
       <CurrencyIcon id="Solar Amulet" size={68}/>
-      <div><h2>Amulet passive</h2><span className="ui-card-sub">Pick an effect to get its three Liquid Emotions in order</span></div>
+      <div><h2>Amulet passive</h2><span className="ui-card-sub">Emotion order uses the pre-launch catalogue. Check the in-game preview before spending materials.</span></div>
     </div>
     <div className="instil-layout">
       <div className="instil-picker">
