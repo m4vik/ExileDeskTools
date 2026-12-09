@@ -1,0 +1,16 @@
+# Source repos kept locally for reference — never committed here
+/-/
+/ExileDesk-Trade/
+/exile-deskv3/
+
+# Build output / deps
+node_modules/
+dist/
+target/
+__pycache__/
+*.pyc
+.venv/
+desktop/release/
+desktop/backend-bin/
+desktop/app-dist/
+.env
