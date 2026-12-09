@@ -1,0 +1,19 @@
+.exchange-planner {display:grid;gap:12px;padding:clamp(12px,2vw,24px);min-width:0}
+.exchange-planner header,.ep-route summary {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.exchange-planner h2,.exchange-planner h3,.exchange-planner p {margin:0}
+.exchange-planner p,.exchange-planner small {color:var(--muted,#aba89f);line-height:1.55}
+.ep-budget {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.ep-budget label {display:grid;gap:4px}
+.ep-budget input,.ep-budget select {width:100%;min-width:0}
+.ep-scroll {overflow:auto}
+.exchange-planner table {width:100%;border-collapse:collapse;text-align:left}
+.exchange-planner td,.exchange-planner th {padding:6px;border-bottom:1px solid var(--line,#49433d)}
+.exchange-planner td input {width:clamp(65px,8vw,130px)}
+.exchange-planner td small {display:block}
+.ep-route {border:1px solid var(--line,#49433d);border-radius:8px;padding:12px}
+.ep-route summary {cursor:pointer}
+.ep-route summary strong::before {content:'▸ ';color:var(--muted)}
+.ep-route[open] summary strong::before {content:'▾ '}
+.ep-route p {margin-top:8px}
+.ep-gain {color:#7ed9ad}
+.ep-loss {color:#f3a5a1}

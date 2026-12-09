@@ -3,8 +3,7 @@
 **Where:** Trade → Stash → **Arbitrage** (Ctrl+K "arb").
 
 An arbitrage loop is a chain of Currency Exchange trades that ends in the currency you started with, but
-more of it: *Chaos → Divine → something → Chaos*. Each step uses rates people are posting right now, so
-you need no farming, only orders and patience. Arbitrage finds these loops from what you hold, prices the
+more of it: *Chaos → Divine → something → Chaos*. The scanner uses Trade’s available exchange data. An hourly average can differ from the price available when you place an order. Arbitrage finds these loops from what you hold, prices the
 gold fee of every step, and estimates how long each step takes to fill.
 
 ![Arbitrage with one loop open](img/tr-arb-loop.png)
@@ -16,6 +15,18 @@ gold fee of every step, and estimates how long each step takes to fill.
 2. Set **Gold value**: how much a Divine is worth to you in gold. Every exchange step costs gold; slide
    toward *gold cheap* if you have plenty, toward *gold precious* if you are short. Loops that burn a lot
    of gold drop down the list when gold is precious.
+
+## Check a spread or triangle in the Exchange planner
+
+In Exile Desk open **Trade → Exchange planner**. The planner also works in the browser. The archive column reads the last direct Chaos, Exalted and Divine trades from ExileDesk Trade’s local feed. It shows the observed hour and size. A cross-rate gap appears only when all three latest direct pairs share an hour. It is a lead to investigate. Historical volume cannot tell you the available size or which side of the book is open now.
+
+1. Choose your starting currency, enter how much of it you can spend, your gold budget and your personal gold valuation of one starting unit.
+2. In the in-game Currency Exchange, check each direction separately. Enter the whole numbers you give and get per lot, available lots and the gold fee for one such lot. If you plan to post a limit order, use your own conservative fill assumption. Check the final order's actual gold cost in game.
+3. Two completed directions on the same pair show a spread. Adding a third currency lets the planner compare three-order loops. It sizes each route to whole lots, the depth you entered and your budgets, then ranks estimated results by net starting currency. Expand a route to see every leg and its unused currency.
+
+For example, pay **10 Exalted** for **1 Chaos** at **3 gold** per lot; plan the reverse sale at **1 Chaos** for **14 Exalted** at **2 gold**. With 100 Exalted, at least ten lots on both sides, a 50-gold budget, and a valuation of ten gold per Exalted, the round trip costs 100 Exalted and 50 gold. The projected 140 Exalted payout gives 40 gross or 35 net Exalted. ROI is 35 / (100 + 5), or 33.33%. Gross gain per 1,000 gold is 800 Exalted at that size. Rates here are for illustration.
+
+The planner sends no orders. Manual quotes stay in the open view and clear when its league changes. To compare a larger pool of currencies, use the docked desk's **Stash → Arbitrage** scanner.
 
 ## Presets
 

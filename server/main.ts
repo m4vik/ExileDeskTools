@@ -1,3 +1,4 @@
+import {plannerFeed} from '../shared/exchangePlanner.ts';
 import {investmentQuotes} from '../shared/investments.ts';
 import defaultLeagues from '../shared/trade2Leagues.json' with {type: 'json'};
 import {pickActiveLeague, summarizeTradeListings, TradeRateLimiter, type TradeListing} from '../shared/tradeRateLimit.ts';
@@ -120,7 +121,7 @@ async function resolveLiveLeagues(){
       // Fall back to archive/defaults below
     }
   }
-  for(const l of defaultLeagues.leagues)merged.push(l);
+  if(!merged.length)merged.push(...defaultLeagues.leagues);
   const leagues=[...new Set(merged.filter(Boolean))];
   const active=pickActiveLeague(leagues,'Standard');
   return {active,leagues,source,received};
@@ -148,6 +149,15 @@ api.get<{Querystring:{league?:string;pins?:string}}>('/v1/market/bar',async(req,
       .then(r=>r.moves).catch(()=>({}));
     const {items,rates,pinned}=barFromTrade(prices,moves,pins);
     return {league,source:'ExileDesk Trade',received:Date.now(),stale:!items.length,items,rates,pinned};
+  }catch(e){return reply.code(503).send({error:String(e instanceof Error?e.message:e)})}
+});
+
+// Directly traded pairs, with their actual hour. A common reference price would
+// mechanically cancel around a triangle and contains no cross-market signal.
+api.get('/v1/market/planner-rates',async(_req,reply)=>{
+  try{
+    const [exalted,chaos]=await Promise.all([tradeSeries('exalted',24),tradeSeries('chaos',24)]);
+    return plannerFeed(exalted,chaos);
   }catch(e){return reply.code(503).send({error:String(e instanceof Error?e.message:e)})}
 });
 

@@ -12,6 +12,7 @@ import {EmptyState} from './ui/components';
 import {UiIcon} from './ui/icons';
 
 const AtlasCatalog = lazy(() => import('./atlasCatalog').then(m => ({default: m.AtlasCatalog})));
+const ExchangePlanner = lazy(() => import('./exchangePlanner'));
 const TradeJournal = lazy(() => import('./tradeJournal').then(m => ({default: m.TradeJournal})));
 
 type TradeState = {available: boolean; running: boolean; starting: boolean; pinned: boolean; source: string; error: string | null};
@@ -19,6 +20,7 @@ type TradeState = {available: boolean; running: boolean; starting: boolean; pinn
 const views = [
   {id: 'desk', name: 'ExileDesk Trade', icon: 'exiledesk-trade'},
   {id: 'atlas', name: 'Atlas / Trade', icon: 'waystone'},
+  {id: 'planner', name: 'Exchange planner', icon: 'chaos'},
   {id: 'journal', name: 'Trade journal', icon: 'artificers'},
 ] as const;
 type View = (typeof views)[number]['id'];
@@ -57,6 +59,7 @@ export function TradePage({league, docked = true}: {league: string; docked?: boo
       Open Exile Desk on Windows to use live search, bulk buying, flips and arbitrage here.
     </EmptyState>)}
     {view === 'atlas' && <Suspense fallback={null}><AtlasCatalog leagueOverride={league || undefined}/></Suspense>}
+    {view === 'planner' && <Suspense fallback={null}><ExchangePlanner key={league} league={league}/></Suspense>}
     {view === 'journal' && <Suspense fallback={null}><TradeJournal league={league}/></Suspense>}
   </div>;
 }
