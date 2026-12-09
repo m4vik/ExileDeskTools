@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react'
+import Seg from './Seg.jsx'
 import { matching, norm } from '../lib/search.js'
+import { THEME_ORDER } from '../lib/regex/atlas.js'
 
 // A filterable list of modifiers; click a row to pick it. Picked rows sit at the top so the
 // selection is always in view, but the order only changes when the filter changes or the
@@ -7,39 +9,75 @@ import { matching, norm } from '../lib/search.js'
 // picks. A picked mod whose table row offers a minimum (`num`) gets a small minimum box at the
 // row's end (blank = any roll). `selected` is a Map or Set of ids (a Map carries the minimums).
 // Rows show the mod's text with # where the roll goes, as the tooltip does.
-function ModPicker({ mods, selected, hide, onToggle, onMin, header, children, cmd }) {
+//
+// `atlas` (Map id → { side, name, theme }, lib/regex/atlas.js) switches on ExileDesk's Atlas layout:
+// an All / Prefixes / Suffixes filter, rows grouped by theme under a "Selected" group, and each row
+// marked with the side it rolls on.
+const SIDES = [['all', 'All'], ['Prefix', 'Prefixes'], ['Suffix', 'Suffixes']]
+
+function ModPicker({ mods, selected, hide, onToggle, onMin, header, children, cmd, atlas }) {
   const [filter, setFilter] = useState('')
+  const [side, setSide] = useState('all')
   const filterKey = norm(filter)
   // Snapshot the selection used to rank the list. Toggling a row updates its
   // controls immediately, while its position stays put until the pointer leaves.
-  const snapshot = () => ({ mods, hide, selected, filter, filterKey })
+  const snapshot = () => ({ mods, hide, selected, filter, filterKey, side })
   const [order, setOrder] = useState(snapshot)
-  if (order.mods !== mods || order.hide !== hide || order.filterKey !== filterKey) setOrder(snapshot())
+  if (order.mods !== mods || order.hide !== hide || order.filterKey !== filterKey || order.side !== side) setOrder(snapshot())
   const shown = useMemo(() => {
     const pool = order.mods.filter(m => !(order.hide?.has(m.id) && !order.selected.has(m.id)))
+      .filter(m => !atlas || order.side === 'all' || atlas.get(m.id)?.side === order.side)
     const kept = matching(pool, order.filter, m => [m.text])
     return [...kept.filter(m => order.selected.has(m.id)), ...kept.filter(m => !order.selected.has(m.id))]
-  }, [order])
+  }, [order, atlas])
+  // Atlas layout: the snapshot's picks first, then one group per theme in a fixed order.
+  const groups = useMemo(() => {
+    if (!atlas) return null
+    const picked = shown.filter(m => order.selected.has(m.id))
+    const rest = shown.filter(m => !order.selected.has(m.id))
+    const byTheme = new Map()
+    for (const m of rest) {
+      const t = atlas.get(m.id)?.theme || 'Other'
+      if (!byTheme.has(t)) byTheme.set(t, [])
+      byTheme.get(t).push(m)
+    }
+    const rank = (t) => { const i = THEME_ORDER.indexOf(t); return i < 0 ? THEME_ORDER.length : i }
+    const themed = [...byTheme.entries()].sort((a, b) => rank(a[0]) - rank(b[0]))
+    return [...(picked.length ? [['Selected', picked]] : []), ...themed]
+  }, [atlas, shown, order])
   const minOf = (id) => (selected instanceof Map ? selected.get(id) : 0) || ''
+  const row = (m) => {
+    const on = selected.has(m.id)
+    const a = atlas?.get(m.id)
+    return (
+      <div key={m.id} className={`rx-row ${on ? 'on' : ''}`} role="option" aria-selected={on} tabIndex={0}
+           onClick={() => onToggle(m.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(m.id) } }}>
+        <span className="rx-text">{m.text}</span>
+        {a?.side && <span className={`rx-affix ${a.side === 'Prefix' ? 'pre' : 'suf'}`} title={a.name ? `${a.side} · ${a.name}` : a.side}>{a.side === 'Prefix' ? 'P' : 'S'}</span>}
+        {on && onMin && m.num && (
+          <input className="rx-min" type="number" inputMode="numeric" min="0" max="99" placeholder="min" value={minOf(m.id)}
+                 onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}
+                 onChange={e => onMin(m.id, Math.max(0, Math.min(99, Math.floor(Number(e.target.value) || 0))))} />
+        )}
+      </div>
+    )
+  }
   return (
-    <div className="rx-picker rx-surface">
+    <div className={`rx-picker rx-surface ${atlas ? 'atlas' : ''}`}>
       <div className="rx-head"><span className="settings-sub">{header}</span>{children}</div>
-      <input className="ws-filter-input" data-cmd={cmd} value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filter modifiers" spellCheck={false} />
+      <div className="rx-filter-row">
+        <input className="ws-filter-input" data-cmd={cmd} value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filter modifiers" spellCheck={false} />
+        {atlas && <Seg value={side} options={SIDES} onChange={setSide} title="Which side of the item the mod rolls on" />}
+      </div>
       <div className="rx-list" role="listbox" tabIndex={-1} aria-multiselectable="true" aria-label={header} onMouseLeave={() => setOrder(snapshot())}>
-        {shown.map(m => {
-          const on = selected.has(m.id)
-          return (
-            <div key={m.id} className={`rx-row ${on ? 'on' : ''}`} role="option" aria-selected={on} tabIndex={0}
-                 onClick={() => onToggle(m.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(m.id) } }}>
-              <span className="rx-text">{m.text}</span>
-              {on && onMin && m.num && (
-                <input className="rx-min" type="number" inputMode="numeric" min="0" max="99" placeholder="min" value={minOf(m.id)}
-                       onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}
-                       onChange={e => onMin(m.id, Math.max(0, Math.min(99, Math.floor(Number(e.target.value) || 0))))} />
-              )}
-            </div>
-          )
-        })}
+        {groups
+          ? groups.map(([title, list]) => (
+              <div key={title} className="rx-group" role="group" aria-label={title}>
+                <div className="rx-group-head" aria-hidden="true">{title}<span className="rx-group-n">{list.length}</span></div>
+                {list.map(row)}
+              </div>
+            ))
+          : shown.map(row)}
       </div>
     </div>
   )

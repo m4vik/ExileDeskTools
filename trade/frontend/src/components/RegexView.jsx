@@ -10,6 +10,7 @@ import { toast, copyText } from '../lib/api.js'
 import { nav } from '../lib/nav.js'
 import { useWorkspace } from '../lib/workspaceStore.js'
 import { generate, query, merge, defaults } from '../lib/regex/index.js'
+import { annotate } from '../lib/regex/atlas.js'
 import waystoneTable from '../data/regex/waystone.json'
 import tabletTable from '../data/regex/tablet.json'
 
@@ -17,7 +18,21 @@ import tabletTable from '../data/regex/tablet.json'
 // set what to match, copy the string. Everything is computed locally from the shipped tables;
 // the settings live in the user's settings blob under `regex_tools`.
 const TABLES = { waystone: waystoneTable, tablet: tabletTable }
-const KIND_OPTIONS = [['waystone', 'Waystones', 'regex-waystones'], ['tablet', 'Tablets', 'regex-tablets']]
+// ExileDesk's Atlas look: the item kinds and tablet types as picture tiles (art in public/regex-art).
+const KIND_TILES = [
+  { key: 'waystone', label: 'Waystones', art: '/regex-art/waystone.png', hint: 'Tier, revives, yields and map mods', cmd: 'regex-waystones' },
+  { key: 'tablet', label: 'Tablets', art: '/regex-art/abyss.png', hint: 'Precursor tablets by type and mods', cmd: 'regex-tablets' },
+]
+const TABLET_ART = { abyss: 'abyss.png', breach: 'breach.png', delirium: 'delirium.png', ritual: 'ritual.png', expedition: 'expedition.webp' }
+
+function Tile({ on, art, label, hint, onClick, cmd }) {
+  return (
+    <button type="button" className={`rx-tile ${on ? 'on' : ''}`} aria-pressed={on} data-cmd={cmd} onClick={onClick}>
+      {art ? <img className="rx-tile-art" src={art} alt="" width={36} height={36} /> : <span className="rx-tile-art rx-tile-glyph" aria-hidden="true">{label.slice(0, 1)}</span>}
+      <span className="rx-tile-text"><strong>{label}</strong>{hint && <small>{hint}</small>}</span>
+    </button>
+  )
+}
 const RARITIES = [['normal', 'Normal'], ['magic', 'Magic'], ['rare', 'Rare']]
 const YIELDS = [['itemRarity', 'Item rarity'], ['packSize', 'Pack size'], ['monsterRarity', 'Monster rarity'], ['monsterEffect', 'Monster effectiveness'], ['dropChance', 'Waystone drop chance']]
 const CURRENCIES = [['exalted', 'Exalted'], ['divine', 'Divine']]
@@ -38,6 +53,7 @@ export default function RegexView() {
   const text = useMemo(() => (cfg ? generate(kind, cfg, table) : ''), [kind, cfg, table])
   const want = useMemo(() => new Map((cfg?.want || []).map(w => [w.id, w.min])), [cfg?.want])
   const avoid = useMemo(() => new Set(cfg?.avoid || []), [cfg?.avoid])
+  const atlas = useMemo(() => annotate(kind, table.mods), [kind, table])
 
   // Copy on every change, but never on arrival: a clipboard write the user did not cause.
   const seen = useRef(null)
@@ -101,7 +117,10 @@ export default function RegexView() {
 
   return (
     <div className="regex">
-      <RegexResult lead={<Seg value={kind} options={KIND_OPTIONS} onChange={k => update(x => ({ ...x, kind: k }))} />}
+      <div className="rx-tiles" role="group" aria-label="Item kind">
+        {KIND_TILES.map(t => <Tile key={t.key} on={kind === t.key} art={t.art} label={t.label} hint={t.hint} cmd={t.cmd} onClick={() => update(x => ({ ...x, kind: t.key }))} />)}
+      </div>
+      <RegexResult
                    text={text} onCopy={() => copyText(text, 'Regex')} onReset={() => patch(structuredClone(defaults[kind]))} onTrade={onTrade}
                    autoCopy={s.autoCopy} onAutoCopy={v => update(x => ({ ...x, autoCopy: v }))}
                    append={cfg.append} onAppend={v => patch({ append: v })} />
@@ -144,8 +163,8 @@ export default function RegexView() {
             <>
               <section className="rx-section">
                 <div className="settings-sub">Type</div>
-                <div className="rx-toggles grid">
-                  {table.kinds.map(k => <Toggle key={k.key} checked={!!cfg.type[k.key]} onChange={v => sub('type', { [k.key]: v })} label={k.label} />)}
+                <div className="rx-tiles small">
+                  {table.kinds.map(k => <Tile key={k.key} on={!!cfg.type[k.key]} art={TABLET_ART[k.key] ? `/regex-art/${TABLET_ART[k.key]}` : null} label={k.label} onClick={() => sub('type', { [k.key]: !cfg.type[k.key] })} />)}
                 </div>
               </section>
               {rarity}
@@ -159,8 +178,8 @@ export default function RegexView() {
           {price}
         </div>
         <div className="rx-pickers">
-          <ModPicker mods={table.mods} selected={want} hide={avoid} onToggle={toggleWant} onMin={setMin} header="Include" cmd="regex-include">{modeSeg}</ModPicker>
-          {kind === 'waystone' && <ModPicker mods={table.mods} selected={avoid} hide={want} onToggle={toggleAvoid} header="Exclude" />}
+          <ModPicker mods={table.mods} selected={want} hide={avoid} onToggle={toggleWant} onMin={setMin} header="Include" cmd="regex-include" atlas={atlas}>{modeSeg}</ModPicker>
+          {kind === 'waystone' && <ModPicker mods={table.mods} selected={avoid} hide={want} onToggle={toggleAvoid} header="Exclude" atlas={atlas} />}
         </div>
       </div>
     </div>

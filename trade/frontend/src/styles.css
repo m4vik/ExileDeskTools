@@ -1413,3 +1413,32 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 .ws-chip.ws-bulk:disabled { opacity: .6; cursor: progress; }
 .ws-bulk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
 .ws-chip.ws-bulk.on .ws-bulk-dot { background: var(--gold); }
+
+/* Trading → Regex in ExileDesk's Atlas look: picture tiles for the item kind and tablet type, and
+   mod lists split by side (Prefixes / Suffixes) and grouped by theme (components/ModPicker.jsx). */
+.rx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.rx-tiles.small { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.rx-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; text-align: left;
+  padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink);
+  font: inherit; cursor: pointer; transition: border-color .15s var(--ease), background .15s var(--ease); }
+.rx-tiles.small .rx-tile { padding: 6px 8px; gap: 8px; }
+.rx-tile:hover { background: var(--panel-hi); border-color: var(--line-hover); }
+.rx-tile:focus-visible { outline: 2px solid rgba(var(--accent-rgb),.6); outline-offset: 1px; }
+.rx-tile.on { border-color: rgba(var(--accent-rgb),.55); background: rgba(var(--accent-rgb),.10); box-shadow: inset 2px 0 0 var(--gold); }
+.rx-tile-art { width: 36px; height: 36px; object-fit: contain; }
+.rx-tiles.small .rx-tile-art { width: 26px; height: 26px; }
+.rx-tile-glyph { display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--muted); font-weight: 700; font-size: 12px; }
+.rx-tile-text { display: grid; gap: 2px; min-width: 0; }
+.rx-tile-text strong { font-size: 13px; font-weight: 650; }
+.rx-tile.on .rx-tile-text strong { color: var(--gold-2); }
+.rx-tile-text small { font-size: 11.5px; color: var(--muted); }
+.rx-filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rx-filter-row .ws-filter-input { flex: 1 1 180px; min-width: 0; }
+.rx-group-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 10px; font-size: 10.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  background: var(--bg-2); border-bottom: 1px solid var(--line); }
+.rx-group-n { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.rx-affix { flex: 0 0 auto; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px;
+  font-size: 10.5px; font-weight: 700; border: 1px solid var(--line-strong); color: var(--muted); }
+.rx-affix.pre { color: var(--live); border-color: rgba(var(--live-rgb),.45); }
+.rx-affix.suf { color: var(--digest); border-color: rgba(var(--digest-rgb),.45); }
