@@ -33,6 +33,11 @@
 
   "vendorRegex": [],
 
+  "vendorChecks": [
+    {"id": "early-wand", "act": "act1", "zone": "Clearfell Encampment", "minLevel": 6, "maxLevel": 15,
+     "title": "Compare cold wands", "detail": "Look for +levels to cold spell skills and added cold damage. Check again on the next visit."}
+  ],
+
   "bosses": [
     {"boss": "The Bloated Miller", "zone": "The Riverbank", "text": "Place the gems first, then kill."}
   ],

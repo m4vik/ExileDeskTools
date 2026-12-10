@@ -33,7 +33,9 @@ function SkillLinks({skills}: {skills: BuildSkill[]}) {
     {skills.map((skill, i) => <div key={skill.gem + i} className="skill-row">
       <span className="skill-main"><GemArt name={skill.gem} size={22}/>{skill.gem}</span>
       {skill.supports.length > 0 && <span className="skill-links">
-        {skill.supports.map((support, j) => <span key={support + j} className="skill-support">{support}</span>)}
+        {skill.supports.map((support, j) => <span key={support + j} className="skill-support">
+          <GemArt name={support} size={16} kind="Support"/>{support}
+        </span>)}
       </span>}
       <span className="skill-tags">
         {skill.weaponSet !== undefined && <span className="ui-badge">{WEAPON_TAG[String(skill.weaponSet)]}</span>}

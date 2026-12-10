@@ -3,34 +3,40 @@
 // list reads as a few short sections. Pure: the regex itself still comes from the shipped tables.
 //
 // atlas-affixes.json keys are the poe2db mod lines in lower case with rolled ranges, "(30-40)%";
-// the tables write rolls as "#". Both fold to the same key here. A mod with no row has no side
-// (shown under "Other"), never a guessed one.
+// the tables write rolls as "#". Both fold to the same key here. The verified table supplements
+// the old catalog using the PoE2DB waystone/tablet pages and the seven base relic pages.
 import affixes from './atlas-affixes.json' with { type: 'json' }
+import verifiedAffixes from './atlas-verified-affixes.json' with { type: 'json' }
 
-const KIND_GROUP = { waystone: 'waystones', tablet: 'tablets' }
+const KIND_GROUP = { waystone: 'waystones', tablet: 'tablets', relic: 'relics' }
 
 const fold = (s) => String(s).toLowerCase()
   .replace(/[[\]]/g, '')
-  .replace(/\(-?\d+(?:\.\d+)?-\d+(?:\.\d+)?\)|-?\d+(?:\.\d+)?|#/g, '#')
+  .replace(/\([+−-]?\d+(?:[.,]\d+)?\s*[-–—]\s*[+−-]?\d+(?:[.,]\d+)?\)|\d+(?:[.,]\d+)?|#/g, '#')
   .replace(/\+/g, '')
+  .replace(/−/g, '-')
+  .replace(/’/g, "'")
+  .replace(/\s+%/g, '%')
   .replace(/\s+/g, ' ')
   .trim()
 
 const index = Object.fromEntries(Object.entries(KIND_GROUP).map(([kind, group]) => {
   const rows = new Map()
   for (const [line, row] of Object.entries(affixes[group] || {})) {
-    if (row.side === 'Prefix' || row.side === 'Suffix') rows.set(fold(line), row)
+    if (['Prefix', 'Suffix', 'Both'].includes(row.side)) rows.set(fold(line), row)
   }
   return [kind, rows]
 }))
 
-/** { side: 'Prefix' | 'Suffix', name? } for a table mod, or null when the side is unknown. */
+/** The documented affix side, or null when the source has no matching row. */
 export function affixOf(kind, mod) {
+  const verified = verifiedAffixes[kind]?.[mod.id]
+  if (verified) return verified
   const rows = index[kind]
   if (!rows) return null
   // A table row can carry both wordings of a mod ("… in Map ~ …").
   for (const part of String(mod.text).split(' ~ ')) {
-    const row = rows.get(fold(part))
+    const row = rows.get(fold(part)) ?? rows.get(fold(part.split(' | ')[0]))
     if (row) return row.name ? { side: row.side, name: row.name } : { side: row.side }
   }
   return null
@@ -78,10 +84,10 @@ const RELIC_THEMES = [
 export const THEME_ORDER = [...RELIC_THEMES.map(([name]) => name), 'Survival', 'Loot and rewards', 'Monsters and experience', ...MECHANICS.map(([name]) => name),
   'Monster damage', 'Monster durability', 'Curses and ground', 'Weaken the player']
 
-/** The atlas annotation for every mod of a table: Map id → { side, name, theme }. */
-export function annotate(kind, mods) {
+/** The atlas annotation for each modifier row. */
+export function annotate(kind, mods, priority = () => 0) {
   return new Map(mods.map(m => {
     const a = affixOf(kind, m)
-    return [m.id, { side: a?.side || null, name: a?.name || null, theme: themeOf(kind, m) }]
+    return [m.id, { side: a?.side || null, name: a?.name || null, theme: themeOf(kind, m), priority: priority(kind, m.text) }]
   }))
 }

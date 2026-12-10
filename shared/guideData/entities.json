@@ -3455,5 +3455,38 @@
   "image": null,
   "source": "https://poe2db.tw/us/Lesser_Jewellers_Orb",
   "verified": true
+ },
+ "area:abandoned-prison": {
+  "name": "Abandoned Prison",
+  "kind": "area",
+  "summary": "Sail from Kingsmarch with Makoru",
+  "where": [
+   "Kingsmarch"
+  ],
+  "image": null,
+  "source": "genericRoute Act 4 town visits",
+  "verified": false
+ },
+ "area:eye-of-hinekora": {
+  "name": "Eye of Hinekora",
+  "kind": "area",
+  "summary": "Sail from Kingsmarch with Makoru",
+  "where": [
+   "Kingsmarch"
+  ],
+  "image": null,
+  "source": "genericRoute Act 4 town visits",
+  "verified": false
+ },
+ "area:arastas": {
+  "name": "Arastas",
+  "kind": "area",
+  "summary": "Sail from Kingsmarch with Makoru",
+  "where": [
+   "Kingsmarch"
+  ],
+  "image": null,
+  "source": "genericRoute Act 4 town visits",
+  "verified": false
  }
 }

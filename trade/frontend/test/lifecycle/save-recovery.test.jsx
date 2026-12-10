@@ -33,7 +33,7 @@ afterEach(() => { unsubscribe(); vi.unstubAllGlobals(); vi.useRealTimers() })
 it.each([
   ['algorithm', ArbitrageAlgorithm, 'max_steps', () => change(screen.getAllByRole('slider')[0], '4')],
   ['gold value', GoldValueSlider, 'gold_value_per_1k', () => change(screen.getByRole('slider'), '6')],
-  ['regex', RegexView, 'regex_tools', () => fireEvent.click(document.querySelector('.rx-row[role="option"]'))],
+  ['regex', RegexView, 'regex_tools', () => fireEvent.click(document.querySelector('.rx-mod-action[role="option"]'))],
   ['mods', ModsView, 'mods_tools', () => change(screen.getAllByRole('spinbutton')[0], '77')],
   ['settings', SettingsView, 'allow_recipe_edges', () => fireEvent.click(screen.getByRole('switch', { name: 'Use recipe steps' }))],
   ['route filters', RoutesView, 'filters', () => change(screen.getByLabelText('Minimum margin %'), '7')],

@@ -501,7 +501,7 @@ export function VaalStreetPanel() {
   const outbidText = outbid.mode === 'pct' ? outbid.pct + '%' : 'one step';
 
   return <div ref={root} className={'vsp' + (shortOpen ? ' vsp-wide' : '')} role="region" aria-label="Vaal Street">
-    <header className="vsp-head" {...dragProps} title="Drag to move">
+    <header className="vsp-head" {...dragProps} title="Vaal Street · drag to move">
       <span className="vsp-grip" aria-hidden="true">⠿</span>
       <span className="vsp-tag">Vaal Street</span>
       <span className="vsp-today" title={balance.skipped ? `${balance.skipped} trade(s) without a currency side or rate are not counted` : 'Currency received minus currency paid today'}>

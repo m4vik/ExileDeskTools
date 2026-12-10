@@ -23,14 +23,16 @@
           "summary": "Open with the freeze combo. This route takes the Grelwood and Grim Tangle support drops.",
           "notes": [
             "Use Permafrost Bolts until the target is frozen, then hit it with Fragmentation Rounds.",
-            "Keep an eye on Strength and Dexterity as you level the gems."
+            "Keep an eye on Strength and Dexterity as you level the gems.",
+            "Gem levels by the end of Act 1: [[gem:permafrost-bolts|Permafrost Bolts]] 4, [[gem:fragmentation-rounds|Fragmentation Rounds]] 3."
           ]
         },
         "act2": {
           "summary": "Cut Galvanic Rounds from Zarka’s reward at character level 14. Keep the cold combo for single-target damage.",
           "notes": [
             "At the Ardura Caravan, compare damage and reload speed before replacing the current crossbow.",
-            "Use Galvanic Rounds to clear packs. Keep Permafrost Bolts and Fragmentation Rounds linked."
+            "Use Galvanic Rounds to clear packs. Keep Permafrost Bolts and Fragmentation Rounds linked.",
+            "Gem levels by the end of Act 2: [[gem:galvanic-rounds|Galvanic Rounds]] 7, Permafrost Bolts 6, Fragmentation Rounds 5."
           ]
         },
         "act3": {

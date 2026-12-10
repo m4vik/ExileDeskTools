@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {gemIconSlot} from './gemIcons';
 
 type CatalogItem = [id: string, name: string, artPath: string];
 
@@ -226,7 +227,7 @@ const poe2dbArt = (path: string) =>
  * null while it loads. Uniques are not in the catalog, so their picture comes from the item card.
  */
 export function hasItemArt(id: string): boolean | null {
-  if (resolveCoreLocal(id)) return true;
+  if (resolveCoreLocal(id) || gemIconSlot(id) !== undefined) return true;
   if (!loadedCatalog) return null;
   return !!(loadedCatalog.localArt[id] || lookup(id)?.[2]);
 }
@@ -234,6 +235,7 @@ export function hasItemArt(id: string): boolean | null {
 /** Rough item kind from the catalog art path, for colouring names; null when unknown. */
 export function itemKind(id: string): 'gem' | 'currency' | 'map' | 'item' | null {
   if (resolveCoreLocal(id)) return 'currency';
+  if (gemIconSlot(id) !== undefined) return 'gem';
   const path = lookup(id)?.[2];
   if (!path) return null;
   if (path.includes('/Gems/')) return 'gem';
@@ -242,12 +244,13 @@ export function itemKind(id: string): 'gem' | 'currency' | 'map' | 'item' | null
   return 'item';
 }
 
-function GameImage({src, fallback, className, size}: {src: string; fallback?: string; className: string; size: number}) {
+function GameImage({src, fallback, placeholder, className, size}: {src: string; fallback?: string; placeholder?: string; className: string; size: number}) {
   const [stage, setStage] = useState(0);
-  const current = stage === 0 ? src : stage === 1 ? fallback : undefined;
+  const pictures = [src, fallback, placeholder].filter(Boolean);
+  const current = pictures[stage];
   return !current ? <span className={className} style={{width: size, height: size}} aria-hidden="true"/> :
     <img draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" className={className}
-      style={{width: size, height: size}} src={current} alt="" onError={() => setStage(value => value + (value === 0 && fallback ? 1 : 2))}/>;
+      style={{width: size, height: size}} src={current} alt="" onError={() => setStage(value => value + 1)}/>;
 }
 
 /** A picture by URL (poe2db card art for uniques) in the same frame as the catalog icons. */
@@ -255,41 +258,46 @@ export function ArtImage({src, size = 24, className = ''}: {src: string; size?: 
   return <GameImage key={src} src={src} size={size} className={('currency-icon ' + className).trim()}/>;
 }
 
-export function CurrencyIcon({id, fallbackId, size = 24, className = ''}: {
-  id: string; fallbackId?: string; size?: number; className?: string;
+function SpriteIcon({slot, sheets, size, className}: {slot: number; sheets: string; size: number; className: string}) {
+  return <span aria-hidden="true" className={className + ' item-art-sprite'} style={{
+    width: size, height: size,
+    backgroundImage: 'url(' + sheets + Math.floor(slot / 256) + '.webp)',
+    backgroundPosition: (slot % 16 / 15 * 100) + '% ' + (Math.floor(slot / 16) % 16 / 15 * 100) + '%',
+  }}/>;
+}
+
+export function CurrencyIcon({id, fallbackId, size = 24, className = '', placeholder}: {
+  id: string; fallbackId?: string; size?: number; className?: string; placeholder?: string;
 }) {
   const classes = ('currency-icon ' + className).trim();
   const coreLocal = resolveCoreLocal(id, fallbackId);
+  const gemSlot = gemIconSlot(id);
   const [, setVersion] = useState(0);
 
   useEffect(() => {
-    if (coreLocal || loadedCatalog) return;
+    if (coreLocal || gemSlot !== undefined || loadedCatalog) return;
     const onLoad = () => setVersion(v => v + 1);
     listeners.add(onLoad);
     void ensureCatalog().catch(() => {});
     return () => { listeners.delete(onLoad); };
-  }, [coreLocal, id, fallbackId]);
+  }, [coreLocal, gemSlot, id, fallbackId]);
 
   if (coreLocal) return <GameImage key={coreLocal} src={coreLocal} size={size} className={classes}/>;
+  if (gemSlot !== undefined) return <SpriteIcon slot={gemSlot} sheets="/gems/skill-icons-" size={size} className={classes}/>;
 
   if (loadedCatalog) {
     const entry = lookup(id) ?? (fallbackId ? lookup(fallbackId) : undefined);
     const local = loadedCatalog.localArt[id]
       ?? (entry ? loadedCatalog.localArt[entry[1]] : fallbackId ? loadedCatalog.localArt[fallbackId] : undefined);
-    if (local) return <GameImage key={local} src={local} size={size} className={classes}/>;
+    if (local) return <GameImage key={local} src={local} placeholder={placeholder} size={size} className={classes}/>;
     const path = entry?.[2];
     const slot = path ? loadedCatalog.atlas[path] : undefined;
-    if (slot !== undefined) {
-      const column = slot % 16;
-      const row = Math.floor(slot / 16) % 16;
-      return <span aria-hidden="true" className={classes + ' item-art-sprite'} style={{
-        width: size, height: size,
-        backgroundImage: 'url(/catalog/game-items-' + Math.floor(slot / 256) + '.webp)',
-        backgroundPosition: (column / 15 * 100) + '% ' + (row / 15 * 100) + '%',
-      }}/>;
+    if (slot !== undefined) return <SpriteIcon slot={slot} sheets="/catalog/game-items-" size={size} className={classes}/>;
+    if (path && !(placeholder && /\/BlankGem$/.test(path))) {
+      return <GameImage key={path} src={externalArt(path)} fallback={poe2dbArt(path)} placeholder={placeholder} size={size} className={classes}/>;
     }
-    if (path) return <GameImage key={path} src={externalArt(path)} fallback={poe2dbArt(path)} size={size} className={classes}/>;
   }
 
+  if (placeholder) return <GameImage key={placeholder} src={placeholder} size={size} className={classes}/>;
   return <span className={classes} style={{width: size, height: size}} aria-hidden="true"/>;
 }

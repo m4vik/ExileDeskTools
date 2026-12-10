@@ -294,4 +294,23 @@ api.get<{Querystring:{name?:string}}>('/v1/item-info',async(req,reply)=>{
   if(!flights.has(key))flights.set(key,itemInfo(name).finally(()=>flights.delete(key)));
   try{return await flights.get(key)}catch(e){return reply.code(503).send({error:String(e)})}
 });
+// Shutdown. "Close with server" in Exile Desk must stop the server even when the app did not spawn it
+// (Start-ExileDesk.ps1, dev checkout, `npm run market`). Only a loopback caller without an Origin header
+// and with the custom header may ask: a web page cannot send it (Origin is always present on a cross-site
+// POST, and the header is not in Access-Control-Allow-Headers, so the preflight fails).
+let stopping=false;
+async function shutdown(code=0){
+  if(stopping)return;stopping=true;
+  const force=setTimeout(()=>process.exit(code),3000);force.unref();
+  try{await api.close()}catch{}
+  try{store.db.close()}catch{}
+  process.exit(code);
+}
+api.post('/v1/shutdown',async(req,reply)=>{
+  const loopback=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress??'');
+  if(!loopback||req.headers.origin||req.headers['x-exile-desk-shutdown']!=='1')return reply.code(403).send({error:'Shutdown is only available to Exile Desk on this PC.'});
+  reply.raw.once('finish',()=>void shutdown(0));
+  return {ok:true};
+});
+for(const signal of ['SIGINT','SIGTERM','SIGBREAK','SIGHUP'] as const)process.once(signal,()=>void shutdown(0));
 await api.listen({host,port:Number(process.env.PORT??4178)});

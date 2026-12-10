@@ -324,8 +324,17 @@ function checkBuild(c: Checker, raw: unknown, path: string) {
           for (const field of ['target', 'from', 'replace']) c.str(a[field], ap + '.' + field);
           if (a.kind === 'Support' && !a.target) c.warn(ap + '.target', 'name the skill this support links to so it appears in the right group.');
           if (a.kind !== undefined && !['Skill', 'Support', 'Spirit'].includes(a.kind as string)) c.error(ap + '.kind', 'must be "Skill", "Support" or "Spirit".');
+          if (a.remove !== undefined && a.remove !== true) c.error(ap + '.remove', 'must be true when present.');
+          if (a.remove === true) {
+            for (const field of ['from', 'replace', 'level', 'rewardZone']) {
+              if (a[field] !== undefined) c.error(ap + '.' + field, 'cannot be used with remove.');
+            }
+            if (a.kind === 'Support' && !a.target) c.error(ap + '.target', 'a support removal needs its current skill.');
+          }
           c.num(a.level, ap + '.level');
           c.num(a.minLevel, ap + '.minLevel');
+          const rewardZone = c.str(a.rewardZone, ap + '.rewardZone');
+          if (rewardZone) c.zone(rewardZone, ap + '.rewardZone');
         });
       });
       if (raw.gemPlan.drops !== undefined) checkDropPlan(c, raw.gemPlan.drops, at + '.drops');
@@ -652,17 +661,40 @@ export const EXAMPLE_BUILD = {
   ascendancy: 'Stormweaver',
   author: 'your name',
   source: 'https://mobalytics.gg/poe-2/builds/…',
-  patch: '0.5.5',
-  updated: '2026-12-09',
+  patch: '1.0.0',
+  updated: '2026-12-10',
   summary: 'One line: what the build is and what it needs from the campaign.',
-  acts: {act1: {summary: 'What the build does in Act 1.', notes: ['One action per line.'], tree: 'Passive path for the act.'}},
-  zones: {'The Riverbank': {gems: ['Uncut Skill Gem (Lv 1) → Ice Nova'], notes: ['Kill the Bloated Miller after socketing the gem.']}},
+  acts: {act1: {summary: 'What the build does in Act 1.', notes: [
+    'One action per line. Cast [[gem:frost-bomb|Frost Bomb]] on rares and bosses, then [[gem:ice-nova|Ice Nova]].',
+    'Gem levels by the end of Act 1: Ice Nova 5, Frost Bomb 3.',
+  ], tree: 'Passive path for the act.'}},
+  zones: {'The Riverbank': {gems: ['Uncut Skill Gem (Lv 1) → [[gem:ice-nova|Ice Nova]]'], notes: ['Kill [[boss:the-bloated-miller|The Bloated Miller]] after socketing the gem.']}},
   breakpoints: [{text: 'Swap to a +1 cold wand at level 12', act: 'act1', minLevel: 12}],
   vendorRegex: [{label: 'Vendor: wands with + cold', regex: '"\\+1.*cold"', act: 'act1', maxLevel: 20}],
-  vendorChecks: [{id: 'early-wand', act: 'act1', zone: 'Clearfell Encampment', minLevel: 6, title: 'Compare cold wands', detail: 'Look for +levels to cold spell skills. Check again on the next visit if there is no upgrade.'}],
+  vendorChecks: [{id: 'early-wand', act: 'act1', zone: 'Clearfell Encampment', minLevel: 6, maxLevel: 15, title: 'Compare cold wands', detail: 'Ask [[npc:renly|Renly]] for wands with +levels to cold spell skills. Check again on the next visit if there is no upgrade.'}],
   bosses: [{boss: 'The Bloated Miller', zone: 'The Riverbank', text: 'Stay at range; kite the slam.'}],
-  loadouts: [{label: 'Act 1', act: 'act1', skills: [{gem: 'Ice Nova', supports: ['Cold Attunement'], weaponSet: 1, level: 1}], gear: [{slot: 'Weapon', item: 'Withered Wand', mods: ['+1 to Level of all Cold Spell Skills']}]}],
-  gemPlan: {points: [{zone: 'The Riverbank', actions: [{source: 'Bloated Miller · Uncut Skill Gem (Lv 1)', gem: 'Ice Nova', kind: 'Skill', level: 1}]}]},
+  loadouts: [{label: 'Act 1', act: 'act1', skills: [
+    {gem: 'Ice Nova', supports: ['Cold Attunement', 'Ice Bite I'], weaponSet: 1, level: 1},
+    {gem: 'Frost Bomb', supports: ['Concentrated Area'], weaponSet: 1, level: 6},
+  ], gear: [{slot: 'Weapon', item: 'Withered Wand', mods: ['+1 to Level of all Cold Spell Skills']}]}],
+  gemPlan: {
+    // CURRENT LINKS: only guaranteed pickups, where the player receives them.
+    points: [
+      {zone: 'The Riverbank', actions: [{source: 'Bloated Miller · Uncut Skill Gem (Lv 1)', gem: 'Ice Nova', kind: 'Skill', level: 1}]},
+      {zone: 'The Grelwood', actions: [{source: 'Areagne · Uncut Support Gem (Lv 1)', gem: 'Cold Attunement', kind: 'Support', target: 'Ice Nova', level: 1}]},
+      {zone: 'The Red Vale', actions: [{source: 'The Rust King · Uncut Skill Gem (Lv 3)', gem: 'Frost Bomb', kind: 'Skill', level: 3}]},
+    ],
+    drops: {
+      // Random drops, in priority order: [Uncut level or support tier (0 = upgrade an owned skill), gem, target, note].
+      plans: {act1: {
+        Skill: [[0, 'Ice Nova', null, 'Upgrade first: main clear'], [0, 'Frost Bomb', null, 'Second upgrade']],
+        Support: [[1, 'Ice Bite I', 'Ice Nova', 'First random support'], [1, 'Concentrated Area', 'Frost Bomb', 'Second']],
+      }},
+      // TARGET LINKS at the end of the act, supports in priority order.
+      targets: {act1: [['Ice Nova', 'Cold Attunement', 'Ice Bite I'], ['Frost Bomb', 'Concentrated Area']]},
+      swaps: {act1: ['Keep Cold Attunement on Ice Nova; Ice Bite I is the next support.', 'Compare wands with +cold spell levels at every town visit.']},
+    },
+  },
 } as const;
 
 /** Example generic patches including a repeated town visit. */

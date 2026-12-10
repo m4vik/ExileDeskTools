@@ -1,5 +1,5 @@
 import { describe, it, test, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react'
 import { installApiMock, DEFAULT_CURRENCIES } from './setup.js'
 import ModsView from '../../src/components/ModsView.jsx'
 import RegexView from '../../src/components/RegexView.jsx'
@@ -55,7 +55,7 @@ describe('Mods, Regex, Settings, ThemeBuilder, Trading, and App shell lifecycles
     })
 
     // Select a waystone mod option and verify a live PoE2 regex string is generated & Copy enables
-    const firstMod = document.querySelector('.rx-row[role="option"]')
+    const firstMod = within(screen.getByRole('listbox', { name: 'Include' })).getAllByRole('option')[0]
     expect(firstMod).toBeTruthy()
     fireEvent.click(firstMod)
     await waitFor(() => {
@@ -70,6 +70,34 @@ describe('Mods, Regex, Settings, ThemeBuilder, Trading, and App shell lifecycles
     expect(calls.filter(c => c.method === 'GET' && c.path === '/api/settings')).toHaveLength(1)
     unmount()
     await waitFor(() => expect(calls.filter(c => c.method === 'PUT' && c.path === '/api/settings')).toHaveLength(1))
+  })
+
+  it('ranks the grouped lists in opposite directions and moves only starred mods into BIS', async () => {
+    render(<RegexView />)
+    const bis = within(await screen.findByRole('listbox', { name: 'Must have (BIS)' }))
+    const include = within(screen.getByRole('listbox', { name: 'Include' }))
+    const exclude = within(screen.getByRole('listbox', { name: 'Exclude' }))
+    expect(bis.queryAllByRole('option')).toHaveLength(0)
+    expect(include.getAllByRole('option')[0].closest('.rx-row').dataset.tone).toBe('top')
+    expect(exclude.getAllByRole('option')[0].closest('.rx-row').dataset.tone).toBe('bad')
+    expect(exclude.getByRole('option', { name: /Temporal Chains/ }).closest('.rx-row').dataset.tone).toBe('bad')
+    const target = include.getByRole('option', { name: /increased Magic Monsters/ })
+    const name = target.getAttribute('aria-label')
+    fireEvent.click(target)
+    fireEvent.change(include.getByRole('spinbutton', { name: `Minimum roll for ${name}` }), { target: { value: '12' } })
+    fireEvent.click(include.getByRole('button', { name: `Add to BIS: ${name}` }))
+    expect(bis.getAllByRole('option')).toHaveLength(1)
+    expect(include.queryByRole('option', { name })).toBeNull()
+    expect(bis.getByRole('spinbutton', { name: `Minimum roll for ${name}` }).value).toBe('12')
+    fireEvent.click(bis.getByRole('button', { name: `Remove from BIS: ${name}` }))
+    expect(bis.queryAllByRole('option')).toHaveLength(0)
+    expect(include.getByRole('option', { name }).getAttribute('aria-selected')).toBe('false')
+
+    fireEvent.click(screen.getByRole('button', { name: /Tablets.*Precursor/ }))
+    for (const kind of ['Irradiated', 'Temple', 'Overseer']) {
+      expect(screen.getByRole('button', { name: kind }).querySelector('img')?.getAttribute('src'))
+        .toBe(`/regex-art/${kind.toLowerCase()}.webp`)
+    }
   })
 
   it('ThemeBuilder loads all shipped presets via virtual:theme-presets, forks a custom theme, and cleans timers on unmount', async () => {

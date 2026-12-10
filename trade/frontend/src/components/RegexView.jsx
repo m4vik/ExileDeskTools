@@ -11,7 +11,9 @@ import { nav } from '../lib/nav.js'
 import { useWorkspace } from '../lib/workspaceStore.js'
 import { generate, query, merge, defaults } from '../lib/regex/index.js'
 import { annotate } from '../lib/regex/atlas.js'
+import { modPriority } from '../lib/regexModPriority.js'
 import { PRESETS, applyPreset } from '../lib/regex/presets.js'
+import { tabletPool, pickedKinds } from '../lib/regex/tabletPool.js'
 import waystoneTable from '../data/regex/waystone.json'
 import tabletTable from '../data/regex/tablet.json'
 import relicTable from '../data/regex/relic.json'
@@ -25,9 +27,10 @@ const KIND_NAMES = { waystone: 'Waystone', tablet: 'Tablet', relic: 'Relic' }
 const KIND_TILES = [
   { key: 'waystone', label: 'Waystones', art: '/regex-art/waystone.png', hint: 'Tier, revives, yields and map mods', cmd: 'regex-waystones' },
   { key: 'tablet', label: 'Tablets', art: '/regex-art/abyss.png', hint: 'Precursor tablets by type and mods', cmd: 'regex-tablets' },
-  { key: 'relic', label: 'Relics', art: null, hint: 'Trial of the Sekhemas relic mods', cmd: 'regex-relics' },
+  { key: 'relic', label: 'Relics', art: '/regex-art/relic.webp', hint: 'Trial of the Sekhemas relic mods', cmd: 'regex-relics' },
 ]
-const TABLET_ART = { abyss: 'abyss.png', breach: 'breach.png', delirium: 'delirium.png', ritual: 'ritual.png', expedition: 'expedition.webp' }
+const TABLET_ART = { abyss: 'abyss.png', breach: 'breach.png', delirium: 'delirium.png', ritual: 'ritual.png', expedition: 'expedition.webp',
+  irradiated: 'irradiated.webp', temple: 'temple.webp', overseer: 'overseer.webp' }
 
 function Tile({ on, art, label, hint, onClick, cmd }) {
   return (
@@ -61,9 +64,17 @@ export default function RegexView() {
   // Each column hides the mods the other two hold, so a mod is only ever in one place.
   const hideFor = useMemo(() => {
     const ids = (...cols) => new Set(cols.flatMap(c => [...c.keys()]))
-    return { must: ids(want, avoid), want: ids(must, avoid), avoid: ids(must, want) }
+    return { want: ids(must, avoid), avoid: ids(must, want) }
   }, [must, want, avoid])
-  const atlas = useMemo(() => annotate(kind, table.mods), [kind, table])
+  const atlas = useMemo(() => annotate(kind, table.mods, modPriority), [kind, table])
+  // Tablets: with one or more types picked, the lists hold only what can roll on those types
+  // (their mechanic mods plus the common pool). Picks made earlier stay listed so they can be removed.
+  const narrowed = kind === 'tablet' && cfg?.typeMods !== false
+  const pool = useMemo(() => {
+    if (!narrowed) return table.mods
+    const keep = new Set([...must.keys(), ...want.keys(), ...avoid])
+    return tabletPool(table.mods, cfg.type, table.kinds, keep)
+  }, [narrowed, table, cfg?.type, must, want, avoid])
 
   // Copy on every change, but never on arrival: a clipboard write the user did not cause.
   const seen = useRef(null)
@@ -88,7 +99,14 @@ export default function RegexView() {
   }
   const toggleWant = (id) => patch({ want: want.has(id) ? cfg.want.filter(w => w.id !== id) : [...cfg.want, { id, min: 0 }] })
   const setMin = (id, min) => patch({ want: cfg.want.map(w => (w.id === id ? { ...w, min } : w)) })
-  const toggleMust = (id) => patch({ must: must.has(id) ? cfg.must.filter(w => w.id !== id) : [...cfg.must, { id, min: 0 }] })
+  const toggleMust = (id) => {
+    if (must.has(id)) patch({ must: cfg.must.filter(w => w.id !== id) })
+    else patch({
+      must: [...cfg.must, { id, min: want.get(id) ?? 0 }],
+      want: cfg.want.filter(w => w.id !== id),
+      avoid: cfg.avoid.filter(w => w !== id),
+    })
+  }
   const setMustMin = (id, min) => patch({ must: cfg.must.map(w => (w.id === id ? { ...w, min } : w)) })
   const usePreset = (p) => { patch(applyPreset(cfg, p, table)); toast(`Preset: ${p.label}`) }
   const presets = PRESETS[kind] || []
@@ -127,6 +145,8 @@ export default function RegexView() {
       </div>
     </section>
   )
+  const picked = kind === 'tablet' ? pickedKinds(cfg.type, table.kinds) : []
+  const pickedNames = picked.map(k => table.kinds.find(x => x.key === k)?.label).join(', ')
   const round = <Toggle checked={cfg.round10} onChange={v => patch({ round10: v })} label="Round to tens" />
 
   return (
@@ -199,8 +219,18 @@ export default function RegexView() {
               <section className="rx-section">
                 <div className="settings-sub">Type</div>
                 <div className="rx-tiles small">
+                  <Tile on={!picked.length} label="All tablets" cmd="regex-tablet-all"
+                        onClick={() => sub('type', Object.fromEntries(table.kinds.map(k => [k.key, false])))} />
                   {table.kinds.map(k => <Tile key={k.key} on={!!cfg.type[k.key]} art={TABLET_ART[k.key] ? `/regex-art/${TABLET_ART[k.key]}` : null} label={k.label} onClick={() => sub('type', { [k.key]: !cfg.type[k.key] })} />)}
                 </div>
+                <div className="rx-toggles rx-type-mods">
+                  <Toggle checked={cfg.typeMods !== false} onChange={v => patch({ typeMods: v })} label="Only mods these types can roll" />
+                </div>
+                <p className="rx-note" aria-live="polite">
+                  {!picked.length ? 'Every tablet mod is listed. Pick a type to see only what it can roll.'
+                    : narrowed ? `${pool.length} of ${table.mods.length} mods: what ${pickedNames} can roll, plus anything already picked.`
+                    : `All ${table.mods.length} mods are listed, including ones ${pickedNames} can't roll.`}
+                </p>
               </section>
               {rarity}
               <section className="rx-section">
@@ -213,10 +243,13 @@ export default function RegexView() {
           {price}
         </div>
         <div className="rx-pickers">
-          <ModPicker mods={table.mods} selected={must} hide={hideFor.must} onToggle={toggleMust} onMin={setMustMin} header="Must have (BIS)" cmd="regex-must" atlas={atlas}
+          <ModPicker mods={pool} selected={must} onToggle={toggleMust} onMin={setMustMin} onStar={toggleMust} starred={must}
+                     header="Must have (BIS)" cmd="regex-must" atlas={atlas} priorityDirection="benefit" favoritesOnly
                      title="Always required: every mod here must be on the item, whatever Include is set to" />
-          <ModPicker mods={table.mods} selected={want} hide={hideFor.want} onToggle={toggleWant} onMin={setMin} header="Include" cmd="regex-include" atlas={atlas}>{modeSeg}</ModPicker>
-          <ModPicker mods={table.mods} selected={avoid} hide={hideFor.avoid} onToggle={toggleAvoid} header="Exclude" atlas={atlas} />
+          <ModPicker mods={pool} selected={want} hide={hideFor.want} onToggle={toggleWant} onMin={setMin} onStar={toggleMust}
+                     header="Include" cmd="regex-include" atlas={atlas} priorityDirection="benefit">{modeSeg}</ModPicker>
+          <ModPicker mods={pool} selected={avoid} hide={hideFor.avoid} onToggle={toggleAvoid} onStar={toggleMust}
+                     header="Exclude" atlas={atlas} priorityDirection="danger" />
         </div>
       </div>
     </div>

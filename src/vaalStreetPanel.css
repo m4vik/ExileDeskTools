@@ -33,7 +33,15 @@ html:has(.vsp, .vsi:not(.vsi-embedded)), body:has(.vsp, .vsi:not(.vsi-embedded))
 .vsp-today { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; white-space: nowrap; }
 .vsp-today small { font-size: 10.5px; color: var(--ui-muted); }
 .vsp-today b { font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.vsp-tools { display: inline-flex; gap: 4px; }
+.vsp-tools { display: inline-flex; gap: 3px; flex: none; }
+/* The window is exactly as wide as the card: the tools must never be pushed past its edge. The name gives
+   way first, then the gap. */
+.vsp-head { gap: 6px; min-width: 0; }
+.vsp-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+/* At 330 px the five tools and today's balance fill the header; the name returns in the wide Short view. */
+.vsp:not(.vsp-wide) .vsp-tag { display: none; }
+.vsp-today { flex: none; }
+.vsp .vsp-tools button { padding: 4px 6px; font-size: 11.5px; }
 
 /* The two items in the exchange. */
 .vsp-pair { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; }

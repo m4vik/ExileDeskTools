@@ -10,10 +10,11 @@ Guide packs (the only tools that write, and only to the packs folder):
 
 | Tool | What it does |
 |---|---|
-| `get_guidelines` | Pack rules, file format and zone list. Read first. |
+| `get_guidelines` | Pack rules (fidelity to the source build, per-act gem progression, vendor checks, hint markup), file format, zone list and guaranteed gem sources. Read first. |
 | `get_template` | Example pack, or every zone as editable patches (`kind: "full"`). |
 | `list_zones`, `get_generic_hints` | Campaign route and the built-in hints. |
-| `validate_pack` | Checks a pack exactly as Exile Desk does. |
+| `get_campaign_gem_sources` | Guaranteed Uncut Gem sources per act and zone (kind, level, optional), per-act gem level limits, the gem level → character level table and the character level span of each act (`characterLevelByAct`, for guides split by level). |
+| `validate_pack` | Checks a pack exactly as Exile Desk does, plus `advice`: gaps in the gem progression and vendor checks (advisory, the pack stays valid). |
 | `add_pack`, `list_packs`, `get_pack`, `remove_pack` | Save, list, read and delete packs in `%APPDATA%\work.exiledesk.personal\packs`. |
 
 Market (read only, marked `readOnlyHint`):

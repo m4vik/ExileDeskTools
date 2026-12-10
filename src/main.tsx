@@ -497,7 +497,7 @@ function App() {
   if(guideMode)return <div className="hud mini-guide" ref={hudRoot} onMouseDown={e=>{
     if(snap?.edit && e.button===0 && !(e.target as HTMLElement).closest('button'))startWindowDrag();
   }}><Suspense fallback={null}><MiniGuide steps={run?.steps.length&&!run.finished?run.steps:steps} defaults={FULL_CAMPAIGN_STEPS} index={run?.times.length??0} observed={snap?.zone??''} finished={!!run?.finished} logStatus={!snap?'Connecting…':snap.logError?'Could not read Client.txt · check the path':!snap.log?'Connect Client.txt in Settings':!snap.zone?'Waiting for a zone entry in Client.txt':undefined} onSplit={run?.running?()=>act('split'):undefined}/></Suspense>{(regexToast || error)&&<small role="alert" className="ov-toast">{regexToast || error}</small>}</div>;
-  if (skillsMode) return <div ref={hudRoot} className="hud skills-window" style={{width:Math.min(1160,window.screen.availWidth)}} onMouseDown={e=>snap?.edit && !(e.target as HTMLElement).closest("button,select,summary,option,label") && startWindowDrag()}><SkillPlan run={run} zone={snap?.zone}/></div>;
+  if (skillsMode) return <div ref={hudRoot} className="hud skills-window" style={{width:Math.min(1160,window.screen.availWidth)}} onMouseDown={e=>snap?.edit && !(e.target as HTMLElement).closest("button,input,select,summary,option,label") && startWindowDrag()}><SkillPlan run={run} zone={snap?.zone}/></div>;
   if (hudMode) {
     const totalSteps = run?.steps.length ?? 0;
     const doneSteps = run?.times.length ?? 0;

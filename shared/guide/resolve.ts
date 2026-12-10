@@ -33,6 +33,53 @@ export function locateZone(route: GenericRoute | null | undefined, zone: string,
   return all[0];
 }
 
+/** What the campaign position knows about a visit: where the player goes next and where they came from. */
+export type VisitContext = {
+  /** Destination of the current route step (the zone the player heads to from here). */
+  next?: string;
+  /** Zones played before this one, oldest first (the position's `stepHere` up to the step). */
+  history?: readonly string[];
+};
+
+/**
+ * The route entry for the visit the player is on now. Towns and hubs appear many times on the route
+ * (the Ardura Caravan seven times in Act 2), so the zone name alone always found the first visit and
+ * the town showed its opening hints for the whole act. This picks the visit whose following entries
+ * (up to the next visit of the same zone) contain the next destination, and whose preceding entries
+ * contain the zone the player came from. Without context it behaves like `locateZone`.
+ *
+ * When the context fits no visit (the player's route returns to town more often than the generic route
+ * does), nothing is returned: the caller then shows the route step's own instruction for this stop
+ * instead of an earlier visit's stale turn-ins.
+ */
+export function locateVisit(route: GenericRoute | null | undefined, zone: string, context: VisitContext = {}): ZoneLocation | undefined {
+  const flat = flattenRoute(route);
+  const at = flat.map((l, i) => matchesEntry(l.zone, zone) ? i : -1).filter(i => i >= 0);
+  if (at.length <= 1) return at.length ? flat[at[0]] : undefined;
+  const history = (context.history ?? []).filter(z => !!z.trim());
+  const came = [...history].reverse().find(z => !zoneMatches(z, zone) && !matchesEntry({zone}, z));
+  const seen = (entry: ZoneGuide) => history.some(z => matchesEntry(entry, z));
+  const next = context.next?.trim();
+  if (!next && !came) return flat[at[0]];
+  let best = -1, bestScore = -Infinity;
+  at.forEach((index, k) => {
+    // The stretch of route between this visit and the next one of the same zone, both ways.
+    const ahead = flat.slice(index + 1, at[k + 1] ?? Math.min(flat.length, index + 6)).slice(0, 5);
+    const behind = flat.slice(k ? at[k - 1] + 1 : Math.max(0, index - 5), index).slice(-5);
+    const leads = next ? ahead.findIndex(l => matchesEntry(l.zone, next)) : -1;
+    const from = came ? behind.findIndex(l => matchesEntry(l.zone, came)) : -1;
+    if (leads < 0 && from < 0) return;
+    // Straight to the next destination or straight from the last zone counts most.
+    let score = (leads === 0 ? 4 : leads > 0 ? 3 : 0) + (from === behind.length - 1 ? 4 : from >= 0 ? 3 : 0);
+    // Visits whose road ahead is still unplayed fit better than ones already behind the player…
+    if (history.length && ahead.length) score += (ahead.filter(l => !seen(l.zone)).length / ahead.length) * 0.9;
+    // …and a visit that comes after zones the player has not played yet is still in the future.
+    if (history.length && behind.length) score -= (behind.filter(l => !seen(l.zone)).length / behind.length) * 2;
+    if (score > bestScore) {best = index; bestScore = score;}
+  });
+  return best < 0 ? undefined : flat[best];
+}
+
 /** The next route entry after a location (crosses act boundaries). */
 export function nextZone(route: GenericRoute, at: ZoneLocation): ZoneLocation | undefined {
   const act = route.acts[at.actIndex];
@@ -55,10 +102,10 @@ export function inLevelRange(entry: {minLevel?: number; maxLevel?: number}, leve
 }
 
 /** Unchecked, build-specific shopping advice for the town the character is visiting. */
-export function buildVendorChecksFor(build: BuildGuide | null | undefined, zone: string, act: GuideActId, level: number | null | undefined, done: readonly string[]) {
+export function buildVendorChecksFor(build: BuildGuide | null | undefined, zone: string, act: GuideActId, level: number | null | undefined, done: readonly string[], options: {anyZone?: boolean} = {}) {
   if (!build) return [];
   return (build.vendorChecks ?? [])
-    .filter(check => check.act === act && zoneMatches(check.zone, zone) &&
+    .filter(check => check.act === act && (options.anyZone || zoneMatches(check.zone, zone)) &&
       (level == null || level <= (check.maxLevel ?? Infinity)))
     .map(check => ({...check, id: JSON.stringify([build.id, check.id]), ready: inLevelRange(check, level)}))
     .filter(check => !done.includes(check.id))
@@ -92,6 +139,11 @@ export type HintRequest = {
   build?: BuildGuide | null;
   /** Generic lines from another source (the Exile-UI guide) used when the route has none for this zone. */
   fallbackGeneric?: readonly string[];
+  /**
+   * The route visit already worked out by the caller (`locateVisit`). Present but undefined: no visit fits,
+   * the fallback lines apply. Absent: the zone's first visit.
+   */
+  location?: ZoneLocation;
 };
 
 const sameRegex = (a: RegexEntry, b: RegexEntry) => a.regex === b.regex;
@@ -102,7 +154,8 @@ const sameRegex = (a: RegexEntry, b: RegexEntry) => a.regex === b.regex;
  */
 export function zoneHints(request: HintRequest): Hint[] {
   const {zone, level, build} = request;
-  const location = locateZone(request.route, zone);
+  // An explicit `location: undefined` means "no fitting visit": use the fallback lines, not the first visit.
+  const location = 'location' in request ? request.location : locateZone(request.route, zone);
   const act = request.act ?? location?.act.id;
   const hints: Hint[] = [];
 

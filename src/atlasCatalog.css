@@ -23,6 +23,7 @@
 .rx-tablet-row, .rx-tier-row { display:flex; flex-wrap:wrap; gap:6px; }
 .rx-tablet-row button { padding:5px 12px 5px 6px; }
 .rx-tablet-row button img, .rx-tablet-row button .currency-icon { width:28px; height:28px; }
+.rx-tablet-all { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; border:1px solid var(--line); color:var(--muted); font-weight:700; }
 .rx-tier-row button { min-width:38px; justify-content:center; padding:6px 8px; font-variant-numeric:tabular-nums; }
 
 .rx-roll-row { display:flex; flex-wrap:wrap; gap:8px 14px; }

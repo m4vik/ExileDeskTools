@@ -1,0 +1,1136 @@
+{
+  "format": "exile-desk-pack/1",
+  "id": "ruetoo-tactician-mobalytics-campaign",
+  "name": "Ruetoo Tactician — Mobalytics campaign (Acts 1–4)",
+  "author": "Ruetoo (converted for Exile Desk)",
+  "version": "1",
+  "patch": "0.5.5",
+  "updated": "2026-07-21",
+  "source": "https://mobalytics.gg/poe-2/builds/ruetoo-tactician-mirage",
+  "description": "Faithful conversion of the Act 1–4 tabs of Ruetoo's Mobalytics Tactician; endgame tabs are not included.",
+  "builds": [
+    {
+      "id": "ruetoo-tactician-mobalytics-campaign",
+      "name": "Ruetoo Tactician — Permafrost / Stormblast campaign",
+      "className": "Mercenary",
+      "ascendancy": "Tactician",
+      "author": "Ruetoo",
+      "source": "https://mobalytics.gg/poe-2/builds/ruetoo-tactician-mirage?ws-ngf5-f7d82102-7e77-4a44-ad24-33b67e8ae7bf=activeVariantId%2C90b18c3d-37bd-415e-8811-a84d5a88d760",
+      "patch": "0.5.5",
+      "updated": "2026-07-21",
+      "summary": "Crossbow freeze-and-shatter campaign: Permafrost Bolts on set 1, Fragmentation Rounds on set 2, Stormblast Bolts with Projected Mirage for bosses from level 36. Covers the source's Act 1–4 tabs.",
+      "acts": {
+        "act1": {
+          "summary": "Freeze with [[gem:permafrost-bolts|Permafrost Bolts]] (set 1) and shatter with [[gem:fragmentation-rounds|Fragmentation Rounds]] (set 2).",
+          "notes": [
+            "Put the crossbow in both weapon sets (right-click the I/II symbol) and bind Crossbow Shot I and II, so [[gem:permafrost-bolts|Permafrost Bolts]] and [[gem:fragmentation-rounds|Fragmentation Rounds]] sit on left and right click.",
+            "Re-bind both shots if they reset when you enter a new act.",
+            "The source text names [[gem:frost-bomb|Frost Bomb]] for the campsite gem, but its Act 1 links use [[gem:fragmentation-rounds|Fragmentation Rounds]]; this pack follows the links. Without a level 1 gem here you need extra Intelligence.",
+            "Supports in this order: Elemental Armament I and Ice Bite I into [[gem:permafrost-bolts|Permafrost Bolts]], then Elemental Armament I and Concentrated Area into [[gem:fragmentation-rounds|Fragmentation Rounds]], then [[gem:herald-of-ice|Herald of Ice]], then Multishot I into [[gem:flash-grenade|Flash Grenade]].",
+            "Gem levels by the end of Act 1: Permafrost Bolts 3, Fragmentation Rounds 1, Flash Grenade 3, Herald of Ice 4.",
+            "Look for gloves with flat damage and Iron Rings; they carry Act 1."
+          ],
+          "tree": "Follow the source Act 1 tree: early crossbow and projectile damage."
+        },
+        "act2": {
+          "summary": "Ascend to Tactician and add [[gem:supporting-fire|Supporting Fire]]; the cold combo stays the main damage.",
+          "notes": [
+            "If Crossbow Shot I/II reset on arrival, unequip the crossbow and set the shots up again.",
+            "After the first [[boss:jamanra-the-abomination|Jamanra]] fight do the Trial of the Sekhemas: first point Watch How I Do It for [[gem:supporting-fire|Supporting Fire]]; Bidding I then Cold Attunement are its supports until the end of the campaign.",
+            "Keep the first tier 2 support for [[gem:supporting-fire|Supporting Fire]]; with the second use [[gem:infernal-cry|Infernal Cry]] with Raging Cry for 16 Rage before [[gem:fragmentation-rounds|Fragmentation Rounds]] on a frozen target.",
+            "Suggested: Zarka's level 5 gem cuts [[gem:freezing-mark|Freezing Mark]] and Rudja's level 6 gem cuts [[gem:infernal-cry|Infernal Cry]] (the source does not say which gems they come from).",
+            "Gem levels by the end of Act 2: Permafrost Bolts 7, Fragmentation Rounds 5, Freezing Mark 5, Infernal Cry 6, Herald of Ice 4.",
+            "Save crafting currency for the level 33 crossbow; only upgrade flasks until then."
+          ],
+          "tree": "The source Act 2 tree takes a few extra points that are re-spent for the Act 3 swap."
+        },
+        "act3": {
+          "summary": "Stay on [[gem:permafrost-bolts|Permafrost Bolts]] for clear until the end of the campaign; add [[gem:stormblast-bolts|Stormblast Bolts]] with [[gem:projected-mirage|Projected Mirage]] for single target from level 36.",
+          "notes": [
+            "Weapon set 2 holds [[gem:stormblast-bolts|Stormblast Bolts]] and [[gem:projected-mirage|Projected Mirage]]; a dodge roll spawns a mirage that fires [[gem:explosive-shot|Explosive Shot]] and detonates the bolts.",
+            "Before every boss swap your set 2 bolts to [[gem:stormblast-bolts|Stormblast Bolts]]; outside bosses [[gem:permafrost-bolts|Permafrost Bolts]] keeps the freeze (crowd control until the third interlude).",
+            "Optional per the source: drop [[gem:fragmentation-rounds|Fragmentation Rounds]] and play only [[gem:permafrost-bolts|Permafrost Bolts]] and [[gem:stormblast-bolts|Stormblast Bolts]].",
+            "Unspec Colossal Weapon on the tree: more area is bad for Stormblast Bolts.",
+            "Changed from source: Mirage Archer → Projected Mirage (renamed in 1.0).",
+            "Gem levels by the end of Act 3: Permafrost Bolts 10, Fragmentation Rounds 10, Stormblast Bolts 10, Freezing Mark 8, Herald of Ice 7, Projected Mirage 10."
+          ],
+          "tree": "Refund Colossal Weapon when Stormblast Bolts comes online."
+        },
+        "act4": {
+          "summary": "Shortest act: crossbow upgrade at 45 and the last support swaps.",
+          "notes": [
+            "Watch Life and resistances on every gear change: monsters start hitting hard in the interludes.",
+            "Move Cold Attunement from [[gem:supporting-fire|Supporting Fire]] to [[gem:fragmentation-rounds|Fragmentation Rounds]]; [[gem:supporting-fire|Supporting Fire]] takes Brutality II and Magnified Area II.",
+            "Kill the [[boss:great-white-one|Great White One]] for the Shark Fin (the source writes \"Kaom for Sharkfin\"); the Tribal Medicine level 11 gem re-cuts [[gem:stormblast-bolts|Stormblast Bolts]] at character level 41.",
+            "Gem levels by the end of Act 4: Stormblast Bolts 11, Permafrost Bolts 11, Herald of Ice 10, Projected Mirage 10, Supporting Fire 13."
+          ]
+        }
+      },
+      "zones": {
+        "Clearfell": {
+          "notes": [
+            "Find the Mysterious Campsite: its level 1 gem is the second ammo skill."
+          ]
+        },
+        "Cemetery of the Eternals": {
+          "gems": [
+            "Uncut Skill Gem (Lv 3) → [[gem:permafrost-bolts|Permafrost Bolts]] (upgrade)"
+          ]
+        },
+        "Keth": {
+          "gems": [
+            "Uncut Skill Gem (Lv 7) → [[gem:permafrost-bolts|Permafrost Bolts]] (upgrade)"
+          ],
+          "notes": [
+            "The league mechanic here gives a [[item:lesser-jewellers-orb|Lesser Jeweller's Orb]]: spend it on a third support for the main skill."
+          ]
+        },
+        "Whakapanu Island": {
+          "notes": [
+            "Take the Skill gem from Tribal Medicine and re-cut [[gem:stormblast-bolts|Stormblast Bolts]] at level 41."
+          ]
+        },
+        "Ngakanu": {
+          "notes": [
+            "Do the league mechanic before the act boss: it gives a [[item:greater-jewellers-orb|Greater Jeweller's Orb]] for the fourth Stormblast socket."
+          ]
+        }
+      },
+      "breakpoints": [
+        {
+          "act": "act2",
+          "minLevel": 14,
+          "text": "Zarka's level 5 gem: suggested Freezing Mark."
+        },
+        {
+          "act": "act3",
+          "minLevel": 33,
+          "text": "Bombard Crossbow: craft it now with the saved currency."
+        },
+        {
+          "act": "act3",
+          "minLevel": 36,
+          "text": "Stormblast Bolts + Projected Mirage on weapon set 2; swap set 2 bolts to Stormblast before bosses."
+        },
+        {
+          "act": "act4",
+          "minLevel": 41,
+          "text": "Re-cut Stormblast Bolts with the level 11 gem."
+        },
+        {
+          "act": "act4",
+          "minLevel": 45,
+          "text": "Blackfire Crossbow upgrade."
+        }
+      ],
+      "vendorRegex": [
+        {
+          "label": "Crossbows, movement speed, flat damage",
+          "regex": "\"!(uiv)\" \"cross|mov|[egdl] da.* to a\"",
+          "act": "act1"
+        }
+      ],
+      "vendorChecks": [
+        {
+          "id": "tense",
+          "act": "act1",
+          "zone": "Clearfell Encampment",
+          "minLevel": 4,
+          "maxLevel": 9,
+          "title": "Tense Crossbow",
+          "detail": "Any Tense Crossbow: use Transmutation and Augmentation on it. Compare flat damage and increased physical damage."
+        },
+        {
+          "id": "act1-gloves-boots",
+          "act": "act1",
+          "zone": "Clearfell Encampment",
+          "minLevel": 4,
+          "maxLevel": 15,
+          "title": "Flat damage gloves, rings, boots",
+          "detail": "Gloves and rings with added damage to attacks; boots with movement speed."
+        },
+        {
+          "id": "sturdy",
+          "act": "act1",
+          "zone": "Clearfell Encampment",
+          "minLevel": 10,
+          "maxLevel": 15,
+          "title": "Sturdy Crossbow",
+          "detail": "From the Hunting Grounds on, check for a Sturdy Crossbow with flat or increased physical damage."
+        },
+        {
+          "id": "varnished",
+          "act": "act2",
+          "zone": "The Ardura Caravan",
+          "minLevel": 16,
+          "maxLevel": 32,
+          "title": "Varnished Crossbow",
+          "detail": "Buy it on the first caravan visit and craft it with Act 1 currency: + skill levels, flat damage, increased physical damage. Add socketables."
+        },
+        {
+          "id": "bombard",
+          "act": "act3",
+          "zone": "Ziggurat Encampment",
+          "minLevel": 26,
+          "maxLevel": 44,
+          "title": "Bombard Crossbow (use at 33)",
+          "detail": "Buy the base early if you see it; craft it at level 33 with the saved currency."
+        },
+        {
+          "id": "blackfire",
+          "act": "act4",
+          "zone": "Kingsmarch",
+          "minLevel": 45,
+          "title": "Blackfire Crossbow",
+          "detail": "Upgrade at 45: flat damage, increased physical damage, + projectile skill levels."
+        }
+      ],
+      "bosses": [
+        {
+          "boss": "Tavakai",
+          "zone": "Heart of the Tribe",
+          "text": "Swap set 2 to [[gem:stormblast-bolts|Stormblast Bolts]], plant bolts and dodge roll so [[gem:projected-mirage|Projected Mirage]] detonates them with [[gem:explosive-shot|Explosive Shot]]."
+        }
+      ],
+      "loadouts": [
+        {
+          "label": "Act 1",
+          "act": "act1",
+          "skills": [
+            {
+              "gem": "Fragmentation Rounds",
+              "supports": [
+                "Elemental Armament I",
+                "Concentrated Area"
+              ],
+              "weaponSet": 2,
+              "level": 1
+            },
+            {
+              "gem": "Permafrost Bolts",
+              "supports": [
+                "Elemental Armament I",
+                "Ice Bite I"
+              ],
+              "weaponSet": 1,
+              "level": 1
+            },
+            {
+              "gem": "Flash Grenade",
+              "supports": [
+                "Multishot I"
+              ],
+              "level": 6
+            },
+            {
+              "gem": "Herald of Ice",
+              "supports": [
+                "Magnified Area I",
+                "Elemental Armament I"
+              ],
+              "level": 10
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Crossbow",
+              "item": "Tense Crossbow",
+              "level": 4,
+              "mods": [
+                "Added physical or cold damage to attacks",
+                "Increased physical damage",
+                "+ level of projectile skills"
+              ]
+            },
+            {
+              "slot": "Crossbow",
+              "item": "Sturdy Crossbow",
+              "level": 10,
+              "mods": [
+                "Added physical or cold damage to attacks",
+                "Increased physical damage",
+                "+ level of projectile skills"
+              ]
+            },
+            {
+              "slot": "Rings",
+              "item": "Iron Ring",
+              "level": 1,
+              "mods": [
+                "Added damage to attacks"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Act 2",
+          "act": "act2",
+          "skills": [
+            {
+              "gem": "Fragmentation Rounds",
+              "supports": [
+                "Elemental Armament I",
+                "Concentrated Area"
+              ],
+              "weaponSet": 2,
+              "level": 1
+            },
+            {
+              "gem": "Permafrost Bolts",
+              "supports": [
+                "Elemental Armament I",
+                "Ice Bite I"
+              ],
+              "weaponSet": 1,
+              "level": 1
+            },
+            {
+              "gem": "Supporting Fire",
+              "supports": [
+                "Bidding I",
+                "Cold Attunement"
+              ],
+              "level": 22
+            },
+            {
+              "gem": "Herald of Ice",
+              "supports": [
+                "Magnified Area I",
+                "Elemental Armament I"
+              ],
+              "level": 10
+            },
+            {
+              "gem": "Infernal Cry",
+              "supports": [
+                "Raging Cry"
+              ],
+              "level": 18
+            },
+            {
+              "gem": "Freezing Mark",
+              "supports": [
+                "Prolonged Duration I"
+              ],
+              "level": 14
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Crossbow",
+              "item": "Varnished Crossbow",
+              "level": 16,
+              "mods": [
+                "Added physical or cold damage to attacks",
+                "Increased physical damage",
+                "+ level of projectile skills"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Act 3",
+          "act": "act3",
+          "skills": [
+            {
+              "gem": "Supporting Fire",
+              "supports": [
+                "Bidding I",
+                "Cold Attunement"
+              ],
+              "level": 22
+            },
+            {
+              "gem": "Fragmentation Rounds",
+              "supports": [
+                "Elemental Armament II",
+                "Concentrated Area",
+                "Deliberation"
+              ],
+              "weaponSet": 2,
+              "level": 1
+            },
+            {
+              "gem": "Permafrost Bolts",
+              "supports": [
+                "Elemental Armament II",
+                "Ice Bite II",
+                "Cold Attunement"
+              ],
+              "weaponSet": 1,
+              "level": 1
+            },
+            {
+              "gem": "Stormblast Bolts",
+              "supports": [
+                "Concentrated Area",
+                "Elemental Armament II",
+                "Rapid Attacks II"
+              ],
+              "weaponSet": 2,
+              "level": 36
+            },
+            {
+              "gem": "Herald of Ice",
+              "supports": [
+                "Magnified Area I",
+                "Elemental Armament I"
+              ],
+              "weaponSet": 1,
+              "level": 10
+            },
+            {
+              "gem": "Freezing Mark",
+              "supports": [
+                "Prolonged Duration I"
+              ],
+              "level": 14
+            },
+            {
+              "gem": "Projected Mirage",
+              "supports": [
+                "Cooldown Recovery I",
+                "Explosive Shot",
+                "Prolonged Duration I"
+              ],
+              "weaponSet": 2,
+              "level": 36
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Crossbow",
+              "item": "Bombard Crossbow",
+              "level": 33,
+              "mods": [
+                "Added physical or cold damage to attacks",
+                "Increased physical damage",
+                "+ level of projectile skills"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Act 4",
+          "act": "act4",
+          "skills": [
+            {
+              "gem": "Supporting Fire",
+              "supports": [
+                "Bidding I",
+                "Brutality II",
+                "Magnified Area II"
+              ],
+              "level": 22
+            },
+            {
+              "gem": "Stormblast Bolts",
+              "supports": [
+                "Elemental Armament II",
+                "Concentrated Area",
+                "Rapid Attacks II",
+                "Close Combat I"
+              ],
+              "weaponSet": 2,
+              "level": 36
+            },
+            {
+              "gem": "Permafrost Bolts",
+              "supports": [
+                "Elemental Armament II",
+                "Ice Bite II",
+                "Cold Attunement"
+              ],
+              "weaponSet": 1,
+              "level": 1
+            },
+            {
+              "gem": "Fragmentation Rounds",
+              "supports": [
+                "Concentrated Area",
+                "Cold Attunement",
+                "Elemental Armament II"
+              ],
+              "weaponSet": 2,
+              "level": 1
+            },
+            {
+              "gem": "Herald of Ice",
+              "supports": [
+                "Elemental Armament I",
+                "Elemental Focus",
+                "Magnified Area I"
+              ],
+              "weaponSet": 1,
+              "level": 10
+            },
+            {
+              "gem": "Projected Mirage",
+              "supports": [
+                "Explosive Shot",
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ],
+              "weaponSet": 2,
+              "level": 36
+            },
+            {
+              "gem": "Freezing Mark",
+              "supports": [
+                "Prolonged Duration I"
+              ],
+              "level": 14
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Crossbow",
+              "item": "Blackfire Crossbow",
+              "level": 45,
+              "mods": [
+                "Added physical or cold damage to attacks",
+                "Increased physical damage",
+                "+ level of projectile skills"
+              ]
+            }
+          ]
+        }
+      ],
+      "gemPlan": {
+        "points": [
+          {
+            "zone": "Clearfell Encampment",
+            "step": "Leave for Clearfell",
+            "actions": [
+              {
+                "gem": "Permafrost Bolts",
+                "kind": "Skill",
+                "source": "Renly · Uncut Skill Gem (Lv 1)",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "Clearfell",
+            "step": "Reach the Grelwood",
+            "actions": [
+              {
+                "gem": "Fragmentation Rounds",
+                "kind": "Skill",
+                "source": "Abandoned Stash in the Mysterious Campsite · Uncut Skill Gem (Lv 1)",
+                "level": 1
+              },
+              {
+                "gem": "Elemental Armament I",
+                "kind": "Support",
+                "target": "Permafrost Bolts",
+                "source": "Renly after the Bloated Miller · Uncut Support Gem (Lv 1)",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "The Grelwood",
+            "step": "Enter the Red Vale",
+            "actions": [
+              {
+                "gem": "Ice Bite I",
+                "kind": "Support",
+                "target": "Permafrost Bolts",
+                "source": "Areagne's hut · Uncut Support Gem (Lv 1)",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "The Red Vale",
+            "step": "Return to Renly",
+            "actions": [
+              {
+                "gem": "Flash Grenade",
+                "kind": "Skill",
+                "source": "The Rust King · Uncut Skill Gem (Lv 3)",
+                "level": 3
+              }
+            ]
+          },
+          {
+            "zone": "The Grim Tangle",
+            "step": "Enter the cemetery",
+            "actions": [
+              {
+                "gem": "Elemental Armament I",
+                "kind": "Support",
+                "target": "Fragmentation Rounds",
+                "source": "Ervig, the Rotted Druid · Uncut Support Gem (Lv 1)",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "Hunting Grounds",
+            "step": "Enter Freythorn",
+            "actions": [
+              {
+                "gem": "Concentrated Area",
+                "kind": "Support",
+                "target": "Fragmentation Rounds",
+                "source": "Small ritual event · Uncut Support Gem (Lv 1)",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "Freythorn",
+            "step": "Return to the Hunting Grounds",
+            "actions": [
+              {
+                "gem": "Herald of Ice",
+                "kind": "Spirit",
+                "source": "The King in the Mists · Uncut Spirit Gem (Lv 4)",
+                "level": 4
+              }
+            ]
+          },
+          {
+            "zone": "Ogham Village",
+            "step": "Turn in quests and upgrade gear",
+            "actions": [
+              {
+                "gem": "Magnified Area I",
+                "kind": "Support",
+                "target": "Herald of Ice",
+                "source": "The Executioner · Uncut Support Gem (Lv 1)",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "Vastiri Outskirts",
+            "step": "Board the caravan",
+            "actions": [
+              {
+                "gem": "Freezing Mark",
+                "kind": "Skill",
+                "source": "Zarka · Uncut Skill Gem (Lv 5), suggested pick",
+                "level": 5
+              }
+            ]
+          },
+          {
+            "zone": "Mawdun Mine",
+            "step": "Return with Risu",
+            "actions": [
+              {
+                "gem": "Infernal Cry",
+                "kind": "Skill",
+                "replace": "Flash Grenade",
+                "source": "Rudja · Uncut Skill Gem (Lv 6), suggested pick",
+                "level": 6
+              }
+            ]
+          },
+          {
+            "zone": "Trial of the Sekhemas",
+            "actions": [
+              {
+                "gem": "Supporting Fire",
+                "kind": "Skill",
+                "source": "Ascendancy: Tactician · Watch How I Do It",
+                "minLevel": 22
+              }
+            ]
+          },
+          {
+            "zone": "The Azak Bog",
+            "actions": [
+              {
+                "gem": "Projected Mirage",
+                "kind": "Spirit",
+                "source": "Ignagduk, the Bog Witch · Uncut Spirit Gem (Lv 10)",
+                "level": 10
+              }
+            ]
+          },
+          {
+            "zone": "The Molten Vault",
+            "actions": [
+              {
+                "gem": "Stormblast Bolts",
+                "kind": "Skill",
+                "source": "Mektul, the Forgemaster · Uncut Skill Gem (Lv 10)",
+                "level": 10
+              }
+            ]
+          },
+          {
+            "zone": "Kingsmarch",
+            "step": "Sail to Whakapanu",
+            "actions": [
+              {
+                "gem": "Cold Attunement",
+                "kind": "Support",
+                "from": "Supporting Fire",
+                "target": "Fragmentation Rounds",
+                "source": "Moved from Supporting Fire"
+              }
+            ]
+          },
+          {
+            "zone": "Isle of Kin",
+            "step": "Enter the Volcanic Warrens",
+            "actions": [
+              {
+                "gem": "Close Combat I",
+                "kind": "Support",
+                "target": "Stormblast Bolts",
+                "source": "Mimok the Enslaved · Uncut Support Gem (Tier 4)",
+                "level": 4
+              }
+            ]
+          }
+        ],
+        "drops": {
+          "plans": {
+            "act1": {
+              "Skill": [
+                [
+                  0,
+                  "Permafrost Bolts",
+                  null,
+                  "Upgrade first: freeze and clear"
+                ],
+                [
+                  0,
+                  "Fragmentation Rounds",
+                  null,
+                  "Then the shatter payoff"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Elemental Armament I",
+                  "Permafrost Bolts",
+                  "1st support"
+                ],
+                [
+                  1,
+                  "Ice Bite I",
+                  "Permafrost Bolts",
+                  "2nd"
+                ],
+                [
+                  1,
+                  "Elemental Armament I",
+                  "Fragmentation Rounds",
+                  "3rd"
+                ],
+                [
+                  1,
+                  "Concentrated Area",
+                  "Fragmentation Rounds",
+                  "4th"
+                ],
+                [
+                  1,
+                  "Magnified Area I",
+                  "Herald of Ice",
+                  "5th"
+                ],
+                [
+                  1,
+                  "Elemental Armament I",
+                  "Herald of Ice",
+                  "6th"
+                ],
+                [
+                  1,
+                  "Multishot I",
+                  "Flash Grenade",
+                  "7th"
+                ]
+              ]
+            },
+            "act2": {
+              "Skill": [
+                [
+                  5,
+                  "Freezing Mark",
+                  null,
+                  "Suggested: from character level 14"
+                ],
+                [
+                  6,
+                  "Infernal Cry",
+                  null,
+                  "Suggested: replaces Flash Grenade"
+                ],
+                [
+                  0,
+                  "Permafrost Bolts",
+                  null,
+                  "Upgrade first"
+                ],
+                [
+                  0,
+                  "Fragmentation Rounds",
+                  null,
+                  "Then the payoff"
+                ],
+                [
+                  0,
+                  "Freezing Mark",
+                  null,
+                  "Last"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Bidding I",
+                  "Supporting Fire",
+                  "After ascending; keep the first tier 2 drop for Supporting Fire"
+                ],
+                [
+                  1,
+                  "Cold Attunement",
+                  "Supporting Fire",
+                  "Second Supporting Fire support"
+                ],
+                [
+                  2,
+                  "Raging Cry",
+                  "Infernal Cry",
+                  "Second tier 2 drop"
+                ],
+                [
+                  1,
+                  "Prolonged Duration I",
+                  "Freezing Mark",
+                  "Last"
+                ]
+              ]
+            },
+            "act3": {
+              "Skill": [
+                [
+                  10,
+                  "Stormblast Bolts",
+                  null,
+                  "From character level 36, if Mektul's gem went elsewhere"
+                ],
+                [
+                  7,
+                  "Explosive Shot",
+                  "Projected Mirage",
+                  "Goes inside Projected Mirage as its detonator"
+                ],
+                [
+                  0,
+                  "Permafrost Bolts",
+                  null,
+                  "Upgrade first: clear until the end of the campaign"
+                ],
+                [
+                  0,
+                  "Fragmentation Rounds",
+                  null,
+                  "Then the payoff"
+                ],
+                [
+                  0,
+                  "Freezing Mark",
+                  null,
+                  "Then the mark"
+                ]
+              ],
+              "Support": [
+                [
+                  2,
+                  "Elemental Armament II",
+                  "Stormblast Bolts",
+                  "Suggested order: boss setup first"
+                ],
+                [
+                  1,
+                  "Concentrated Area",
+                  "Stormblast Bolts",
+                  "Separate copy; Fragmentation Rounds keeps its own"
+                ],
+                [
+                  1,
+                  "Cooldown Recovery I",
+                  "Projected Mirage",
+                  "Mirage uptime"
+                ],
+                [
+                  1,
+                  "Prolonged Duration I",
+                  "Projected Mirage",
+                  "Separate copy from Freezing Mark"
+                ],
+                [
+                  2,
+                  "Rapid Attacks II",
+                  "Stormblast Bolts",
+                  "Third Stormblast support"
+                ],
+                [
+                  2,
+                  "Elemental Armament II",
+                  "Permafrost Bolts",
+                  "Replaces Elemental Armament I"
+                ],
+                [
+                  2,
+                  "Ice Bite II",
+                  "Permafrost Bolts",
+                  "Replaces Ice Bite I"
+                ],
+                [
+                  1,
+                  "Cold Attunement",
+                  "Permafrost Bolts",
+                  "Third Permafrost support (second copy)"
+                ],
+                [
+                  2,
+                  "Elemental Armament II",
+                  "Fragmentation Rounds",
+                  "Replaces Elemental Armament I"
+                ],
+                [
+                  1,
+                  "Deliberation",
+                  "Fragmentation Rounds",
+                  "Third Fragmentation support"
+                ]
+              ]
+            },
+            "act4": {
+              "Skill": [
+                [
+                  0,
+                  "Stormblast Bolts",
+                  null,
+                  "Re-cut with the Tribal Medicine level 11 gem at 41"
+                ],
+                [
+                  0,
+                  "Permafrost Bolts",
+                  null,
+                  "Then the freeze"
+                ],
+                [
+                  0,
+                  "Projected Mirage",
+                  null,
+                  "Spirit gem upgrade if one drops"
+                ],
+                [
+                  0,
+                  "Herald of Ice",
+                  null,
+                  "Spirit gem upgrade"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Close Combat I",
+                  "Stormblast Bolts",
+                  "Fourth Stormblast socket"
+                ],
+                [
+                  2,
+                  "Cooldown Recovery II",
+                  "Projected Mirage",
+                  "Replaces Cooldown Recovery I"
+                ],
+                [
+                  2,
+                  "Prolonged Duration II",
+                  "Projected Mirage",
+                  "Replaces Prolonged Duration I"
+                ],
+                [
+                  2,
+                  "Brutality II",
+                  "Supporting Fire",
+                  "Replaces Cold Attunement, which moves to Fragmentation Rounds"
+                ],
+                [
+                  2,
+                  "Magnified Area II",
+                  "Supporting Fire",
+                  "Third Supporting Fire support"
+                ],
+                [
+                  1,
+                  "Elemental Focus",
+                  "Herald of Ice",
+                  "Third Herald support"
+                ]
+              ]
+            }
+          },
+          "targets": {
+            "act1": [
+              [
+                "Fragmentation Rounds",
+                "Elemental Armament I",
+                "Concentrated Area"
+              ],
+              [
+                "Permafrost Bolts",
+                "Elemental Armament I",
+                "Ice Bite I"
+              ],
+              [
+                "Flash Grenade",
+                "Multishot I"
+              ],
+              [
+                "Herald of Ice",
+                "Magnified Area I",
+                "Elemental Armament I"
+              ]
+            ],
+            "act2": [
+              [
+                "Fragmentation Rounds",
+                "Elemental Armament I",
+                "Concentrated Area"
+              ],
+              [
+                "Permafrost Bolts",
+                "Elemental Armament I",
+                "Ice Bite I"
+              ],
+              [
+                "Supporting Fire",
+                "Bidding I",
+                "Cold Attunement"
+              ],
+              [
+                "Herald of Ice",
+                "Magnified Area I",
+                "Elemental Armament I"
+              ],
+              [
+                "Infernal Cry",
+                "Raging Cry"
+              ],
+              [
+                "Freezing Mark",
+                "Prolonged Duration I"
+              ]
+            ],
+            "act3": [
+              [
+                "Supporting Fire",
+                "Bidding I",
+                "Cold Attunement"
+              ],
+              [
+                "Fragmentation Rounds",
+                "Elemental Armament II",
+                "Concentrated Area",
+                "Deliberation"
+              ],
+              [
+                "Permafrost Bolts",
+                "Elemental Armament II",
+                "Ice Bite II",
+                "Cold Attunement"
+              ],
+              [
+                "Stormblast Bolts",
+                "Concentrated Area",
+                "Elemental Armament II",
+                "Rapid Attacks II"
+              ],
+              [
+                "Herald of Ice",
+                "Magnified Area I",
+                "Elemental Armament I"
+              ],
+              [
+                "Freezing Mark",
+                "Prolonged Duration I"
+              ],
+              [
+                "Projected Mirage",
+                "Cooldown Recovery I",
+                "Explosive Shot",
+                "Prolonged Duration I"
+              ]
+            ],
+            "act4": [
+              [
+                "Supporting Fire",
+                "Bidding I",
+                "Brutality II",
+                "Magnified Area II"
+              ],
+              [
+                "Stormblast Bolts",
+                "Elemental Armament II",
+                "Concentrated Area",
+                "Rapid Attacks II",
+                "Close Combat I"
+              ],
+              [
+                "Permafrost Bolts",
+                "Elemental Armament II",
+                "Ice Bite II",
+                "Cold Attunement"
+              ],
+              [
+                "Fragmentation Rounds",
+                "Concentrated Area",
+                "Cold Attunement",
+                "Elemental Armament II"
+              ],
+              [
+                "Herald of Ice",
+                "Elemental Armament I",
+                "Elemental Focus",
+                "Magnified Area I"
+              ],
+              [
+                "Projected Mirage",
+                "Explosive Shot",
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ],
+              [
+                "Freezing Mark",
+                "Prolonged Duration I"
+              ]
+            ]
+          },
+          "swaps": {
+            "act1": [
+              "Crossbow in both weapon sets: Permafrost Bolts on set 1, Fragmentation Rounds on set 2.",
+              "Look for Tense, then Sturdy Crossbows."
+            ],
+            "act2": [
+              "Infernal Cry replaces Flash Grenade; Multishot I becomes spare.",
+              "Varnished Crossbow on the first caravan visit."
+            ],
+            "act3": [
+              "Set 2 gets Stormblast Bolts and Projected Mirage at 36; swap set 2 bolts to Stormblast before every boss.",
+              "Bombard Crossbow at 33."
+            ],
+            "act4": [
+              "Cold Attunement moves from Supporting Fire to Fragmentation Rounds.",
+              "Blackfire Crossbow at 45."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

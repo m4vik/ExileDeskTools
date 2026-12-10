@@ -299,6 +299,18 @@
      "next": "The Manor Ramparts"
     },
     {
+     "zone": "Clearfell Encampment",
+     "areaId": "G1_town",
+     "rewards": [],
+     "next": "Ogham Village",
+     "steps": [
+      "Give [[item:unas-lute|Una's Lute]] to [[npc:una|Una]] for her reward",
+      "(1st char) Give the [[item:smithing-tools|Smithing Tools]] to [[npc:renly|Renly]] → Salvage Bench",
+      "Sell, upgrade gear and flasks before the Manor",
+      "Waypoint to [[area:ogham-village|Ogham Village]] → [[area:the-manor-ramparts|The Manor Ramparts]]"
+     ]
+    },
+    {
      "zone": "The Manor Ramparts",
      "areaId": "G1_14",
      "areaLevel": "13",
@@ -685,6 +697,17 @@
       "Reforging Bench now sits at the Trial entrance, and your max Runic Ward is added to your starting Honour. The Verisium Anvil is an Act 4 unlock, so you will usually have no Runic Ward yet at this point."
      ],
      "areaId": "G2_13"
+    },
+    {
+     "zone": "The Ardura Caravan",
+     "areaId": "G2_town",
+     "rewards": [],
+     "next": "Dreadnought",
+     "steps": [
+      "Talk to [[npc:sekhema-asala|Sekhema Asala]] after [[boss:tor-gul|Tor Gul]]",
+      "Sell and upgrade before the act boss",
+      "Travel to [[area:the-dreadnought|The Dreadnought]]"
+     ]
     },
     {
      "zone": "Dreadnought",
@@ -1192,6 +1215,16 @@
      "rewards": []
     },
     {
+     "zone": "Kingsmarch",
+     "areaId": "G4_town",
+     "rewards": [],
+     "next": "Abandoned Prison",
+     "steps": [
+      "Talk to [[npc:hooded-one|Hooded One]] if he waits on the docks",
+      "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:abandoned-prison|Abandoned Prison]]"
+     ]
+    },
+    {
      "zone": "Abandoned Prison",
      "areaId": "G4_5_1",
      "areaLevel": "44",
@@ -1214,6 +1247,15 @@
      ],
      "rewards": [],
      "next": "Isle of Kin"
+    },
+    {
+     "zone": "Kingsmarch",
+     "areaId": "G4_town",
+     "rewards": [],
+     "next": "Isle of Kin",
+     "steps": [
+      "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:isle-of-kin|Isle of Kin]]"
+     ]
     },
     {
      "zone": "Isle of Kin",
@@ -1242,6 +1284,16 @@
      ],
      "rewards": [],
      "next": "Kingsmarch"
+    },
+    {
+     "zone": "Kingsmarch",
+     "areaId": "G4_town",
+     "rewards": [],
+     "next": "Eye of Hinekora",
+     "steps": [
+      "Sell and upgrade — gear levels jump on the next islands",
+      "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:eye-of-hinekora|Eye of Hinekora]]"
+     ]
     },
     {
      "zone": "Eye of Hinekora",
@@ -1297,6 +1349,15 @@
      "next": "Kedge Bay"
     },
     {
+     "zone": "Kingsmarch",
+     "areaId": "G4_town",
+     "rewards": [],
+     "next": "Kedge Bay",
+     "steps": [
+      "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:kedge-bay|Kedge Bay]]"
+     ]
+    },
+    {
      "zone": "Kedge Bay",
      "areaId": "G4_2_1",
      "areaLevel": "47–48",
@@ -1330,6 +1391,17 @@
        "kind": "skill",
        "text": "+2 Skill Points"
       }
+     ]
+    },
+    {
+     "zone": "Kingsmarch",
+     "areaId": "G4_town",
+     "rewards": [],
+     "next": "Arastas",
+     "steps": [
+      "Talk to [[npc:tujen|Tujen]] for the Omniphobia reward if you have not yet",
+      "With all 4 Torn Maps: give them to [[npc:makoru|Makoru]] to open Plunder's Point",
+      "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:arastas|Arastas]]"
      ]
     },
     {
@@ -1370,6 +1442,16 @@
      ],
      "rewards": [],
      "next": "Ngakanu"
+    },
+    {
+     "zone": "Kingsmarch",
+     "areaId": "G4_town",
+     "rewards": [],
+     "next": "Ngakanu",
+     "steps": [
+      "Sell and upgrade before the final Act 4 boss",
+      "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:ngakanu|Ngakanu]]"
+     ]
     },
     {
      "zone": "Ngakanu",

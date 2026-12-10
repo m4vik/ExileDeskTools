@@ -33,6 +33,10 @@ export type ZoneGuide = {
   /** A number or a range like "2–3". */
   areaLevel?: number | string;
   town?: boolean;
+  /** The zone has a waypoint. */
+  waypoint?: boolean;
+  /** Label of a repeat visit ("return", "end-of-act"); informational, the route order picks the visit. */
+  visit?: string;
   /** Visual layout cues: how to read the map in this zone. Markup allowed. */
   cues?: string[];
   /** Ordered objectives in this zone. Markup allowed. */
@@ -115,6 +119,14 @@ export type BuildGemAction = {
   kind?: 'Skill' | 'Support' | 'Spirit';
   replace?: string;
   from?: string;
+  /** Remove this skill, or unlink this support from `target`, without cutting a gem. */
+  remove?: true;
+  /**
+   * The zone whose route reward gives this uncut gem ({Skill Gem Lv2} in genericRoute.json), when it is not the
+   * point's `zone` (the gem drops in one zone and is cut later). The overlays then show "→ gem" on that reward.
+   * Without it, a Skill/Spirit/Support action with no `from` links to a matching reward in the point's own zone.
+   */
+  rewardZone?: string;
   /**
    * Character level from which the action makes sense ("level 14" in the guide). Without it, a Skill or
    * Spirit action with an uncut `level` needs that gem level's requirement (see `gemLevelRequirement`).

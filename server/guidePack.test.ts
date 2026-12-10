@@ -19,6 +19,45 @@ const route = JSON.parse(readFileSync(new URL('../shared/guideData/genericRoute.
 const buildsDir = new URL('../shared/guideData/builds/', import.meta.url);
 const pack = (extra: Record<string, unknown>) => ({format: PACK_FORMAT, id: 't', name: 'Test', ...extra});
 
+test('a pack can move an owned support, unlink it later and retire a skill at a level gate', () => {
+  const actions = [
+    {source: 'First gem', gem: 'Spark'},
+    {source: 'First support', gem: 'Arcane Tempo', kind: 'Support', target: 'Spark'},
+    {source: 'Next gem', gem: 'Ice Nova'},
+  ];
+  const change = [
+    {source: 'Switch main skill', gem: 'Arcane Tempo', from: 'Spark', target: 'Ice Nova', minLevel: 6},
+    {source: 'Switch main skill', gem: 'Spark', remove: true, minLevel: 6},
+  ];
+  const removal = {source: 'Free a socket', gem: 'Arcane Tempo', target: 'Ice Nova', remove: true};
+  const input = pack({builds: [{name: 'Switches', gemPlan: {points: [
+    {zone: 'The Riverbank', actions},
+    {zone: 'Clearfell Encampment', actions: change},
+    {zone: 'The Grelwood', actions: [removal]},
+  ]}}]});
+  const result = readPack(JSON.stringify(input), undefined, {route});
+  assert.ok(result.ok);
+  const plan = result.pack.builds![0].gemPlan!;
+  assert.equal(plan.points[1].actions[1].remove, true);
+  assert.equal(plan.points[2].actions[0].remove, true);
+  const steps = [
+    {zone: 'Clearfell Encampment', hint: ''},
+    {zone: 'The Grelwood', hint: ''},
+    {zone: 'The Red Vale', hint: ''},
+  ];
+  const below = gemProgress(steps, 1, plan, 'The Riverbank', undefined, 5).links;
+  assert.ok(below.get('Spark')?.has('Arcane Tempo'));
+  const ready = gemProgress(steps, 1, plan, 'The Riverbank', undefined, 6).links;
+  assert.equal(ready.has('Spark'), false);
+  assert.deepEqual([...ready.get('Ice Nova')!], ['Arcane Tempo']);
+  const later = gemProgress(steps, 2, plan, 'The Riverbank', undefined, 6).links;
+  assert.deepEqual([...later.get('Ice Nova')!], []);
+  assert.equal(ready.has('Arcane Tempo'), false);
+  assert.equal(later.has('Arcane Tempo'), false);
+  Object.assign(removal, {level: 1});
+  assert.equal(readPack(JSON.stringify(input), undefined, {route}).ok, false);
+});
+
 test('the crossbow example imports, carries earlier links into Act 2 and resolves vendor checks by town and level', () => {
   const input = readFileSync(new URL('../docs/templates/crossbow-campaign-example.json', import.meta.url), 'utf8');
   const result = readPack(input, undefined, {route, steps: FULL_CAMPAIGN_STEPS});

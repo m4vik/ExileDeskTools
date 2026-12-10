@@ -1,0 +1,291 @@
+{
+  "format": "exile-desk-pack/1",
+  "id": "ds-lily-djinn-sorceress-levels-example",
+  "name": "Djinn Sorceress leveling (ds_lily) — level-stage example",
+  "author": "ds_lily (source); pack written from the source's level stages",
+  "version": "1",
+  "patch": "1.0.0",
+  "updated": "2026-12-10",
+  "source": "https://mobalytics.gg/poe-2/builds/djinn-sorceress-leveling",
+  "description": "Example of a guide split by character level (~Lvl 13 / ~Lvl 20 Kelari Swap / ~Lvl 35 / ~Lvl 50) mapped to Acts 1–4.",
+  "builds": [
+    {
+      "id": "ds-lily-djinn-sorceress-levels-example",
+      "name": "Djinn Sorceress (Disciple of Varashta) leveling",
+      "className": "Sorceress",
+      "ascendancy": "Disciple of Varashta",
+      "author": "ds_lily",
+      "source": "https://mobalytics.gg/poe-2/builds/djinn-sorceress-leveling",
+      "patch": "1.0.0",
+      "updated": "2026-12-10",
+      "summary": "Chaos spells and skeletons early, djinns from the ascendancy, a full minion army by the end of Act 4. Stages: ~Lvl 13 → Act 1, ~Lvl 20 → Act 2, ~Lvl 35 → Act 3, ~Lvl 50 → Act 4; the ~Lvl 65 stage is endgame.",
+      "acts": {
+        "act1": {
+          "summary": "[[gem:spark|Spark]] and [[gem:frost-bomb|Frost Bomb]] until [[gem:contagion|Contagion]] and [[gem:essence-drain|Essence Drain]] take over clear; [[gem:skeletal-sniper|Skeletal Sniper]] and [[gem:rolling-magma|Rolling Magma]] for bosses.",
+          "notes": [
+            "Important: move with [[gem:pounce|Pounce]] and dodge roll, do NOT sprint through zones. Put a talisman in weapon set 2 for wolf form and spam dodge roll (Options: hold to dodge roll only).",
+            "Skill gems in the source's order: Frost Bomb, Skeletal Sniper, Rolling Magma / Contagion, Essence Drain, Pounce.",
+            "The source text moves [[gem:unleash|Unleash]] from Spark to Contagion once you have Essence Drain, but its ~Lvl 13 links give both a copy; this pack follows the links.",
+            "Gem levels by the end of Act 1: Essence Drain 4, Contagion 3, Rolling Magma 3, Ravenous Swarm 4.",
+            "You need at least a [[item:nettle-talisman|Nettle Talisman]] for wyvern form."
+          ],
+          "tree": "Source ~Lvl 13 tree: chaos spell damage and minion nodes; attributes as needed."
+        },
+        "act2": {
+          "summary": "Kelari stage: [[gem:kelari-the-tainted-sands|Kelari, the Tainted Sands]] after the first ascendancy, [[gem:essence-drain|Essence Drain]] + [[gem:contagion|Contagion]] for clear, [[gem:bind-spectre|Bind Spectre]] and [[gem:skeletal-sniper|Skeletal Sniper]] for damage.",
+          "notes": [
+            "Kelari, the Tainted Sands comes from the first ascendancy (Disciple of Varashta) at the Trial of the Sekhemas, not from a gem drop.",
+            "The source labels this stage ~Lvl 20; on the route the first Trial comes at the end of Act 2, so play the Act 1 links until then.",
+            "Spark, Frost Bomb, Rolling Magma and Ravenous Swarm leave the bar in this stage. Re-cut Spark into Contagion if the re-cut lets you.",
+            "Suggested: Zarka's level 5 gem for Bind Spectre (the source does not say which gem to take there).",
+            "Gem levels by the end of Act 2: Essence Drain 7, Contagion 6, Bind Spectre 5."
+          ],
+          "tree": "Source ~Lvl 20 tree: minion and command cooldown nodes."
+        },
+        "act3": {
+          "summary": "Two djinns: [[gem:kelari-the-tainted-sands|Kelari]] and [[gem:ruzhan-the-blazing-sword|Ruzhan, the Blazing Sword]], plus [[gem:elemental-weakness|Elemental Weakness]], the spectre and chaos clear.",
+          "notes": [
+            "Ruzhan, the Blazing Sword comes from the second ascendancy (Trial of Chaos).",
+            "Use Ruzhan's brand to keep 6 Puppet Master stacks.",
+            "Pick up energy shield gear and % ES nodes if you feel squishy.",
+            "Gem levels by the end of Act 3: Essence Drain 10, Bind Spectre 9, Elemental Weakness 9."
+          ],
+          "tree": "Source ~Lvl 35 tree."
+        },
+        "act4": {
+          "summary": "Minion army: both djinns, the spectre and six skeleton types; [[gem:essence-drain|Essence Drain]], [[gem:contagion|Contagion]] and [[gem:ravenous-swarm|Ravenous Swarm]] leave the bar.",
+          "notes": [
+            "Changed from source: Muster dropped from Skeletal Arsonist, Skeletal Storm Mage and Skeletal Frost Mage (the author's own 1.0 note says Muster was removed).",
+            "Hulking Minions moves from Ruzhan to Kelari; Ruzhan takes Magnified Area II and Long Fuse II.",
+            "Gem levels by the end of Act 4: skeletons 11–13, Bind Spectre 11.",
+            "Support tiers without a roman numeral (Hulking Minions, Heightened Curse, Corrosion, Shock, Overcharge, Lightning Attunement) are estimates."
+          ],
+          "tree": "Source ~Lvl 50 tree."
+        }
+      },
+      "zones": {
+        "Ogham Farmlands": {"notes": ["The rare dogs in the crop circle give the level 4 gem for [[gem:essence-drain|Essence Drain]]."]},
+        "Mawdun Mine": {"gems": ["Uncut Skill Gem (Lv 6) → [[gem:essence-drain|Essence Drain]] (upgrade)"]},
+        "Keth": {"gems": ["Uncut Skill Gem (Lv 7) → [[gem:contagion|Contagion]] (upgrade)"]},
+        "Trial of the Sekhemas": {"notes": ["Important: ascend Disciple of Varashta for [[gem:kelari-the-tainted-sands|Kelari, the Tainted Sands]]. Open with Kelari's Brutality (Critical Weakness), then spam Kelari's Deception."]},
+        "Trial of Chaos": {"notes": ["Second ascendancy: [[gem:ruzhan-the-blazing-sword|Ruzhan, the Blazing Sword]]."]},
+        "The Azak Bog": {"gems": ["Uncut Spirit Gem (Lv 10) → [[gem:bind-spectre|Bind Spectre]] (upgrade)"]},
+        "The Molten Vault": {"gems": ["Uncut Skill Gem (Lv 10) → [[gem:essence-drain|Essence Drain]] (upgrade)"]},
+        "Utzaal": {"notes": ["Important: bind a Vaal Guard (grenades) with [[gem:bind-spectre|Bind Spectre]] here."]}
+      },
+      "breakpoints": [
+        {"act": "act2", "minLevel": 28, "maxLevel": 31, "text": "Important: Kelari swap. Magnified Area I on Kelari for clear, Lightning Attunement for single target."},
+        {"act": "act3", "minLevel": 40, "maxLevel": 43, "text": "Important: level 40 gives the djinns another socket: add their third support."}
+      ],
+      "vendorChecks": [
+        {"id": "changeling-talisman", "act": "act1", "zone": "Clearfell Encampment", "minLevel": 1, "maxLevel": 4, "title": "Changeling Talisman", "detail": "Buy a normal Changeling Talisman from Renly on the first town visit: weapon set 2, wolf form, dodge roll to move."},
+        {"id": "act1-wand-sceptre", "act": "act1", "zone": "Clearfell Encampment", "minLevel": 4, "maxLevel": 15, "title": "Wand and sceptre", "detail": "Wand: spell damage, + levels. Sceptre: Spirit, + minion levels, allies deal increased damage. Other slots: resistances and life."},
+        {"id": "rattling-sceptre", "act": "act2", "zone": "The Ardura Caravan", "minLevel": 16, "maxLevel": 31, "title": "Rattling Sceptre", "detail": "Ideally a Rattling Sceptre for its free minion; another base with strong Spirit or + minion levels is fine."},
+        {"id": "act3-charm", "act": "act3", "zone": "Ziggurat Encampment", "minLevel": 33, "maxLevel": 45, "title": "Poison charm and ES gear", "detail": "A charm against poison for the viper fights; energy shield gear if you feel squishy."},
+        {"id": "act4-minion-gear", "act": "act4", "zone": "Kingsmarch", "minLevel": 46, "title": "Helmet and sceptre", "detail": "Helmet with + minion levels; sceptre with Spirit and + minion levels for the extra skeletons."}
+      ],
+      "loadouts": [
+        {"label": "Act 1 (~Lvl 13)", "act": "act1", "skills": [
+          {"gem": "Spark", "supports": ["Unleash"], "level": 1},
+          {"gem": "Frost Bomb", "supports": [], "level": 2},
+          {"gem": "Skeletal Sniper", "supports": ["Multishot I", "Bidding I"], "level": 3},
+          {"gem": "Rolling Magma", "supports": [], "level": 6},
+          {"gem": "Contagion", "supports": ["Unleash"], "level": 8},
+          {"gem": "Essence Drain", "supports": ["Chain I", "Swift Affliction I"], "level": 12},
+          {"gem": "Pounce", "supports": [], "level": 10},
+          {"gem": "Ravenous Swarm", "supports": [], "level": 11}
+        ], "gear": [
+          {"slot": "Weapon", "item": "Wand", "level": 1, "mods": ["Spell damage", "+ level of spell skills"]},
+          {"slot": "Weapon set 2", "item": "Changeling Talisman", "level": 1, "mods": []}
+        ]},
+        {"label": "Act 2 (~Lvl 20 Kelari Swap)", "act": "act2", "skills": [
+          {"gem": "Kelari, the Tainted Sands", "supports": ["Bidding II", "Magnified Area I", "Lightning Attunement"], "level": 28},
+          {"gem": "Essence Drain", "supports": ["Chain I", "Swift Affliction I"], "level": 12},
+          {"gem": "Contagion", "supports": ["Unleash", "Rapid Casting I"], "level": 8},
+          {"gem": "Skeletal Sniper", "supports": ["Multishot I", "Bidding I"], "level": 3},
+          {"gem": "Bind Spectre", "supports": ["Multishot II", "Rapid Attacks II"], "level": 16}
+        ], "gear": [
+          {"slot": "Weapon", "item": "Rattling Sceptre", "level": 16, "mods": ["Spirit", "+ level of minion skills", "Allies deal increased damage"]}
+        ]},
+        {"label": "Act 3 (~Lvl 35)", "act": "act3", "skills": [
+          {"gem": "Kelari, the Tainted Sands", "supports": ["Bidding II", "Lightning Attunement", "Magnified Area I"], "level": 28},
+          {"gem": "Ruzhan, the Blazing Sword", "supports": ["Bidding II", "Magnified Area I", "Hulking Minions"], "level": 38},
+          {"gem": "Essence Drain", "supports": ["Chain I", "Swift Affliction I"], "level": 12},
+          {"gem": "Contagion", "supports": ["Unleash", "Rapid Casting I"], "level": 8},
+          {"gem": "Ravenous Swarm", "supports": ["Corrosion"], "level": 33},
+          {"gem": "Bind Spectre", "supports": ["Multishot II", "Rapid Attacks II", "Magnified Area II"], "level": 16},
+          {"gem": "Elemental Weakness", "supports": ["Rapid Casting II", "Heightened Curse"], "level": 33},
+          {"gem": "Pounce", "supports": ["Cooldown Recovery II"], "level": 33}
+        ], "gear": []},
+        {"label": "Act 4 (~Lvl 50)", "act": "act4", "skills": [
+          {"gem": "Skeletal Sniper", "supports": ["Multishot I", "Elemental Armament I"], "level": 46},
+          {"gem": "Kelari, the Tainted Sands", "supports": ["Bidding II", "Lightning Attunement", "Hulking Minions"], "level": 28},
+          {"gem": "Ruzhan, the Blazing Sword", "supports": ["Magnified Area II", "Bidding II", "Long Fuse II"], "level": 38},
+          {"gem": "Bind Spectre", "supports": ["Multishot II", "Rapid Attacks II", "Magnified Area II"], "level": 16},
+          {"gem": "Elemental Weakness", "supports": ["Rapid Casting II", "Heightened Curse"], "level": 33},
+          {"gem": "Skeletal Arsonist", "supports": ["Multishot II", "Elemental Armament II"], "level": 46},
+          {"gem": "Skeletal Storm Mage", "supports": ["Shock", "Overcharge"], "level": 47},
+          {"gem": "Skeletal Cleric", "supports": ["Rapid Casting II"], "level": 48},
+          {"gem": "Skeletal Reaver", "supports": [], "level": 48},
+          {"gem": "Skeletal Warrior", "supports": ["Meat Shield II"], "level": 49},
+          {"gem": "Skeletal Frost Mage", "supports": ["Rapid Casting II", "Feeding Frenzy II"], "level": 50},
+          {"gem": "Pounce", "supports": ["Mark for Death II", "Cooldown Recovery II"], "level": 33}
+        ], "gear": [
+          {"slot": "Helmet", "item": "Any", "level": 46, "mods": ["+ level of minion skills"]}
+        ]}
+      ],
+      "gemPlan": {
+        "points": [
+          {"zone": "The Riverbank", "actions": [{"gem": "Spark", "kind": "Skill", "source": "Sorceress starting skill", "level": 1}]},
+          {"zone": "Clearfell Encampment", "actions": [{"gem": "Frost Bomb", "kind": "Skill", "source": "Renly · Uncut Skill Gem (Lv 1)", "level": 1}]},
+          {"zone": "Clearfell", "actions": [
+            {"gem": "Skeletal Sniper", "kind": "Skill", "source": "Abandoned Stash in the Mysterious Campsite · Uncut Skill Gem (Lv 1)", "level": 1},
+            {"gem": "Unleash", "kind": "Support", "target": "Spark", "source": "Renly after the Bloated Miller · Uncut Support Gem (Lv 1)", "level": 1}
+          ]},
+          {"zone": "The Grelwood", "actions": [{"gem": "Multishot I", "kind": "Support", "target": "Skeletal Sniper", "source": "Areagne's hut · Uncut Support Gem (Lv 1)", "level": 1}]},
+          {"zone": "The Red Vale", "actions": [{"gem": "Rolling Magma", "kind": "Skill", "source": "The Rust King · Uncut Skill Gem (Lv 3)", "level": 3}]},
+          {"zone": "The Grim Tangle", "actions": [{"gem": "Bidding I", "kind": "Support", "target": "Skeletal Sniper", "source": "Ervig, the Rotted Druid · Uncut Support Gem", "level": 1}]},
+          {"zone": "Cemetery of the Eternals", "actions": [{"gem": "Contagion", "kind": "Skill", "source": "Lachlann · Uncut Skill Gem (Lv 3)", "level": 3}]},
+          {"zone": "Hunting Grounds", "actions": [{"gem": "Unleash", "kind": "Support", "target": "Contagion", "source": "Small ritual · Uncut Support Gem (Lv 1)", "level": 1}]},
+          {"zone": "Freythorn", "actions": [{"gem": "Ravenous Swarm", "kind": "Spirit", "source": "The King in the Mists · Uncut Spirit Gem (Lv 4)", "level": 4}]},
+          {"zone": "Ogham Farmlands", "actions": [{"gem": "Essence Drain", "kind": "Skill", "source": "Rare dogs in the crop circle · Uncut Skill Gem (Lv 4)", "level": 4}]},
+          {"zone": "Ogham Village", "actions": [{"gem": "Chain I", "kind": "Support", "target": "Essence Drain", "source": "The Executioner · Uncut Support Gem (Lv 1)", "level": 1}]},
+          {"zone": "The Manor Ramparts", "actions": [{"gem": "Swift Affliction I", "kind": "Support", "target": "Essence Drain", "source": "Gallows secret · Uncut Support Gem (Lv 1)", "level": 1}]},
+          {"zone": "Vastiri Outskirts", "actions": [{"gem": "Bind Spectre", "kind": "Skill", "source": "Zarka · Uncut Skill Gem (Lv 5)", "level": 5}]},
+          {"zone": "Mastodon Badlands", "actions": [{"gem": "Multishot II", "kind": "Support", "target": "Bind Spectre", "source": "Shrine of Bones · Uncut Support Gem (Lv 2)", "level": 2}]},
+          {"zone": "Buried Shrines", "actions": [{"gem": "Rapid Casting I", "kind": "Support", "target": "Contagion", "source": "Guarded sarcophagus · Uncut Support Gem", "level": 1}]},
+          {"zone": "Path of Mourning", "actions": [{"gem": "Rapid Attacks II", "kind": "Support", "target": "Bind Spectre", "source": "Shifting Vases · Uncut Support Gem (Lv 2)", "level": 2}]},
+          {"zone": "Sandswept Marsh", "actions": [{"gem": "Elemental Weakness", "kind": "Skill", "source": "Rootdredge · Uncut Skill Gem (Lv 9)", "level": 9}]},
+          {"zone": "Whakapanu Island", "actions": [
+            {"gem": "Mark for Death II", "kind": "Support", "target": "Pounce", "source": "Clawcrunch in the Crabshell Cavern · Uncut Support Gem (Lv 4)", "level": 4},
+            {"gem": "Skeletal Arsonist", "kind": "Skill", "source": "Kaimana, Tribal Medicine · Uncut Gem (Lv 11)", "level": 11}
+          ]},
+          {"zone": "Isle of Kin", "actions": [
+            {"gem": "Skeletal Storm Mage", "kind": "Skill", "source": "Beast Pen · Uncut Skill Gem", "level": 11},
+            {"gem": "Overcharge", "kind": "Support", "target": "Skeletal Storm Mage", "source": "Beast Pen · Uncut Support Gem", "level": 3},
+            {"gem": "Long Fuse II", "kind": "Support", "target": "Ruzhan, the Blazing Sword", "source": "Mimok the Enslaved · Uncut Support Gem (Lv 4)", "level": 4}
+          ]}
+        ],
+        "drops": {
+          "plans": {
+            "act1": {
+              "Skill": [
+                [1, "Pounce", null, "Last skill in the source's order: the first spare Uncut Skill Gem"],
+                [4, "Essence Drain", null, "Only if you skipped the Ogham Farmlands dogs"],
+                [0, "Essence Drain", null, "Upgrade first once you have it: main clear"],
+                [0, "Contagion", null, "Then Contagion"]
+              ],
+              "Support": [
+                [1, "Unleash", "Spark", "1st"],
+                [1, "Multishot I", "Skeletal Sniper", "2nd"],
+                [1, "Bidding I", "Skeletal Sniper", "3rd"],
+                [1, "Unleash", "Contagion", "4th"],
+                [1, "Chain I", "Essence Drain", "5th"],
+                [1, "Swift Affliction I", "Essence Drain", "6th"]
+              ]
+            },
+            "act2": {
+              "Skill": [
+                [5, "Bind Spectre", null, "If Zarka's gem went elsewhere"],
+                [0, "Essence Drain", null, "Upgrade first: main clear"],
+                [0, "Contagion", null, "Then Contagion"],
+                [0, "Bind Spectre", null, "Then the spectre"]
+              ],
+              "Support": [
+                [2, "Bidding II", "Kelari, the Tainted Sands", "1st after the ascendancy"],
+                [1, "Magnified Area I", "Kelari, the Tainted Sands", "2nd: clear"],
+                [2, "Lightning Attunement", "Kelari, the Tainted Sands", "3rd: swap in for bosses"],
+                [1, "Rapid Casting I", "Contagion", "4th"],
+                [2, "Multishot II", "Bind Spectre", "5th"],
+                [2, "Rapid Attacks II", "Bind Spectre", "6th"]
+              ]
+            },
+            "act3": {
+              "Skill": [
+                [9, "Elemental Weakness", null, "Only if you skipped Rootdredge"],
+                [0, "Essence Drain", null, "Upgrade first: main clear"],
+                [0, "Bind Spectre", null, "Then the spectre"],
+                [0, "Elemental Weakness", null, "Then the curse"]
+              ],
+              "Support": [
+                [2, "Bidding II", "Ruzhan, the Blazing Sword", "1st after the second ascendancy"],
+                [1, "Magnified Area I", "Ruzhan, the Blazing Sword", "2nd"],
+                [3, "Hulking Minions", "Ruzhan, the Blazing Sword", "3rd, at level 40"],
+                [2, "Rapid Casting II", "Elemental Weakness", "4th"],
+                [3, "Heightened Curse", "Elemental Weakness", "5th"],
+                [2, "Magnified Area II", "Bind Spectre", "6th"],
+                [2, "Corrosion", "Ravenous Swarm", "7th"],
+                [2, "Cooldown Recovery II", "Pounce", "8th"]
+              ]
+            },
+            "act4": {
+              "Skill": [
+                [11, "Skeletal Frost Mage", null, "1st new skeleton"],
+                [11, "Skeletal Cleric", null, "2nd"],
+                [11, "Skeletal Warrior", null, "3rd"],
+                [11, "Skeletal Reaver", null, "4th"],
+                [11, "Skeletal Storm Mage", null, "If you skipped the Beast Pen"],
+                [0, "Skeletal Sniper", null, "Re-cut it: it is back in the bar"],
+                [0, "Bind Spectre", null, "Then the spectre"]
+              ],
+              "Support": [
+                [1, "Elemental Armament I", "Skeletal Sniper", "1st"],
+                [2, "Magnified Area II", "Ruzhan, the Blazing Sword", "2nd: replaces Magnified Area I"],
+                [2, "Multishot II", "Skeletal Arsonist", "3rd"],
+                [2, "Elemental Armament II", "Skeletal Arsonist", "4th"],
+                [2, "Shock", "Skeletal Storm Mage", "5th"],
+                [2, "Rapid Casting II", "Skeletal Frost Mage", "6th"],
+                [2, "Feeding Frenzy II", "Skeletal Frost Mage", "7th"],
+                [2, "Rapid Casting II", "Skeletal Cleric", "8th"],
+                [2, "Meat Shield II", "Skeletal Warrior", "9th"]
+              ]
+            }
+          },
+          "targets": {
+            "act1": [
+              ["Essence Drain", "Chain I", "Swift Affliction I"],
+              ["Contagion", "Unleash"],
+              ["Spark", "Unleash"],
+              ["Frost Bomb"],
+              ["Skeletal Sniper", "Multishot I", "Bidding I"],
+              ["Rolling Magma"],
+              ["Ravenous Swarm"],
+              ["Pounce"]
+            ],
+            "act2": [
+              ["Kelari, the Tainted Sands", "Bidding II", "Magnified Area I", "Lightning Attunement"],
+              ["Essence Drain", "Chain I", "Swift Affliction I"],
+              ["Contagion", "Unleash", "Rapid Casting I"],
+              ["Skeletal Sniper", "Multishot I", "Bidding I"],
+              ["Bind Spectre", "Multishot II", "Rapid Attacks II"]
+            ],
+            "act3": [
+              ["Kelari, the Tainted Sands", "Bidding II", "Lightning Attunement", "Magnified Area I"],
+              ["Ruzhan, the Blazing Sword", "Bidding II", "Magnified Area I", "Hulking Minions"],
+              ["Essence Drain", "Chain I", "Swift Affliction I"],
+              ["Contagion", "Unleash", "Rapid Casting I"],
+              ["Ravenous Swarm", "Corrosion"],
+              ["Bind Spectre", "Multishot II", "Rapid Attacks II", "Magnified Area II"],
+              ["Elemental Weakness", "Rapid Casting II", "Heightened Curse"],
+              ["Pounce", "Cooldown Recovery II"]
+            ],
+            "act4": [
+              ["Skeletal Sniper", "Multishot I", "Elemental Armament I"],
+              ["Kelari, the Tainted Sands", "Bidding II", "Lightning Attunement", "Hulking Minions"],
+              ["Ruzhan, the Blazing Sword", "Magnified Area II", "Bidding II", "Long Fuse II"],
+              ["Bind Spectre", "Multishot II", "Rapid Attacks II", "Magnified Area II"],
+              ["Elemental Weakness", "Rapid Casting II", "Heightened Curse"],
+              ["Skeletal Arsonist", "Multishot II", "Elemental Armament II"],
+              ["Skeletal Storm Mage", "Shock", "Overcharge"],
+              ["Skeletal Cleric", "Rapid Casting II"],
+              ["Skeletal Reaver"],
+              ["Skeletal Warrior", "Meat Shield II"],
+              ["Skeletal Frost Mage", "Rapid Casting II", "Feeding Frenzy II"],
+              ["Pounce", "Mark for Death II", "Cooldown Recovery II"]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

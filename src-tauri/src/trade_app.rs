@@ -146,6 +146,9 @@ mod imp {
     pub struct TradeApp(Mutex<Inner>);
 
     fn locate(resource_dir: &Path) -> Option<Launch> {
+        if cfg!(debug_assertions) && std::env::var_os("EXILE_DESK_TRADE_PROFILE").is_some() {
+            return locate_source();
+        }
         let bundled = resource_dir.join("trade").join("ExileDeskTrade.exe");
         if bundled.is_file() {
             return Some(Launch::Exe(bundled));
@@ -156,6 +159,10 @@ mod imp {
                 return Some(Launch::Exe(installed));
             }
         }
+        locate_source()
+    }
+
+    fn locate_source() -> Option<Launch> {
         // Source checkout: walk up from the executable and the working dir to the repo root.
         let starts = [std::env::current_exe().ok(), std::env::current_dir().ok()];
         for start in starts.into_iter().flatten() {

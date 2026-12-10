@@ -1,6 +1,6 @@
-import {ZoneObjectives} from './zoneObjectives';
+import {CampaignStepBrief, campaignArea} from './campaignNow';
 import {GuideLegend, RewardChips, TrickList, useGuideMode} from './campaignRewardHint';
-import {rewardsAt, rewardsBySteps, stepLocations, tricksAt, tricksBySteps} from '../shared/campaignGuide';
+import {rewardsBySteps, stepLocations, tricksBySteps} from '../shared/campaignGuide';
 import {groupByLocation} from '../shared/campaignBlocks';
 import React, {useMemo, useState} from 'react';
 import {
@@ -19,7 +19,6 @@ import {BuildImport} from './buildImport';
 import {BuildProfilePanel} from './buildProfile';
 import {useGuideData, starterPicked, useGuideState} from './guideStore';
 import {stripStarterHint} from '../shared/starterGate';
-import {BuildZoneLines} from './buildNow';
 import {startOf} from './campaignPosition';
 import {CurrencyIcon} from './currencyArt';
 import {StepKindIcon, StepKindLabel} from './gameIcons';
@@ -265,10 +264,8 @@ export function CampaignTracker({
   // Rewards and build lines follow the area a step is played in; a partial route finds its start on the full one.
   const routeStart = startOf(sourceSteps);
   const stepRewards = useMemo(() => rewardsBySteps(sourceSteps, routeStart), [sourceSteps, routeStart]);
-  const hereZone = (active && snap?.zone) || (stepLocations(sourceSteps, routeStart)[completedCount] ?? '');
-  const hereRewards = rewardsAt(hereZone);
+  const hereZone = campaignArea(null, active ? snap?.zone : '', stepLocations(sourceSteps, routeStart)[completedCount]);
   const stepTricks = useMemo(() => tricksBySteps(sourceSteps, routeStart), [sourceSteps, routeStart]);
-  const hereTricks = tricksAt(hereZone);
 
   const upcomingZonedChoices = useMemo(() => {
     const start = active ? completedCount : 0;
@@ -365,14 +362,8 @@ export function CampaignTracker({
                 {paces[completedCount].targetSegmentMs !== null && <small>usually {short(paces[completedCount].targetSegmentMs!)}</small>}
               </div>}
               {!(run?.finished && !active) && <>
-                <HudStepHint hint={current?.hint} />
-                {guideMode !== 'off' && hereZone && <ZoneObjectives zone={hereZone}/>}
-                <BuildZoneLines steps={sourceSteps} index={completedCount} start={routeStart}/>
-                {guideMode !== 'off' && (hereRewards.length > 0 || hereTricks.length > 0) && <div className="run-here-rewards">
-                  <small>{hereRewards.length ? 'Rewards' : 'Skips'} in zone{hereZone ? ' · ' + displayZone(hereZone).replace(/ \([^)]*\)$/, '') : ''}</small>
-                  <RewardChips items={hereRewards} mode={guideMode} detailed/>
-                  <TrickList items={hereTricks} mode={guideMode} detailed/>
-                </div>}
+                {/* The same brief as the mini guide and the info bars (campaignNow.tsx), in its full form. */}
+                <CampaignStepBrief steps={sourceSteps} index={Math.min(completedCount, Math.max(0, sourceSteps.length - 1))} start={routeStart} here={hereZone} variant="page"/>
               </>}
             </div>
             {nextStep && !run?.finished && (
@@ -533,7 +524,7 @@ export function CampaignTracker({
                   <span className="pace-name" title={!isCurrent && step.hint ? (guideOn ? step.hint : stripStarterHint(step.hint)) : undefined}>
                     <strong>{step.name}</strong>
                     {step.zone && <small>{displayZone(step.zone)}</small>}
-                    {isCurrent && step.hint && <HudStepHint hint={step.hint}/>}
+                    {isCurrent && step.hint && <HudStepHint at={{steps: sourceSteps, index}}/>}
                     <RewardChips items={stepRewards[index] ?? []} mode={guideMode} detailed={isCurrent || (guideMode === 'full' && !active)}/>
                     <TrickList items={stepTricks[index] ?? []} mode={guideMode} detailed={isCurrent || !active}/>
                   </span>

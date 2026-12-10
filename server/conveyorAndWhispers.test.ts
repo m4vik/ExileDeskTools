@@ -105,24 +105,27 @@ test('parseTradeWhisper распознаёт EN и RU шёпоты и санит
   assert.equal(parseTradeWhisper('2026/12/06 15:01:02 100 [INFO] : Nil (Monk) is now level 85'), null);
 });
 
-test('Build-Installer.ps1 копирует все локальные зависимости server/main.ts и server/store.ts', async () => {
+test('Build-Installer.ps1 копирует все локальные зависимости server/main.ts и server/mcp.ts (транзитивно)', async () => {
   const {readFile} = await import('node:fs/promises');
-  const [installer, serverMain, serverStore] = await Promise.all([
-    readFile(new URL('../Build-Installer.ps1', import.meta.url), 'utf8'),
-    readFile(new URL('./main.ts', import.meta.url), 'utf8'),
-    readFile(new URL('./store.ts', import.meta.url), 'utf8'),
-  ]);
-  const imports = new Set<string>();
-  for (const src of [serverMain, serverStore]) {
-    for (const match of src.matchAll(/from\s+['"]\.\.\/(shared\/[^'"]+)['"]/g)) {
-      imports.add(match[1]);
-    }
-  }
-  assert.ok(imports.size >= 4, 'ожидается минимум 4 shared-импорта в сервере рынка');
-  for (const dep of imports) {
+  const {posix} = await import('node:path');
+  const installer = await readFile(new URL('../Build-Installer.ps1', import.meta.url), 'utf8');
+  // Runtime imports only: `import type` is stripped by Node and needs no file in market-runtime.
+  const runtimeImport = /^\s*(?:import|export)\s+(?!type\b)[^;]*?from\s+['"](\.{1,2}\/[^'"]+)['"]/gm;
+  const files = new Set<string>();
+  const walk = async (file: string) => {
+    if (files.has(file)) return;
+    files.add(file);
+    if (!file.endsWith('.ts')) return;
+    const src = await readFile(new URL('../' + file, import.meta.url), 'utf8');
+    for (const match of src.matchAll(runtimeImport)) await walk(posix.normalize(posix.join(posix.dirname(file), match[1])));
+  };
+  await walk('server/main.ts');
+  await walk('server/mcp.ts');
+  assert.ok(files.size >= 20, 'ожидается полный граф зависимостей сервера рынка и MCP');
+  for (const dep of files) {
     assert.ok(
       installer.includes(`'${dep}'`),
-      `Build-Installer.ps1 не копирует ${dep} в market-runtime — встроенный сервер рынка упадёт на старте`,
+      `Build-Installer.ps1 не копирует ${dep} в market-runtime — встроенный сервер рынка или MCP упадёт на старте`,
     );
   }
 });

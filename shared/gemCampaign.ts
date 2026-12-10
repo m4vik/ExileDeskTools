@@ -50,9 +50,11 @@ export function gemActionTitle(action: ShownGemAction): string {
   const parts = [action.gem];
   if (action.level) parts.push(`level ${action.level}`);
   if (action.kind) parts.push(action.kind);
-  if (action.target) parts.push(`→ ${action.target}`);
+  if (action.remove) parts.push(action.target ? `remove from ${action.target}` : 'remove skill');
+  else if (action.from && action.target) parts.push(`move from ${action.from} to ${action.target}`);
+  else if (action.target) parts.push(`→ ${action.target}`);
   if (action.replace) parts.push(`replaces ${action.replace}`);
-  parts.push(`from ${action.source}`);
+  parts.push(action.remove || action.from ? action.source : `from ${action.source}`);
   if (action.needsLevel) parts.push(`needs character level ${action.needsLevel}`);
   return parts.join(' · ');
 }

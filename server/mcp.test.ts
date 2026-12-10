@@ -60,7 +60,7 @@ test('HTTP mode: health, token-only endpoint, tools, and a friendly error when T
   const tools = (await (await post(`/mcp/${TOKEN}`, rpc('tools/list'))).json()).result.tools as {name: string; annotations?: {readOnlyHint?: boolean}}[];
   const names = tools.map(tool => tool.name);
   assert.deepEqual(new Set(names), new Set([
-    'get_guidelines', 'get_template', 'list_zones', 'get_generic_hints', 'validate_pack',
+    'get_guidelines', 'get_template', 'list_zones', 'get_generic_hints', 'get_campaign_gem_sources', 'validate_pack',
     'get_currency_prices', 'get_unique_prices', 'find_trade_entries',
   ]));
   for (const name of ['list_packs', 'get_pack', 'add_pack', 'remove_pack', 'list_saved_searches',

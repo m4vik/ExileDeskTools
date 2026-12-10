@@ -160,7 +160,7 @@ body:has(.helper-band) #root { height: 100vh; }
 
 .hb-strip {
   flex: 1 1 auto; min-height: 0; display: grid; gap: 8px;
-  grid-template-columns: minmax(300px, 1.25fr) minmax(260px, 1.15fr) minmax(300px, 1.4fr) minmax(240px, .95fr) minmax(200px, .8fr);
+  grid-template-columns: minmax(300px, 1.2fr) minmax(300px, 1.45fr) minmax(280px, 1.15fr) minmax(240px, .95fr) minmax(200px, .8fr);
   grid-template-areas: "now generic build rewards vendor";
 }
 .hb-strip .hb-card { max-height: none; height: 100%; min-height: 0; }
@@ -169,7 +169,11 @@ body:has(.helper-band) #root { height: 100vh; }
 .hb-col-build { grid-area: build; }
 .hb-col-rewards { grid-area: rewards; }
 .hb-col-vendor { grid-area: vendor; }
-.hb-vendor-list { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 5px; }
+.hb-vendor-list { min-height: 0; overflow: hidden; display: grid; align-content: start; gap: 5px; }
+/* Two vendor entries share the card: shorter details so both fit without a scrollbar. */
+.hb-vendor-two .hb-vendor-item p { -webkit-line-clamp: 2; }
+.hb-vendor-item p { margin-bottom: 3px; }
+.hb-vendor-more { color: var(--hb-muted); font-size: 10.5px; }
 /* Lists clip at the card edge; the card keeps whole lines thanks to the fixed line height. */
 .hb-strip .hb-card > ul, .hb-strip .hb-card > ol, .hb-strip .hb-hints { min-height: 0; overflow: hidden; }
 .hb-steps { margin: 0; padding-left: 18px; display: grid; gap: 2px; color: var(--ui-text); font-size: 12.5px; line-height: 1.3; }
@@ -182,7 +186,9 @@ body:has(.helper-band) #root { height: 100vh; }
 .hb-hint-boss::before { content: '☠'; color: var(--ui-negative); }
 .hb-hint-regex { padding-left: 0; }
 .hb-hint-regex::before { content: none; }
-.hb-strip .hb-col-generic .hb-hints, .hb-strip .hb-col-now .hb-steps { overflow: auto; }
+/* Bars never scroll (they sit over the game): each hint keeps at most three lines and the card clips whole hints. */
+.hb-strip .hb-col-generic .hb-hints, .hb-strip .hb-col-now .hb-steps { overflow: hidden; }
+.hb-hint > span:last-child, .hb-steps li > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .hb-campaign-tip { display: grid; grid-template-columns: 13px minmax(0, 1fr); align-items: start; gap: 5px; padding: 0; }
 .hb-campaign-tip::before { content: none; }
 .hb-tip-icon { margin-top: 1px; color: var(--hb-gold); }
@@ -204,20 +210,19 @@ body:has(.helper-band) #root { height: 100vh; }
 }
 /* Use a vendor column at town stops when the active build has shopping advice. */
 @media (max-width: 2199px) {
-  .hb-strip { grid-template-columns: minmax(280px, 1.2fr) minmax(240px, 1fr) minmax(280px, 1.3fr) minmax(220px, .9fr); grid-template-areas: "now generic build rewards"; }
+  .hb-strip { grid-template-columns: minmax(280px, 1.15fr) minmax(280px, 1.35fr) minmax(260px, 1.1fr) minmax(220px, .9fr); grid-template-areas: "now generic build rewards"; }
   .hb-col-vendor:not(.hb-vendor-relevant) { display: none; }
   .hb-strip:has(.hb-vendor-relevant) { grid-template-columns: 1.2fr 1fr 1.3fr .9fr .95fr; grid-template-areas: "now generic build rewards vendor"; }
 }
 @media (max-width: 1700px) {
-  .hb-strip { grid-template-columns: minmax(260px, 1.1fr) minmax(280px, 1.3fr) minmax(220px, .9fr); grid-template-areas: "now build rewards"; }
-  .hb-strip:has(.hb-vendor-relevant) { grid-template-columns: 1.1fr 1.3fr .9fr 1fr; grid-template-areas: "now build rewards vendor"; }
-  .hb-col-generic { display: none; }
+  .hb-strip { grid-template-columns: minmax(260px, 1.15fr) minmax(240px, 1fr) minmax(260px, 1.1fr); grid-template-areas: "now generic build"; }
+  .hb-strip:has(.hb-vendor-relevant) { grid-template-columns: 1.15fr 1fr 1.1fr .95fr; grid-template-areas: "now generic build vendor"; }
+  .hb-col-rewards { display: none; }
   .hb-row .hb-route { display: none; }
 }
 @media (max-width: 1100px) {
-  .hb-strip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "now build"; }
-  .hb-strip:has(.hb-vendor-relevant) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "now build vendor"; }
-  .hb-col-rewards { display: none; }
+  .hb-strip, .hb-strip:has(.hb-vendor-relevant) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "now generic"; }
+  .hb-col-build, .hb-col-vendor, .hb-col-rewards { display: none !important; }
   .hb-switch select { display: none; }
 }
 /* Ctrl+F2 (everything below the game, ~370 px): the extra height goes to longer lists. */
@@ -288,3 +293,58 @@ body:has(.helper-band) #root { height: 100vh; }
 .helper-band .hb-market-items .hb-tick-open { background: var(--ui-surface-2); border-color: var(--ui-accent-line); }
 .hb-market-items .hb-pinned span { color: var(--hb-gold); }
 .hb-market-items .hb-pinned + li:not(.hb-pinned) { padding-left: 14px; border-left: 1px solid var(--hb-line); }
+
+/* Now card on a route step: the Campaign page's brief (campaignNow.tsx), sized for the strip. */
+.hb-col-now .campaign-step-line { font-size: 12.5px; margin-bottom: 3px; min-width: 0; }
+.hb-col-now .campaign-step-line > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-col-now .campaign-brief { min-height: 0; overflow: hidden; gap: 4px; }
+.hb-col-now .campaign-brief-hint { margin: 0; font-size: 12px; color: var(--ui-text); -webkit-line-clamp: 3; }
+.hb-col-now .zone-objectives-inline { margin-top: 0; }
+.hb-col-now .zone-objectives[data-compact] li { padding: 2px 5px; }
+.hb-col-now .run-here-rewards { margin-top: 0; padding-top: 3px; }
+.hb-col-now .reward, .hb-col-now .trick { font-size: 11px; padding: 2px 6px; }
+.hb-col-now .reward .reward-icon { min-width: 22px; height: 20px; }
+.hb-next .campaign-step-line { display: inline-flex; font-size: inherit; color: inherit; margin: 0; }
+
+/* ── Guide lines (Route / In this zone / Build), Exile UI style ──────────────────────────
+   One task per line: a mark or picture, then the text with bosses, items and gems as chips. Lists are
+   FitLists (fitList.tsx): they take the rest of the card and drop whole lines from the end, with "+N more",
+   instead of being cut at the bottom edge. */
+.hb-strip .hb-card > .fit-list { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.fit-list { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 3px; }
+.fit-more { color: var(--hb-muted); font-size: 11px; font-style: italic; padding-left: 18px; }
+.hb-line { display: grid; grid-template-columns: 13px minmax(0, 1fr); align-items: start; gap: 5px; font-size: 12.5px; line-height: 1.3; color: var(--ui-text); min-width: 0; }
+.hb-line > .reward-line, .hb-line > .trick-line, .hb-line > .objective-line, .hb-line > .hb-regex { grid-column: 1 / -1; }
+.hb-line-mark { color: var(--hb-gold); font-weight: 700; text-align: center; line-height: 1.3; }
+.hb-line-mark[data-kind='gem'] { color: var(--ui-r-gem); }
+.hb-line-mark[data-kind='breakpoint'] { color: var(--hb-close); }
+.hb-line-mark[data-kind='boss'] { color: var(--ui-negative); }
+.hb-line-text { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hb-line-step:first-child .hb-line-text { color: var(--ui-text-strong); font-weight: 600; }
+.hb-line-stage .hb-line-text, .hb-line-stage > span { -webkit-line-clamp: 2; }
+.hb-line-stage { grid-template-columns: minmax(0, 1fr); color: var(--ui-text); }
+.hb-step-build .hud-build { font-size: 12px; margin-bottom: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hb-col-now .campaign-step-line { flex: none; }
+.hb-col-now .hb-next { flex: none; }
+
+.fit-list { grid-auto-rows: max-content; }
+/* Short strips: act rewards on one line each (who and where on hover), so all of them fit. */
+@media (max-height: 210px) { .hb-col-rewards li button small { display: none; } }
+/* Checklist zones: the current zone matters more than the Next preview, so it takes the wider slot. */
+.hb-strip:has(.hb-guide) { grid-template-columns: minmax(340px, 1.7fr) minmax(220px, .9fr) minmax(280px, 1.15fr) minmax(240px, .95fr) minmax(200px, .8fr); }
+@media (max-width: 2199px) {
+  .hb-strip:has(.hb-guide) { grid-template-columns: minmax(320px, 1.6fr) minmax(200px, .85fr) minmax(260px, 1.1fr) minmax(220px, .9fr); }
+  .hb-strip:has(.hb-guide):has(.hb-vendor-relevant) { grid-template-columns: 1.6fr .85fr 1.1fr .9fr .95fr; }
+}
+@media (max-width: 1700px) {
+  .hb-strip:has(.hb-guide) { grid-template-columns: minmax(300px, 1.6fr) minmax(200px, .9fr) minmax(260px, 1.1fr); }
+  .hb-strip:has(.hb-guide):has(.hb-vendor-relevant) { grid-template-columns: 1.6fr .9fr 1.1fr 1fr; }
+}
+@media (max-height: 210px) {
+  .helper-band .hb-col-rewards li button { padding-top: 1px; padding-bottom: 1px; }
+  .hb-col-rewards ul { gap: 0 !important; }
+}
+.hb-zone-tag { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 0 5px; border: 1px solid var(--ui-line-strong); border-radius: 3px; font: 700 9.5px/15px var(--ui-font); letter-spacing: .06em; text-transform: uppercase; color: var(--hb-muted); vertical-align: 2px; }
+.hb-zone-tag img { height: 12px; }
+.hb-next-zone { display: flex; align-items: center; gap: 6px; }
+.hb-next-zone img { height: 16px; }

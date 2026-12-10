@@ -50,7 +50,7 @@ foreach ($file in 'package.json','package-lock.json','server/main.ts','server/st
 # The guide-pack MCP server (server/mcp.ts) and what it imports: an AI client runs it with the bundled
 # node.exe (docs/PACK-AUTHORING.md). Pure TypeScript run by Node's type stripping, no npm packages.
 New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared/guide'), (Join-Path $runtime 'shared/guideData'), (Join-Path $runtime 'server/mcpTools'), (Join-Path $runtime 'tradeData') | Out-Null
-foreach ($file in 'server/mcp.ts','server/mcpTools/market.ts','server/mcpTools/searchImport.ts','shared/shortArbitrage.ts','shared/tradeFilters.json','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/guide/position.ts','shared/gemProgress.ts','shared/campaignTracker.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
+foreach ($file in 'server/mcp.ts','server/mcpTools/market.ts','server/mcpTools/searchImport.ts','shared/shortArbitrage.ts','shared/tradeFilters.json','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/buildAdvice.ts','shared/guide/campaignGemSources.ts','shared/guide/tokens.ts','shared/campaignAreaLevels.json','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/guide/position.ts','shared/gemProgress.ts','shared/campaignTracker.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $runtime $file) -Force
 }
 # Trade site item and stat lists: find_trade_entries and build_search_import use them offline.

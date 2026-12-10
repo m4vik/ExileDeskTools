@@ -63,8 +63,16 @@ const DEV_BACKEND_URL = process.env.ARBITER_DEV_BACKEND_URL || 'http://127.0.0.1
 // chose (mirrored into desktop-settings.json); `trade` (behind the embedded trade site) is shared.
 const BACKDROP = { get window() { return windowBackdrop(settings) }, trade: '#0c0d10' }
 
-// Carry an upstream Arbiter install's settings/data over on first launch (see migrate-userdata.js).
-require('./migrate-userdata.js').migrateUserData(app, (...a) => console.log(...a))
+const devProfile = !app.isPackaged && process.env.EXILE_DESK_TRADE_PROFILE
+if (devProfile) {
+  const profile = path.resolve(devProfile)
+  fs.mkdirSync(profile, { recursive: true })
+  app.setPath('userData', profile)
+  app.setPath('sessionData', profile)
+} else {
+  // Carry an upstream Arbiter install's settings/data over on first launch.
+  require('./migrate-userdata.js').migrateUserData(app, (...a) => console.log(...a))
+}
 const settingsPath = () => path.join(app.getPath('userData'), 'desktop-settings.json')
 /** @type {{ betaChannel: boolean, theme: string, customBackdrop?: string, focusHotkey?: string, bulkBuyer: boolean }} */
 const settings = loadSettings(settingsPath, DEFAULTS)

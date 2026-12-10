@@ -24,6 +24,26 @@ export function affixFor(group: ModGroup, text: string): Affix | undefined {
   return {side: row.side, name: row.name, perks: row.bonus ? row.bonus.split(' · ').map(perk) : []};
 }
 
+/** The catalog tag of each tablet base's own mechanic mods; every tablet also rolls the `default` pool.
+ *  Irradiated has no mechanic mods of its own. Trade mirrors this in trade/frontend/src/lib/regex/tabletPool.js. */
+export const tabletTags: Record<string, string> = {
+  'Abyss Tablet': 'abyss', 'Breach Tablet': 'breach', 'Delirium Tablet': 'delirium',
+  'Expedition Tablet': 'expedition', 'Irradiated Tablet': 'irradiated',
+  'Overseer Tablet': 'map_boss', 'Ritual Tablet': 'ritual', 'Temple Tablet': 'incursion',
+};
+
+/** The tablet base whose mechanic a mod belongs to, or undefined for a common mod. */
+export function tabletBaseOf(tags: string[]): string | undefined {
+  if (tags.includes('default')) return;
+  return Object.keys(tabletTags).find(base => tags.includes(tabletTags[base]));
+}
+
+/** The mods that can roll on one tablet base; '' (all tablets) keeps every mod. */
+export function modsForTablet<T extends {tags: string[]}>(mods: T[], base: string): T[] {
+  if (!base) return mods;
+  return mods.filter(mod => mod.tags.includes('default') || mod.tags.includes(tabletTags[base]));
+}
+
 const lootPattern = /rarity of items|quantity|gold|chests?|waystone|logbook|artifact|verisium|hiveblood|crystal|strongbox|essence|shrine|currency|simulacrum|splinter/i;
 
 /** Groups mods by what a player is looking for, so a long list reads as a few short sections. */

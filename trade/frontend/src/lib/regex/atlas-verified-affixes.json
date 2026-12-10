@@ -1,0 +1,233 @@
+{
+  "waystone": {
+    "652ed575": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "487137c4": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "e66808db": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "337509df": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "e70226a6": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "e0c0082c": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "d24572cb": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "8f6fcd68": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "ed1cfbc8": {
+      "side": "Suffix",
+      "name": "of Siphoning"
+    },
+    "4ec55e7c": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "bce3148c": {
+      "side": "Prefix"
+    },
+    "322678f3": {
+      "side": "Suffix"
+    },
+    "1d2660c7": {
+      "side": "Prefix"
+    },
+    "1bd7458f": {
+      "side": "Suffix",
+      "name": "of Consumption"
+    },
+    "a5549718": {
+      "side": "Prefix",
+      "name": "Abyssal"
+    },
+    "944a656f": {
+      "side": "Suffix",
+      "name": "of Cycling"
+    },
+    "badc4cd8": {
+      "side": "Suffix",
+      "name": "of Retribution"
+    },
+    "87445084": {
+      "side": "Suffix",
+      "name": "of Deceleration"
+    },
+    "4e5d8e8d": {
+      "side": "Suffix"
+    }
+  },
+  "tablet": {
+    "f5a3b3a3": {
+      "side": "Suffix"
+    },
+    "b851634a": {
+      "side": "Suffix"
+    },
+    "b6970673": {
+      "side": "Suffix"
+    },
+    "28831d76": {
+      "side": "Suffix"
+    },
+    "cfa8c445": {
+      "side": "Suffix"
+    },
+    "efb67c6e": {
+      "side": "Suffix"
+    },
+    "9296b560": {
+      "side": "Suffix"
+    },
+    "3232ae73": {
+      "side": "Suffix"
+    },
+    "399b10ba": {
+      "side": "Suffix"
+    },
+    "6dab967a": {
+      "side": "Suffix"
+    },
+    "52ed014a": {
+      "side": "Both"
+    },
+    "2eb6a1d5": {
+      "side": "Both"
+    },
+    "682661fd": {
+      "side": "Prefix"
+    },
+    "8f1f561d": {
+      "side": "Prefix"
+    },
+    "ea13a3e3": {
+      "side": "Suffix"
+    },
+    "002d305d": {
+      "side": "Suffix"
+    },
+    "bb6369c8": {
+      "side": "Suffix"
+    },
+    "10a26ee9": {
+      "side": "Suffix"
+    }
+  },
+  "relic": {
+    "91a97f05": {
+      "side": "Suffix"
+    },
+    "540df2be": {
+      "side": "Prefix"
+    },
+    "dcea2f7e": {
+      "side": "Prefix"
+    },
+    "9dbcdc3a": {
+      "side": "Suffix"
+    },
+    "e3604e30": {
+      "side": "Prefix"
+    },
+    "9da9c9f0": {
+      "side": "Prefix"
+    },
+    "5903e9fb": {
+      "side": "Prefix"
+    },
+    "e71a8781": {
+      "side": "Prefix"
+    },
+    "0ac5f28f": {
+      "side": "Suffix"
+    },
+    "26780d6f": {
+      "side": "Suffix"
+    },
+    "f729a139": {
+      "side": "Suffix"
+    },
+    "63aed0ac": {
+      "side": "Suffix"
+    },
+    "72e4db83": {
+      "side": "Suffix"
+    },
+    "83175215": {
+      "side": "Suffix"
+    },
+    "828769d3": {
+      "side": "Suffix"
+    },
+    "dfad44b1": {
+      "side": "Prefix"
+    },
+    "b2c6be4e": {
+      "side": "Prefix"
+    },
+    "0450285b": {
+      "side": "Suffix"
+    },
+    "a50037c2": {
+      "side": "Prefix"
+    },
+    "f6ed94fa": {
+      "side": "Suffix"
+    },
+    "0b7745ca": {
+      "side": "Suffix"
+    },
+    "3927074b": {
+      "side": "Prefix"
+    },
+    "ddcd626e": {
+      "side": "Suffix"
+    },
+    "5eae4c36": {
+      "side": "Prefix"
+    },
+    "0f7fcbcc": {
+      "side": "Prefix"
+    },
+    "4d8335ad": {
+      "side": "Prefix"
+    },
+    "18bfb9ca": {
+      "side": "Prefix"
+    },
+    "320d273a": {
+      "side": "Suffix"
+    },
+    "3d937a12": {
+      "side": "Suffix"
+    },
+    "24864b49": {
+      "side": "Suffix"
+    },
+    "aee7666e": {
+      "side": "Suffix"
+    },
+    "93340a7c": {
+      "side": "Prefix"
+    },
+    "5899db36": {
+      "side": "Prefix"
+    }
+  }
+}

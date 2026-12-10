@@ -27,11 +27,13 @@ import {join} from 'node:path';
 import {createInterface} from 'node:readline';
 import {examplePack, formatIssues, fullTemplate, readPack, routeZones} from '../shared/guide/pack.ts';
 import {PACK_GUIDELINES, zoneListText} from '../shared/guide/packGuidelines.ts';
+import {buildAdvice} from '../shared/guide/buildAdvice.ts';
+import {actGemLimits, actLevelSpans, campaignGemSources, campaignGemSourcesText, gemRequirementTable} from '../shared/guide/campaignGemSources.ts';
 import type {GenericRoute} from '../shared/guide/schema.ts';
 import {marketTools, type AsyncTool} from './mcpTools/market.ts';
 import {searchImportTools} from './mcpTools/searchImport.ts';
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const PROTOCOL = '2025-06-18';
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -66,13 +68,34 @@ const READ_ONLY = {readOnlyHint: true, openWorldHint: false};
 
 const PACK_ARG = {description: 'The pack: a JSON object in the exile-desk-pack/1 format (or its JSON text). A bare exile-desk-build/1 build is accepted and wrapped.'};
 
+/** Progression advice for every build of a valid pack (advisory: the pack is still accepted). */
+function packAdvice(result: ReturnType<typeof readPack>) {
+  return result.ok ? (result.pack.builds ?? []).flatMap((build, i) => buildAdvice(build, loadRoute(), `$.builds[${i}]`)) : [];
+}
+
 const tools: Tool[] = [
   {
     name: 'get_guidelines',
     annotations: READ_ONLY,
-    description: 'Read this first. The rules for writing an Exile Desk guide pack (campaign hints + builds), the file format, and the zone list.',
+    description: 'Read this first. Includes the source audit for every Mobalytics variant and PoB set, primary-build fidelity, gem link transitions, the pack format, zones and guaranteed campaign rewards.',
     inputSchema: {type: 'object', properties: {}},
-    run: () => text(`${PACK_GUIDELINES}\n## Zone list (route ${loadRoute().patch})\n${zoneListText(loadRoute())}\n`),
+    run: () => text(`${PACK_GUIDELINES}\n## Zone list (route ${loadRoute().patch})\n${zoneListText(loadRoute())}\n\n## Guaranteed campaign gem sources (route ${loadRoute().patch})\n${campaignGemSourcesText(loadRoute())}\n`),
+  },
+  {
+    name: 'get_campaign_gem_sources',
+    annotations: READ_ONLY,
+    description: 'Guaranteed Uncut Gem sources of the campaign (quest rewards, bosses, fixed chests) per act and zone with gem kind and level, plus per-act limits: area levels, highest usable skill gem level and support tier, the gem level → character level table, and the character level span of each act (to map a guide\'s level-range or "~Lvl" tabs to acts). Use it to build CURRENT LINKS from guaranteed pickups only and to order the gem priorities. A gemPlan action whose zone (or rewardZone) is a source zone with the same kind and level is shown on that route reward as "→ gem" in the overlays.',
+    inputSchema: {type: 'object', properties: {act: {type: 'string', description: 'act1…act6; every act when left out'}}},
+    run: args => {
+      const act = typeof args.act === 'string' ? args.act : '';
+      return text({
+        gemLevelToCharacterLevel: gemRequirementTable(),
+        characterLevelByAct: actLevelSpans(loadRoute()).filter(l => !act || l.act === act),
+        limits: actGemLimits(loadRoute()).filter(l => !act || l.act === act),
+        sources: campaignGemSources(loadRoute()).filter(s => !act || s.act === act),
+        note: 'Optional sources are guaranteed once the side content is done. A source without a level gives the act\'s usual tier. Random drops are extra: plan them in gemPlan.drops, not in CURRENT LINKS. The class\'s starting skill and the Bloated Miller gem come before Renly.',
+      });
+    },
   },
   {
     name: 'get_template',
@@ -106,7 +129,7 @@ const tools: Tool[] = [
   {
     name: 'validate_pack',
     annotations: READ_ONLY,
-    description: 'Checks a pack exactly as Exile Desk will. Returns errors (must fix: the pack is refused) and warnings (unknown zones, long lines…), each with the JSON path.',
+    description: 'Checks a pack exactly as Exile Desk will. Returns errors (must fix: the pack is refused), warnings (unknown zones, long lines…) and advice (gaps in the gem progression and vendor checks: missing support or skill priorities, target links without a source, gem levels an act cannot give yet), each with the JSON path. Fix the advice unless the source build deliberately differs.',
     inputSchema: {type: 'object', properties: {pack: PACK_ARG}, required: ['pack']},
     run: args => {
       const result = readPack(packText(args.pack), undefined, {route: loadRoute()});
@@ -114,6 +137,7 @@ const tools: Tool[] = [
         ok: result.ok,
         errors: result.ok ? [] : result.errors,
         warnings: result.warnings,
+        advice: packAdvice(result),
         ...(result.ok ? {summary: {id: result.pack.id, name: result.pack.name, builds: result.pack.builds?.map(b => b.name) ?? [], genericZones: result.pack.generic?.zones.length ?? 0, routes: result.pack.routes?.map(r => r.name) ?? []}} : {}),
       }, !result.ok);
     },
@@ -139,7 +163,9 @@ const tools: Tool[] = [
       writeFileSync(temp, JSON.stringify(toSave, null, 2) + '\n', 'utf8');
       renameSync(temp, file);
       const warn = result.warnings.length ? `\nWarnings:\n${formatIssues(result.warnings, 30)}` : '';
-      return text(`Saved ${file}.\nIn Exile Desk: open the Builds tab (it loads the folder), pick the build with "Use".${warn}`);
+      const advice = packAdvice(result);
+      const tips = advice.length ? `\nProgression advice (fix it and save again with overwrite: true, unless the source build deliberately differs):\n${formatIssues(advice, 30)}` : '';
+      return text(`Saved ${file}.\nIn Exile Desk: open the Builds tab (it loads the folder), pick the build with "Use".${warn}${tips}`);
     },
   },
   {
@@ -188,7 +214,7 @@ const tools: Tool[] = [
 type Request = {jsonrpc: '2.0'; id?: number | string | null; method: string; params?: Record<string, unknown>};
 const allTools: (Tool | AsyncTool)[] = [...tools, ...marketTools, ...searchImportTools];
 const httpToolNames = new Set([
-  'get_guidelines', 'get_template', 'list_zones', 'get_generic_hints', 'validate_pack',
+  'get_guidelines', 'get_template', 'list_zones', 'get_generic_hints', 'get_campaign_gem_sources', 'validate_pack',
   'get_currency_prices', 'get_unique_prices', 'find_trade_entries',
 ]);
 const httpTools = allTools.filter(tool => httpToolNames.has(tool.name));

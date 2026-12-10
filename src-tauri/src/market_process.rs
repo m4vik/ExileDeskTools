@@ -293,6 +293,58 @@ mod windows {
 #[cfg(windows)]
 pub use windows::LocalMarket;
 
+/// Asks a market server on this PC that the app did not spawn (Start-ExileDesk.ps1, the dev checkout,
+/// `npm run market`) to shut down via `POST /v1/shutdown`, then waits until its port is free.
+/// Returns Ok(false) when the host is not local or nothing listens there.
+pub fn request_local_shutdown(host: &str, token: &str) -> Result<bool, String> {
+    use std::{
+        io::{Read, Write},
+        net::{SocketAddr, TcpStream},
+        time::{Duration, Instant},
+    };
+    let Ok(url) = tauri::Url::parse(host.trim()) else {
+        return Ok(false);
+    };
+    if url.scheme() != "http" || !matches!(url.host_str(), Some("127.0.0.1" | "localhost")) {
+        return Ok(false);
+    }
+    let Some(port) = url.port_or_known_default() else {
+        return Ok(false);
+    };
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(300)) else {
+        return Ok(false);
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(3)));
+    let auth = if token.trim().is_empty() {
+        String::new()
+    } else {
+        format!("Authorization: Bearer {}\r\n", token.trim())
+    };
+    let request = format!(
+        "POST /v1/shutdown HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Exile-Desk-Shutdown: 1\r\n{auth}Content-Length: 0\r\nConnection: close\r\n\r\n"
+    );
+    stream.write_all(request.as_bytes()).map_err(|error| format!("Could not stop the market server: {error}"))?;
+    let mut response = String::new();
+    let _ = stream.read_to_string(&mut response);
+    let status = response.split_whitespace().nth(1).unwrap_or("");
+    if status == "404" {
+        return Err("The market server on this PC is an older version without remote shutdown. Close its window or end the node.exe process.".into());
+    }
+    if !status.starts_with('2') && !response.is_empty() {
+        return Err(format!("The market server refused to stop (HTTP {status})."));
+    }
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        if TcpStream::connect_timeout(&address, Duration::from_millis(150)).is_err() {
+            return Ok(true);
+        }
+        std::thread::sleep(Duration::from_millis(150));
+    }
+    Err("The market server is still shutting down.".into())
+}
+
 #[cfg(not(windows))]
 pub struct LocalMarket;
 
@@ -310,4 +362,27 @@ impl LocalMarket {
     pub fn stop(&self) -> Result<(), String> {
         Ok(())
     }
+}
+
+#[test]
+fn asks_a_local_server_to_shut_down_and_waits_for_the_port() {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let server = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut buffer = [0u8; 1024];
+        let read = stream.read(&mut buffer).unwrap();
+        let request = String::from_utf8_lossy(&buffer[..read]).to_string();
+        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{\"ok\":true}").unwrap();
+        request
+    });
+    let host = format!("http://127.0.0.1:{port}");
+    assert_eq!(request_local_shutdown(&host, "secret"), Ok(true));
+    let request = server.join().unwrap();
+    assert!(request.starts_with("POST /v1/shutdown "));
+    assert!(request.contains("X-Exile-Desk-Shutdown: 1"));
+    assert!(request.contains("Authorization: Bearer secret"));
+    assert_eq!(request_local_shutdown(&host, ""), Ok(false), "nothing listens any more");
+    assert_eq!(request_local_shutdown("http://example.com:4178", ""), Ok(false), "remote hosts are never stopped");
 }

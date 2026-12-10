@@ -43,3 +43,4 @@
 .ht-chip:hover { color: var(--ui-text-strong); }
 .ht-tag-gem { display: inline-flex; align-items: center; gap: 3px; vertical-align: -3px; padding-left: 2px; background: color-mix(in srgb, var(--ui-r-gem) 14%, transparent); color: var(--ui-r-gem); font-weight: 600; }
 .ht-tag-gem .ht-art { width: 16px; height: 16px; }
+.ht-card p { white-space: pre-line; }

@@ -74,7 +74,9 @@ function gemAction(value: Record<string, unknown>): BuildGemAction | null {
   if (kind) action.kind = kind;
   if (str(value.replace)) action.replace = str(value.replace);
   if (str(value.from)) action.from = str(value.from);
+  if (value.remove === true) action.remove = true;
   if (num(value.minLevel) !== undefined) action.minLevel = num(value.minLevel);
+  if (str(value.rewardZone)) action.rewardZone = str(value.rewardZone);
   return action;
 }
 

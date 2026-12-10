@@ -49,9 +49,10 @@ export function BuildZoneLines({zone: zoneProp, build, steps, index, start, leve
       <small className="build-zone-head">Build · {shown.name}</small>
       {actions.length > 0 && <ul className="build-zone-gems">{actions.map((action, i) => <li key={action.gem + i}>
         <span className="build-zone-chain">
-          {action.from && <><Gem name={action.from}/><i>→</i></>}
+          {action.remove ? 'Remove' : action.from ? 'Move' : ''}
           <Gem name={action.gem}/>
-          {action.target && <><i>→</i><Gem name={action.target}/></>}
+          {action.from && <>from <Gem name={action.from}/></>}
+          {action.target && <>{action.remove ? 'from' : <i>→</i>}<Gem name={action.target}/></>}
         </span>
         <small>{action.source}{action.replace ? ' · replaces ' + action.replace : ''}{needsText(action, level)}</small>
       </li>)}</ul>}

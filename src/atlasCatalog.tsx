@@ -5,7 +5,7 @@ import {mapsRegexCategory, relicsRegexCategory, tabletsRegexCategory, unfiledReg
 import {CurrencyIcon} from './currencyArt';
 import {call, read} from './native';
 import catalog from './poe2Catalog.json';
-import {affixFor, modeLabels, modTheme, themeOrder} from './regexData';
+import {affixFor, modeLabels, modsForTablet, modTheme, tabletBaseOf, themeOrder} from './regexData';
 import {SearchBuilder} from './searchBuilder';
 import {VendorBuilder} from './vendorBuilder';
 import './atlasCatalog.css';
@@ -34,11 +34,6 @@ const kinds: {id: Kind; label: string; hint: string; icon: string}[] = [
   {id: 'relics', label: 'Relics', hint: 'Trial of the Sekhemas', icon: 'chaos'},
   {id: 'custom', label: 'Custom text', hint: 'Any phrases and gems', icon: 'alchemy'},
 ];
-const tabletTags: Record<string, string> = {
-  'Abyss Tablet': 'abyss', 'Breach Tablet': 'breach', 'Delirium Tablet': 'delirium',
-  'Expedition Tablet': 'expedition', 'Irradiated Tablet': 'irradiated',
-  'Overseer Tablet': 'map_boss', 'Ritual Tablet': 'ritual', 'Temple Tablet': 'incursion',
-};
 const modes = ['required', 'any', 'exclude'] as const;
 type Roll = {id: string; label: string; pattern: (value: number) => string};
 const rolls: Record<Category, Roll[]> = {
@@ -99,7 +94,8 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
 }) {
   const [kind, setKind] = useState<Kind>(initial);
   const category: Category = kind === 'custom' || kind === 'vendor' ? 'tablets' : kind;
-  const [tablet, setTablet] = useState(catalog.tabletBases[0]);
+  // '' = every tablet: one shared filter for all tablet types. A base narrows the mods to what it can roll.
+  const [tablet, setTablet] = useState('');
   const [rollValues,setRollValues] = useState<Record<string,string>>({});
   const [tier, setTier] = useState(onUse ? 0 : 15);
   const [side,setSide]=useState('');
@@ -112,14 +108,13 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
   const [priceCurrency, setPriceCurrency] = useState<TradePriceCurrency>('exalted');
   const [priceLimits, setPriceLimits] = useState<Record<TradePriceCurrency, string>>({exalted: '', chaos: '', divine: ''});
   useEffect(() => {void read('league', 'Standard').then(setLeague).catch(e => setMessage(String(e)));}, []);
-  const mods: Mod[] = catalog[category].filter(mod => category !== 'tablets' ||
-    mod.tags.includes('default') || mod.tags.includes(tabletTags[tablet]));
+  const mods: Mod[] = category === 'tablets' ? modsForTablet(catalog.tablets, tablet) : catalog[category];
   const active = mods.flatMap(mod => {
     const mode = selected[mod.text];
     return mode ? [{...mod, mode}] : [];
   });
   const basePattern = category === 'waystones' && tier ? 'tier ' + tier + '\\)' :
-    category === 'tablets' && tabletScope ? '^' + tablet.toLowerCase() + '$' : undefined;
+    category === 'tablets' && tabletScope && tablet ? '^' + tablet.toLowerCase() + '$' : undefined;
   const {query: modQuery, tradeReady, stats} = buildAtlasSearch(active, basePattern);
   const rollRows = onUse ? rolls[category] : [];
   const invalidRoll = rollRows.some(roll => rollValues[roll.id] && !/^[1-9][0-9]{0,2}$/.test(rollValues[roll.id]));
@@ -127,9 +122,15 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
   const gameQuery = invalidRoll ? '' : [modQuery, ...rollQueries].filter(Boolean).join(' ');
   const overLimit = gameQuery.length > searchLimit;
   const needle = filter.trim().toLowerCase();
-  const visibleMods = mods.filter(mod => (!side || affixFor(category,mod.text)?.side===side) && [mod.text, ...mod.tags, modTheme(category,mod.text,mod.tags), category === "tablets" ? tablet : ""].join(" ").toLowerCase().includes(needle));
-  const sections = themeOrder.map(theme => ({theme, rows: visibleMods.filter(mod => modTheme(category, mod.text, mod.tags) === theme)}))
-    .filter(section => section.rows.length);
+  const ownerOf = (mod: Mod) => category === 'tablets' ? tablet || tabletBaseOf(mod.tags) || '' : '';
+  const visibleMods = mods.filter(mod => (!side || affixFor(category,mod.text)?.side===side) && [mod.text, ...mod.tags, modTheme(category,mod.text,mod.tags), ownerOf(mod)].join(" ").toLowerCase().includes(needle));
+  // Mechanic mods get one section per tablet type, so the all-tablets list still says where each one rolls.
+  const sections = themeOrder.flatMap(theme => {
+    const rows = visibleMods.filter(mod => modTheme(category, mod.text, mod.tags) === theme);
+    if (theme !== 'mechanic') return [{key: theme, title: theme, rows}];
+    const owners = [...new Set(rows.map(ownerOf))];
+    return owners.map(owner => ({key: 'mechanic:' + owner, title: 'Only on ' + (owner || 'one tablet type'), rows: rows.filter(mod => ownerOf(mod) === owner)}));
+  }).filter(section => section.rows.length);
   const base = category === 'waystones' ? 'Waystone (Tier ' + tier + ')' : tablet;
   const tradeLeague = leagueOverride || league;
   const priceText = priceLimits[priceCurrency];
@@ -138,9 +139,11 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
   const setPriceText = (value: string) => setPriceLimits(previous => ({...previous, [priceCurrency]: value}));
   const tradeQuery = {
     status: {option: 'securable'},
-    type: base,
+    ...(base ? {type: base} : {}),
     stats,
     ...(category === 'waystones' ? {filters: {map_filters: {filters: {map_tier: {min: tier, max: tier}}}}} : {}),
+    // Every tablet type at once: the trade site's tablet category instead of one base.
+    ...(category === 'tablets' && !base ? {filters: {type_filters: {filters: {category: {option: 'map.tablet'}}}}} : {}),
   };
   const dirty = active.length > 0 || Object.values(rollValues).some(Boolean) || !!side || !!filter;
 
@@ -161,7 +164,7 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
 
   function reset() {setSide('');setRollValues({});setSelected({}); setFilter(''); setMessage('');}
   function suggestedTitle() {
-    const subject = category === 'waystones' ? (tier ? 'Waystones T' + tier : 'Waystones') : category === 'tablets' ? tablet : 'Relics';
+    const subject = category === 'waystones' ? (tier ? 'Waystones T' + tier : 'Waystones') : category === 'tablets' ? tablet || 'Tablets' : 'Relics';
     const wanted = active.filter(mod => mod.mode !== 'exclude').length;
     const avoided = active.filter(mod => mod.mode === 'exclude').length;
     return [subject, wanted && wanted + ' wanted', avoided && avoided + ' avoided'].filter(Boolean).join(' · ');
@@ -201,14 +204,25 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
 
     {kind === 'vendor' && onUse ? <VendorBuilder onUse={(query, title) => onUse(query, vendorRegexCategory, title)}/> :
      kind === 'custom' && onUse ? <SearchBuilder onUse={query => onUse(query, unfiledRegex)}/> : <>
-    {category === 'tablets' && <Step n={2} title="Tablet type" hint="Common mods appear on every tablet; mechanic mods only on their own type">
-      <div className="rx-tablet-row" role="group" aria-label="Tablet type">{catalog.tabletBases.map(name =>
+    {category === 'tablets' && <Step n={2} title="Tablet type" hint={tablet
+      ? 'Only mods a ' + tablet + ' can roll: the common pool plus its own mechanic'
+      : 'One filter for every tablet. Pick a type to see only the mods it can roll'}>
+      <div className="rx-tablet-row" role="group" aria-label="Tablet type">
+        <button type="button" aria-pressed={!tablet} onClick={() => {
+          // Picks stay: every mod of a single type is also in the all-tablets list.
+          if (tablet) {setTablet(''); setTabletScope(false);}
+        }}><span className="rx-tablet-all" aria-hidden="true">∗</span>All tablets</button>
+        {catalog.tabletBases.map(name =>
         <button key={name} type="button" aria-pressed={tablet === name} onClick={() => {
-          if (tablet !== name) {setTablet(name); reset();}
+          if (tablet === name) return;
+          // Narrowing drops picks the new type can't roll, so the string never asks for an impossible mod.
+          const allowed = new Set(modsForTablet(catalog.tablets, name).map(mod => mod.text));
+          setTablet(name);
+          setSelected(previous => Object.fromEntries(Object.entries(previous).filter(([text]) => allowed.has(text))));
         }}><ItemArt name={name} size={30}/>{name.replace(' Tablet', '')}</button>)}</div>
-      <label className="atlas-base-scope">
+      {tablet && <label className="atlas-base-scope">
         <input type="checkbox" checked={tabletScope} onChange={event => setTabletScope(event.target.checked)}/> Highlight only {tablet}, ignore other tablets
-      </label>
+      </label>}
     </Step>}
     {category === 'waystones' && <Step n={2} title="Waystone tier" hint={onUse ? 'Optional — leave it empty to match any tier' : undefined}>
       <div className="rx-tier-row" role="group" aria-label="Waystone tier">
@@ -249,8 +263,8 @@ export function AtlasCatalog({onUse, initial = 'tablets', leagueOverride}: {
         <span data-mode="any">{modeLabels.any.short}</span> — any one of the marked mods is enough ·{' '}
         <span data-mode="exclude">{modeLabels.exclude.short}</span> — items with this mod won't highlight
       </p>
-      {sections.map(({theme, rows}) => <div key={theme} className="rx-mod-group">
-        <h4>{theme === 'mechanic' ? 'Only on ' + tablet : theme}<small>{rows.length}</small></h4>
+      {sections.map(({key, title, rows}) => <div key={key} className="rx-mod-group">
+        <h4>{title}<small>{rows.length}</small></h4>
         {rows.map(mod => <ModRow key={mod.text} mod={mod} group={category} mode={selected[mod.text]} onToggle={mode => toggleCondition(mod.text, mode)}/>)}
       </div>)}
       {!visibleMods.length && <p className="rx-empty">Nothing found. Try another word or clear the Prefixes/Suffixes filter.</p>}

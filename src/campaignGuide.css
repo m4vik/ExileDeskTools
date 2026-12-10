@@ -1,0 +1,129 @@
+/* Campaign guide pieces shared by the Campaign page, the mini guide, the HUD and the info bars:
+   reward chips, route tricks and zone objectives. Imported by campaignRewardHint.tsx and zoneObjectives.tsx,
+   so every window that renders them gets the same look. */
+/* Rewards guide: neutral in "all" mode, coloured by speedrun call in "speed" mode. */
+.reward-list { list-style:none; margin:6px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:5px; }
+.reward-list[data-detailed='true'] { display:grid; gap:5px; }
+.reward { display:flex; align-items:flex-start; gap:7px; padding:3px 9px 3px 7px; border-radius:var(--ui-radius-sm); font-size:var(--ui-text-sm);
+  background:var(--ui-surface-2); border:1px solid var(--ui-line); color:var(--ui-text); }
+.reward-list[data-detailed='true'] .reward { padding:6px 10px 6px 8px; }
+.reward-icon { flex:none; width:14px; text-align:center; color:var(--ui-accent); }
+.reward-body { display:grid; gap:2px; min-width:0; }
+.reward-main { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 7px; }
+.reward-main b { font-weight:600; }
+.reward-body small { color:var(--ui-muted); font-size:11.5px; }
+.reward-detour { color:var(--ui-info); font-weight:600; }
+.reward-src { color:var(--ui-faint); text-decoration:none; font-size:var(--ui-text-xs); }
+.reward-src:hover { color:var(--ui-accent-strong); }
+.reward-pick { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+.reward-list[data-mode='speed'] .reward[data-pick='core'] { border-color:#2f5a32; background:var(--ui-positive-soft); }
+.reward-list[data-mode='speed'] .reward[data-pick='core'] .reward-pick { color:var(--ui-positive); }
+.reward-list[data-mode='speed'] .reward[data-pick='useful'] { border-color:var(--ui-accent-line); background:var(--ui-accent-soft); }
+.reward-list[data-mode='speed'] .reward[data-pick='useful'] .reward-pick { color:var(--ui-accent-strong); }
+.reward-list[data-mode='speed'] .reward[data-pick='skip'] { background:transparent; border-style:dashed; border-color:var(--ui-line-strong); color:var(--ui-muted); }
+.reward-list[data-mode='speed'] .reward[data-pick='skip'] .reward-icon,
+.reward-list[data-mode='speed'] .reward[data-pick='skip'] .reward-pick { color:var(--ui-faint); }
+.reward-list[data-mode='speed'] .reward[data-pick='auto'] { background:transparent; border-color:var(--ui-line); }
+.reward-list[data-mode='speed'] .reward[data-pick='auto'] .reward-pick { color:var(--ui-info); }
+.reward-legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin:0 0 10px; font-size:var(--ui-text-sm); color:var(--ui-muted); }
+.reward-legend span { display:inline-flex; align-items:center; gap:6px; }
+.reward-legend i { width:10px; height:10px; border-radius:3px; border:1px solid; }
+.reward-legend [data-pick='core'] i { background:var(--ui-positive-soft); border-color:var(--ui-positive); }
+.reward-legend [data-pick='useful'] i { background:var(--ui-accent-soft); border-color:var(--ui-accent); }
+.reward-legend [data-pick='skip'] i { border-style:dashed; border-color:var(--ui-faint); }
+.reward-legend [data-pick='auto'] i { border-color:var(--ui-info); }
+.run-here-rewards { margin-top:10px; padding-top:10px; border-top:1px solid var(--ui-line); }
+.run-here-rewards > small { color:var(--ui-faint); font-size:var(--ui-text-xs); font-weight:700; text-transform:uppercase; letter-spacing:.07em; }
+.hud .reward-list { margin-top:4px; }
+.hud .reward { font-size:11px; padding:2px 6px; }
+
+/* Route tricks: violet and marked "Skip" so they never read as a reward. */
+.reward-tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#c9b6f2; }
+.reward[data-kind='league'] .reward-icon { color:#c9b6f2; }
+.reward[data-kind='chest'] .reward-icon, .reward[data-kind='chest'] .reward-tag { color:var(--ui-r-unique); }
+.trick-list { list-style:none; margin:6px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:5px; }
+.trick-list[data-detailed='true'] { display:grid; }
+.trick { display:flex; align-items:flex-start; gap:8px; padding:4px 9px 4px 6px; border-radius:var(--ui-radius-sm); font-size:var(--ui-text-sm);
+  border:1px solid #4b3f6e; background:#1f1b2c; }
+.trick-list[data-detailed='true'] .trick { padding:6px 10px 6px 7px; }
+.trick-mark { flex:none; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#1a1428;
+  background:#c9b6f2; border-radius:4px; padding:2px 5px; line-height:1.2; }
+.trick-saves { font-size:var(--ui-text-xs); color:#c9b6f2; font-variant-numeric:tabular-nums; }
+.trick .reward-body small { color:#b7b0c9; }
+.trick-risk { color:var(--ui-warning) !important; }
+.hud .trick { font-size:11px; padding:2px 6px 2px 4px; }
+.trick[data-type='path'] { border-color:var(--ui-line); background:transparent; }
+.trick[data-type='path'] .trick-mark { background:var(--ui-surface-hover); color:var(--ui-muted); }
+/* Reward lines: each kind has its own frame colour and a short name; chests and drops take the rarity colour. */
+.reward .reward-icon { width:auto; min-width:28px; height:26px; padding:0 4px; display:inline-grid; place-items:center; border:1px solid var(--k, var(--ui-line-strong)); border-radius:5px; color:var(--k, var(--ui-accent)); background:rgba(255,255,255,.03); }
+.reward .reward-tag { color:var(--k, var(--ui-accent)); }
+.reward[data-kind='passive'], .reward-line[data-kind='passive'] { --k:#d3bc82; }
+.reward[data-kind='weapon-set'], .reward-line[data-kind='weapon-set'] { --k:#e08a3c; }
+.reward[data-kind='spirit'], .reward-line[data-kind='spirit'] { --k:#9b7fe0; }
+.reward[data-kind='life'], .reward-line[data-kind='life'] { --k:#e5534b; }
+.reward[data-kind='mana'], .reward-line[data-kind='mana'] { --k:#4a9fd8; }
+.reward[data-kind='resist'], .reward-line[data-kind='resist'] { --k:#5cb85c; }
+.reward[data-kind='choice'], .reward-line[data-kind='choice'] { --k:#c7d36a; }
+.reward[data-kind='ascendancy'], .reward-line[data-kind='ascendancy'] { --k:#f08fbf; }
+.reward[data-kind='league'], .reward-line[data-kind='league'] { --k:#c58cff; }
+.reward[data-kind='gem'], .reward-line[data-kind='gem'] { --k:#6fa8a0; }
+.reward[data-kind='side'], .reward-line[data-kind='side'] { --k:#8a8a8a; }
+.reward[data-kind='item'], .reward[data-kind='chest'] { --k:#c8c8c8; }
+.reward .reward-icon[data-rarity='normal'] { --k:#c8c8c8; }
+.reward .reward-icon[data-rarity='magic'] { --k:#4d7cfe; }
+.reward .reward-icon[data-rarity='rare'] { --k:#e8c547; }
+.reward .reward-icon[data-rarity='unique'] { --k:#c77a3a; }
+/* Zone objectives (zoneObjectives.tsx): checkbox and text on one line, reward and hint under it. */
+.zone-objectives { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.zone-objectives li { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); background: var(--ui-surface-2); }
+.zone-objectives label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ui-text); font-weight: 600; }
+.zone-objectives label input { width: auto; margin: 0; flex: none; }
+.zone-objectives strong { margin-left: 24px; color: var(--ui-accent-strong); font-size: var(--ui-text-sm); }
+.zone-objectives small { margin-left: 24px; color: var(--ui-muted); }
+/* Overlays list the objectives open (no fold) under a small head. */
+.zone-objectives-inline { display:grid; gap:2px; margin-top:6px; }
+.zone-objectives-head { color:var(--ui-faint); font-size:var(--ui-text-xs); font-weight:700; text-transform:uppercase; letter-spacing:.07em; }
+.zone-objectives-inline .zone-objectives { margin-top:2px; }
+.zone-objectives li[data-done] label { color:var(--ui-muted); text-decoration:line-through; }
+.zone-objectives[data-compact] li[data-done] { background:transparent; }
+.zone-objectives[data-compact] { gap:3px; }
+.zone-objectives[data-compact] li { padding:3px 6px; }
+.zone-objectives[data-compact] label { font-weight:500; font-size:12px; gap:6px; align-items:flex-start; }
+.zone-objectives[data-compact] label input { margin-top:2px; }
+.zone-objectives[data-compact] strong { margin-left:20px; font-size:11px; }
+.zone-objectives-more { padding:0 6px !important; border:0 !important; background:transparent !important; color:var(--ui-muted); font-size:11px; }
+/* The shared "where you are" brief (campaignNow.tsx): step line with its kind icon, then the guide blocks. */
+.campaign-step-line { display:flex; align-items:center; gap:6px; color:var(--ui-text-strong); font-weight:650; }
+.campaign-step-line small { color:var(--ui-muted); font-weight:500; }
+.campaign-brief { display:grid; gap:6px; }
+.campaign-brief > .run-here-rewards { margin-top:2px; padding-top:6px; }
+.campaign-brief-build:empty { display:none; }
+.campaign-brief-build .hud-build { margin:0; font-size:12px; }
+
+/* Overlay guide lines (info bar, mini guide): objectives and rewards as one line each, no checkboxes. */
+/* Objective line: ◆ task (◇ optional) and its reward in green. */
+.objective-line { display: grid; grid-template-columns: 13px minmax(0, 1fr); gap: 5px; align-items: start; min-width: 0; }
+.objective-mark { color: var(--ui-accent); text-align: center; font-size: 10px; line-height: 1.65; }
+.objective-line[data-optional] .objective-mark { color: var(--ui-muted); }
+.objective-text { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.objective-text em, .objective-text strong { margin-left: 5px; border-radius: 3px; padding: 0 4px; font: 600 11px/1.35 var(--ui-font); font-style: normal; }
+.objective-text em { background: var(--ui-line-strong); color: var(--ui-text); }
+.objective-text strong { background: var(--ui-positive-soft); color: var(--ui-positive); }
+
+/* Reward line: picture (gem, base, currency, chest) or kind tag, then the reward. */
+.reward-line { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.reward-line b { min-width: 0; font-weight: 600; color: var(--ui-text-strong); overflow: hidden; text-overflow: ellipsis; }
+.reward-line small { color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; }
+.reward-line-icon { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--ui-accent); }
+.reward-line-icon img, .reward-line-icon svg { max-width: 20px; max-height: 20px; }
+.reward-line-tag { flex: none; padding: 0 5px; border: 1px solid var(--k, var(--ui-line-strong)); border-radius: 3px; color: var(--k, var(--ui-accent)); font: 700 9.5px/1.6 var(--ui-font); letter-spacing: .05em; text-transform: uppercase; }
+.reward-line[data-pick='skip'] b { color: var(--ui-text); font-weight: 400; }
+.trick-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+.trick-line-mark { flex: none; font: 800 9.5px/1.6 var(--ui-font); letter-spacing: .04em; text-transform: uppercase; color: #c9b6f2; }
+.trick-line b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.trick-line small { color: #c9b6f2; flex: none; }
+.objective-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12.5px; line-height: 1.3; color: var(--ui-text); }
+.objective-lines .fit-more { color: var(--ui-muted); font-size: 11px; font-style: italic; padding-left: 18px; }
+.mini-rewards { padding-top: 4px; border-top: 1px solid var(--ui-line); }
+.fit-more { list-style: none; }
+.objective-lines > li, .fit-list > li { min-width: 0; overflow: hidden; }

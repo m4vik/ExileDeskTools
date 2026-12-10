@@ -883,7 +883,8 @@ textarea[spellcheck='false'] {
 
 .price-overlay {
   width: min(490px, 100vw);
-  max-height: min(540px, 100vh);
+  /* The window grows to fit the content (fit_overlay); scrolling is only a last resort taller than the screen. */
+  max-height: 100vh;
   overflow: auto;
   padding: 18px;
   border: 1px solid var(--ui-line-strong);

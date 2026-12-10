@@ -302,6 +302,20 @@
       },
       {
         "act": "act1",
+        "zone": "Clearfell Encampment",
+        "areaId": "G1_town",
+        "next": "Ogham Village",
+        "visit": 5,
+        "mode": "replace",
+        "steps": [
+          "Give [[item:unas-lute|Una's Lute]] to [[npc:una|Una]] for her reward",
+          "(1st char) Give the [[item:smithing-tools|Smithing Tools]] to [[npc:renly|Renly]] → Salvage Bench",
+          "Sell, upgrade gear and flasks before the Manor",
+          "Waypoint to [[area:ogham-village|Ogham Village]] → [[area:the-manor-ramparts|The Manor Ramparts]]"
+        ]
+      },
+      {
+        "act": "act1",
         "zone": "The Manor Ramparts",
         "areaId": "G1_14",
         "areaLevel": "13",
@@ -338,7 +352,7 @@
         "act": "act1",
         "zone": "Clearfell Encampment",
         "areaId": "G1_town",
-        "visit": 5,
+        "visit": 6,
         "mode": "replace",
         "steps": [
           "Talk to all NPCs",
@@ -714,6 +728,19 @@
       },
       {
         "act": "act2",
+        "zone": "The Ardura Caravan",
+        "areaId": "G2_town",
+        "next": "Dreadnought",
+        "visit": 7,
+        "mode": "replace",
+        "steps": [
+          "Talk to [[npc:sekhema-asala|Sekhema Asala]] after [[boss:tor-gul|Tor Gul]]",
+          "Sell and upgrade before the act boss",
+          "Travel to [[area:the-dreadnought|The Dreadnought]]"
+        ]
+      },
+      {
+        "act": "act2",
         "zone": "Dreadnought",
         "areaId": "G2_12",
         "areaLevel": "28–29",
@@ -730,7 +757,7 @@
         "act": "act2",
         "zone": "The Ardura Caravan",
         "areaId": "G2_town",
-        "visit": 7,
+        "visit": 8,
         "mode": "replace",
         "steps": [
           "Exit caravan (top left) → talk [[npc:hooded-one|Hooded One]] → wait animation",
@@ -1213,6 +1240,18 @@
       },
       {
         "act": "act4",
+        "zone": "Kingsmarch",
+        "areaId": "G4_town",
+        "next": "Abandoned Prison",
+        "visit": 3,
+        "mode": "replace",
+        "steps": [
+          "Talk to [[npc:hooded-one|Hooded One]] if he waits on the docks",
+          "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:abandoned-prison|Abandoned Prison]]"
+        ]
+      },
+      {
+        "act": "act4",
         "zone": "Abandoned Prison",
         "areaId": "G4_5_1",
         "areaLevel": "44",
@@ -1234,6 +1273,17 @@
         "steps": [
           "Kill [[boss:the-prisoner|The Prisoner]] {Fragment?}",
           "Talk to [[npc:hooded-one|Hooded One]], sail to [[area:isle-of-kin|Isle of Kin]]"
+        ]
+      },
+      {
+        "act": "act4",
+        "zone": "Kingsmarch",
+        "areaId": "G4_town",
+        "next": "Isle of Kin",
+        "visit": 4,
+        "mode": "replace",
+        "steps": [
+          "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:isle-of-kin|Isle of Kin]]"
         ]
       },
       {
@@ -1263,6 +1313,18 @@
           "(Optional) Volcanic Nest: [[boss:magma-twins|Magma Twins]] — kill order matters: Lightning first → Ruby Ring · Fire first → Topaz Ring {Ruby / Topaz Ring}",
           "Kill [[boss:krutog-lord-of-kin|Krutog, Lord of Kin]] ([[area:the-tyrant-throne|The Tyrant Throne]])",
           "TP to [[area:kingsmarch|Kingsmarch]]"
+        ]
+      },
+      {
+        "act": "act4",
+        "zone": "Kingsmarch",
+        "areaId": "G4_town",
+        "next": "Eye of Hinekora",
+        "visit": 5,
+        "mode": "replace",
+        "steps": [
+          "Sell and upgrade — gear levels jump on the next islands",
+          "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:eye-of-hinekora|Eye of Hinekora]]"
         ]
       },
       {
@@ -1325,6 +1387,17 @@
       },
       {
         "act": "act4",
+        "zone": "Kingsmarch",
+        "areaId": "G4_town",
+        "next": "Kedge Bay",
+        "visit": 6,
+        "mode": "replace",
+        "steps": [
+          "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:kedge-bay|Kedge Bay]]"
+        ]
+      },
+      {
+        "act": "act4",
         "zone": "Kedge Bay",
         "areaId": "G4_2_1",
         "areaLevel": "47–48",
@@ -1358,6 +1431,19 @@
             "kind": "skill",
             "text": "+2 Skill Points"
           }
+        ]
+      },
+      {
+        "act": "act4",
+        "zone": "Kingsmarch",
+        "areaId": "G4_town",
+        "next": "Arastas",
+        "visit": 7,
+        "mode": "replace",
+        "steps": [
+          "Talk to [[npc:tujen|Tujen]] for the Omniphobia reward if you have not yet",
+          "With all 4 Torn Maps: give them to [[npc:makoru|Makoru]] to open Plunder's Point",
+          "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:arastas|Arastas]]"
         ]
       },
       {
@@ -1400,6 +1486,18 @@
       },
       {
         "act": "act4",
+        "zone": "Kingsmarch",
+        "areaId": "G4_town",
+        "next": "Ngakanu",
+        "visit": 8,
+        "mode": "replace",
+        "steps": [
+          "Sell and upgrade before the final Act 4 boss",
+          "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:ngakanu|Ngakanu]]"
+        ]
+      },
+      {
+        "act": "act4",
         "zone": "Ngakanu",
         "areaId": "G4_11_1a",
         "areaLevel": "51",
@@ -1434,14 +1532,15 @@
       "ascendancy": "Stormweaver",
       "author": "your name",
       "source": "https://mobalytics.gg/poe-2/builds/…",
-      "patch": "0.5.5",
-      "updated": "2026-12-09",
+      "patch": "1.0.0",
+      "updated": "2026-12-10",
       "summary": "One line: what the build is and what it needs from the campaign.",
       "acts": {
         "act1": {
           "summary": "What the build does in Act 1.",
           "notes": [
-            "One action per line."
+            "One action per line. Cast [[gem:frost-bomb|Frost Bomb]] on rares and bosses, then [[gem:ice-nova|Ice Nova]].",
+            "Gem levels by the end of Act 1: Ice Nova 5, Frost Bomb 3."
           ],
           "tree": "Passive path for the act."
         }
@@ -1449,10 +1548,10 @@
       "zones": {
         "The Riverbank": {
           "gems": [
-            "Uncut Skill Gem (Lv 1) → Ice Nova"
+            "Uncut Skill Gem (Lv 1) → [[gem:ice-nova|Ice Nova]]"
           ],
           "notes": [
-            "Kill the Bloated Miller after socketing the gem."
+            "Kill [[boss:the-bloated-miller|The Bloated Miller]] after socketing the gem."
           ]
         }
       },
@@ -1477,8 +1576,9 @@
           "act": "act1",
           "zone": "Clearfell Encampment",
           "minLevel": 6,
+          "maxLevel": 15,
           "title": "Compare cold wands",
-          "detail": "Look for +levels to cold spell skills. Check again on the next visit if there is no upgrade."
+          "detail": "Ask [[npc:renly|Renly]] for wands with +levels to cold spell skills. Check again on the next visit if there is no upgrade."
         }
       ],
       "bosses": [
@@ -1496,10 +1596,19 @@
             {
               "gem": "Ice Nova",
               "supports": [
-                "Cold Attunement"
+                "Cold Attunement",
+                "Ice Bite I"
               ],
               "weaponSet": 1,
               "level": 1
+            },
+            {
+              "gem": "Frost Bomb",
+              "supports": [
+                "Concentrated Area"
+              ],
+              "weaponSet": 1,
+              "level": 6
             }
           ],
           "gear": [
@@ -1525,8 +1634,84 @@
                 "level": 1
               }
             ]
+          },
+          {
+            "zone": "The Grelwood",
+            "actions": [
+              {
+                "source": "Areagne · Uncut Support Gem (Lv 1)",
+                "gem": "Cold Attunement",
+                "kind": "Support",
+                "target": "Ice Nova",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "The Red Vale",
+            "actions": [
+              {
+                "source": "The Rust King · Uncut Skill Gem (Lv 3)",
+                "gem": "Frost Bomb",
+                "kind": "Skill",
+                "level": 3
+              }
+            ]
           }
-        ]
+        ],
+        "drops": {
+          "plans": {
+            "act1": {
+              "Skill": [
+                [
+                  0,
+                  "Ice Nova",
+                  null,
+                  "Upgrade first: main clear"
+                ],
+                [
+                  0,
+                  "Frost Bomb",
+                  null,
+                  "Second upgrade"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Ice Bite I",
+                  "Ice Nova",
+                  "First random support"
+                ],
+                [
+                  1,
+                  "Concentrated Area",
+                  "Frost Bomb",
+                  "Second"
+                ]
+              ]
+            }
+          },
+          "targets": {
+            "act1": [
+              [
+                "Ice Nova",
+                "Cold Attunement",
+                "Ice Bite I"
+              ],
+              [
+                "Frost Bomb",
+                "Concentrated Area"
+              ]
+            ]
+          },
+          "swaps": {
+            "act1": [
+              "Keep Cold Attunement on Ice Nova; Ice Bite I is the next support.",
+              "Compare wands with +cold spell levels at every town visit."
+            ]
+          }
+        }
       }
     }
   ]

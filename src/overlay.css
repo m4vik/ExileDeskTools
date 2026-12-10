@@ -220,7 +220,7 @@ kbd {
 .qp-tol-group button { border: 0; border-radius: 0; padding: 3px 7px; min-height: 0; font-size: 11px; background: var(--ui-surface-2); color: var(--ui-muted); }
 .qp-tol-group button + button { border-left: 1px solid var(--ui-line-strong); }
 .qp-tol-group button.on { background: var(--ui-accent-soft); color: var(--ui-accent-strong); }
-.qp-mod-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+.qp-mod-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .qp-mod-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 5px 8px; border-radius: 5px; background: var(--ui-surface-2); border: 1px solid transparent; font-size: 12px;

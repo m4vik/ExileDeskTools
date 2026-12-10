@@ -28,6 +28,7 @@ export const defaults = Object.freeze({
     rarity: rarity(),
     // one key per kind in the tablet table (frontend/src/data/regex/tablet-kinds.json)
     type: { irradiated: false, ritual: false, delirium: false, breach: false, abyss: false, temple: false, overseer: false, expedition: false },
+    typeMods: true,            // with types picked, list only the mods those types can roll (lib/regex/tabletPool.js)
     uses: 0,                   // 0 = any, else the minimum uses remaining (1..18)
     round10: false,
     wantMode: 'any',

@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {dropIconOf, kindLabels, pickLabels, rewardsAt, tricksAt, type CampaignReward, type CampaignTrick} from '../shared/campaignGuide';
 import {ItemIcon} from './ui/components';
+import './campaignGuide.css';
 import {broadcast, read, subscribe, write} from './native';
 
 export type GuideMode = 'full' | 'speed' | 'off';
@@ -67,6 +68,20 @@ export function RewardChips({items, mode, detailed = false}: {items: CampaignRew
       </span>
     </li>)}
   </ul>;
+}
+
+/**
+ * One zone reward as a single guide line, Exile UI style: its picture (gem, base type, currency, chest) or a
+ * coloured kind tag, then the reward. The task that gives it shows on hover.
+ */
+export function RewardLine({item}: {item: CampaignReward}) {
+  const picture = rewardPicture(item);
+  return <span className="reward-line" data-kind={item.kind} data-pick={item.pick} title={`${item.reward} · ${item.task}${item.note ? ' · ' + item.note : ''}`}>
+    {picture ? <span className="reward-line-icon" aria-hidden="true" data-rarity={rarityOf(item) ?? undefined}>{picture}</span>
+      : <span className="reward-line-tag">{kindLabels[item.kind]}</span>}
+    <b>{item.reward}</b>
+    {item.detour && <small>{item.detour}</small>}
+  </span>;
 }
 
 /** Skips and abuses, marked apart from rewards so they read as "how to move", not "what to get". */

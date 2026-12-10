@@ -67,6 +67,8 @@
 .rx-danger { color:var(--danger); }
 .rx-danger:hover { border-color:#7a4a3c; }
 .regex-mod-picker { margin-top:8px; }
+.regex-mod-find { display:flex; gap:6px; flex-wrap:wrap; }
+.regex-mod-find input { flex:1 1 200px; min-width:0; }
 
 /* Hotkeys tab */
 .rx-keys { display:grid; gap:16px; }

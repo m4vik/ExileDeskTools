@@ -13,6 +13,13 @@
 .drop-rank{min-width:12px}
 .drop-plan small{font-size:12px}
 .skill-board .hudtop{flex-wrap:wrap}
+.skill-progress{grid-column:1/-1;border-bottom:1px solid #494438;padding-bottom:6px;min-width:0}
+.skill-progress-controls{display:flex;align-items:center;gap:8px;margin-top:4px}
+.skill-progress-controls input[type="range"]{flex:1;min-width:0;accent-color:#dbbf93;padding:0}
+.skill-progress-controls button,.skill-progress .hudtop button{font-size:11px;padding:2px 6px}
+.skill-progress-controls small{color:#ccc5b8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.skill-link-changes{margin-top:8px}
+.skill-link-changes>b{color:#efcd93;font-size:11px}
 
 .gear-strip{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #494438;margin-top:5px;padding-top:7px;color:#dedbce;font-size:12px}.gear-strip b{display:block;color:#efcd93;margin-bottom:2px}
 /* Campaign gem row (CampaignGemRow): picture + name chips; the gems to take now are highlighted. */

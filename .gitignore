@@ -26,5 +26,6 @@ src-tauri/target-gnu/
 
 # Release files built by scripts/release-manifest.mjs (upload them, never commit)
 /release/
+/.exile-local/
 *.key
 *.key.dpapi

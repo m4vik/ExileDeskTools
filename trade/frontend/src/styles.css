@@ -1204,12 +1204,14 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 .rx-result details.adv { margin: 0; }
 .rx-options { display: flex; gap: 8px 20px; align-items: center; flex-wrap: wrap; padding-top: 4px; }
 .rx-options .field { margin: 0; flex: 1 1 240px; }
-.rx-body { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.rx-body { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 980px) { .rx-body { grid-template-columns: 1fr; } }
 .rx-side { padding: 6px 16px 14px; }
 .rx-section { padding: 10px 0 12px; }
 .rx-section + .rx-section { border-top: 1px solid var(--line); }
 .rx-section .settings-sub { margin: 0 0 8px; }
+.rx-type-mods { padding-top: 10px; }
+.rx-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
 .rx-side details.adv { margin: 0; padding-top: 10px; }
 .rx-side details.adv summary { margin-bottom: 6px; }
 .rx-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
@@ -1217,17 +1219,31 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 .rx-num input { font-variant-numeric: tabular-nums; }
 .rx-toggles { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 2px 0; }
 .rx-toggles.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-.rx-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; }
-.rx-picker { display: grid; gap: 8px; padding: 12px 14px 14px; }
+/* A wrapping row, not an auto-fit grid: the full-width BIS box used to keep every auto-fit track
+   alive, so on a wide window Include / Exclude stayed ~260px each beside a band of empty columns. */
+.rx-pickers { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; min-width: 0; }
+.rx-picker { display: grid; gap: 8px; padding: 12px 14px 14px; flex: 1 1 300px; min-width: 0; }
+.rx-bis { flex-basis: 100%; }
+.rx-bis .rx-list { min-height: 0; max-height: 220px; }
 .rx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
 .rx-head .settings-sub { margin: 0; }
-.rx-list { max-height: calc(100vh - 330px); min-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.rx-list { max-height: max(320px, calc(100vh - 330px)); min-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
 .rx-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--line); user-select: none; }
 .rx-row:last-child { border-bottom: 0; }
 .rx-row:hover { background: var(--panel-hi); }
-.rx-row:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--gold-dim); }
+.rx-mod-action { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.rx-mod-action:focus-visible { outline: 1px solid var(--gold-dim); outline-offset: 3px; border-radius: 2px; }
 .rx-row.on { background: rgba(var(--accent-rgb),.14); box-shadow: inset 2px 0 0 var(--gold); }
 .rx-row .rx-text { flex: 1; min-width: 0; }
+.rx-row[data-tone="top"] .rx-text { color: var(--gold-2); font-weight: 650; }
+.rx-row[data-tone="good"] .rx-text { color: var(--gain); }
+.rx-row[data-tone="bad"] .rx-text { color: var(--loss); }
+.rx-empty { margin: 14px; color: var(--muted); font-size: 13px; }
+.rx-star { flex: 0 0 auto; display: grid; place-items: center; width: 25px; height: 25px; padding: 0;
+  border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--muted);
+  font-size: 17px; line-height: 1; cursor: pointer; }
+.rx-star:hover, .rx-star[aria-pressed="true"] { color: var(--gold-2); border-color: var(--line-hover); }
+.rx-star:focus-visible { outline: 1px solid var(--gold-dim); outline-offset: 1px; }
 .rx-min { width: 58px; font-size: 12.5px; padding: 3px 6px; background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); font-variant-numeric: tabular-nums; }
 .rx-min::placeholder { color: var(--muted); }
 
@@ -1416,8 +1432,8 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 
 /* Trading → Regex in ExileDesk's Atlas look: picture tiles for the item kind and tablet type, and
    mod lists split by side (Prefixes / Suffixes) and grouped by theme (components/ModPicker.jsx). */
-.rx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-.rx-tiles.small { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.rx-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.rx-tiles.small { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; }
 .rx-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; text-align: left;
   padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink);
   font: inherit; cursor: pointer; transition: border-color .15s var(--ease), background .15s var(--ease); }
@@ -1438,10 +1454,10 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
   padding: 5px 10px; font-size: 10.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
   background: var(--bg-2); border-bottom: 1px solid var(--line); }
 .rx-group-n { font-variant-numeric: tabular-nums; letter-spacing: 0; }
-.rx-affix { flex: 0 0 auto; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px;
-  font-size: 10.5px; font-weight: 700; border: 1px solid var(--line-strong); color: var(--muted); }
-.rx-affix.pre { color: var(--live); border-color: rgba(var(--live-rgb),.45); }
-.rx-affix.suf { color: var(--digest); border-color: rgba(var(--digest-rgb),.45); }
+.rx-affix { flex: 0 0 auto; max-width: 7em; padding: 2px 4px; text-align: center; border-radius: 4px;
+  font-size: 9px; font-weight: 650; border: 1px solid var(--line-strong); color: var(--muted); }
+.rx-affix[data-side="Prefix"] { color: var(--live); border-color: rgba(var(--live-rgb),.45); }
+.rx-affix[data-side="Suffix"] { color: var(--digest); border-color: rgba(var(--digest-rgb),.45); }
 
 /* Top tabs carry a game icon (Exile Desk's sidebar look). */
 .tabs .tab-icon { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -3px; opacity: .85; }
@@ -1493,3 +1509,4 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 1
 .win-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb),.6); outline-offset: -2px; }
 .win-btn.close:hover { background: rgba(var(--loss-rgb),.85); color: var(--ink-on-gold); }
 .win-btn.close:active { background: rgba(var(--loss-rgb),.7); }
+

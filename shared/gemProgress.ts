@@ -57,6 +57,11 @@ export function linksAt(actions: Map<number, GemAction[]>, index: number, level?
     if (i > index) break;
     for (const a of list) {
       if (!actionReadiness(a, level).ready) continue;
+      if (a.remove) {
+        if (a.target) links.get(a.target)?.delete(a.gem);
+        else links.delete(a.gem);
+        continue;
+      }
       // A support with `replace` swaps out another support in the same skill; a skill with `replace` drops that skill.
       if (a.replace && a.target && (a.kind === 'Support' || !a.kind)) links.get(a.target)?.delete(a.replace);
       else if (a.replace) links.delete(a.replace);

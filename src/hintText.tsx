@@ -1,14 +1,15 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {parseHintText, slugLabel} from '../shared/guide/tokens';
 import type {EntityCatalog, GuideEntity} from '../shared/guide/schema';
-import type {PreviewModifier} from './guideStore';
+import {useGuideData, type PreviewModifier} from './guideStore';
+import {campaignHintTagger} from '../shared/guide/campaignHintTags';
 import {CurrencyIcon} from './currencyArt';
 import {ChestGlyph} from './campaignRewardHint';
 import {UiIcon} from './ui/icons';
-import gemArt from './gemArt.json';
+import {GemArt} from './gemChip';
 import './hintText.css';
 
-const KIND_LABEL: Record<string, string> = {item: 'Item', obj: 'Object', boss: 'Boss', npc: 'NPC', area: 'Area', gem: 'Gem', reward: 'Reward'};
+const KIND_LABEL: Record<string, string> = {item: 'Item', obj: 'Object', boss: 'Boss', npc: 'NPC', area: 'Area', gem: 'Gem', reward: 'Reward', tip: 'Hint', optional: 'Optional', skip: 'Skip'};
 
 /** Hint text with highlighted entities. Tooltips come from one shared `HintTooltipLayer`, not per word. */
 export function HintText({text, className, campaign = false}: {text: string; className?: string; campaign?: boolean}) {
@@ -32,15 +33,25 @@ export function HintText({text, className, campaign = false}: {text: string; cla
   </span>;
 }
 
+/**
+ * The campaign tagger every surface shares (Campaign page, info bars, HUD, mini guide): plain names of bosses,
+ * NPCs, items and gems become entity tokens, so `<HintText campaign>` draws them with the same art and colours.
+ * Call it once per component and pass the function down; it loads the guide catalog once.
+ */
+export function useCampaignTagger(): (text: string) => string {
+  const data = useGuideData();
+  const entities = data?.entities;
+  return useMemo(() => campaignHintTagger(entities ?? {}), [entities]);
+}
+
 /** Gems, items and rewards read as chips (picture + name) so they stand out in a step without hovering. */
 const CHIP_KINDS = new Set(['gem', 'item', 'reward']);
 
 /** Gem art first, then the item catalog by name. Rewards and quest items often have none: CSS hides the empty box. */
 function EntityArt({kind, name, campaign}: {kind: string; name: string; campaign: boolean}) {
-  const art = gemArt as Record<string, string>;
-  if (kind === 'gem' && name in art) return <img className="ht-art" alt="" width="16" height="16" src={art[name]}/>;
   const uncut = kind === 'gem' ? UNCUT.exec(name)?.[1] : undefined;
   if (uncut) return <UncutGemArt kind={uncut}/>;
+  if (kind === 'gem') return <GemArt name={name} size={16} className="ht-art"/>;
   if (kind === 'obj') return CONTAINER.test(name) ? <ChestGlyph size={16}/> : <UiIcon name="pin" size={16}/>;
   if (campaign && kind === 'item') return <span className="ht-item-art">
     <CurrencyIcon id={name} size={16} className="ht-art"/>
@@ -110,7 +121,8 @@ export function HintTooltipLayer({entities, modifier, children}: {entities: Enti
     if (!node) return;
     let frame = 0;
     const update = (event: MouseEvent) => {
-      const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-entity]') ?? null;
+      // Entity words (`data-entity`) and checklist lines (`data-tip`, zoneTasks.tsx) share the one card.
+      const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-entity],[data-tip]') ?? null;
       const preview = held(event, modifier);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -119,11 +131,13 @@ export function HintTooltipLayer({entities, modifier, children}: {entities: Enti
           setOpen(prev => prev ? null : prev);
           return;
         }
-        const id = target.dataset.entity!;
+        const tip = target.dataset.entity ? null : target.dataset.tip ?? null;
+        const id = tip !== null ? 'tip:' + (target.dataset.tipTitle ?? '') + ':' + tip : target.dataset.entity!;
         current.current = target;
         setOpen(prev => prev && prev.entity.id === id && prev.preview === preview
           ? prev
-          : {entity: entities[id] ?? fallbackEntity(id), anchor: target.getBoundingClientRect(), preview});
+          : {entity: tip !== null ? {id, kind: target.dataset.tipKind ?? 'tip', name: target.dataset.tipTitle ?? '', summary: tip, verified: true} : entities[id] ?? fallbackEntity(id),
+            anchor: target.getBoundingClientRect(), preview});
       });
     };
     const leave = () => {cancelAnimationFrame(frame); current.current = null; setOpen(null);};

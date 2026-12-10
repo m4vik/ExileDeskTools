@@ -4,6 +4,8 @@ import {campaignGemHighlights, gemActionTitle, gemsMissingArt} from '../shared/g
 import {starterGemPlan} from '../shared/guide/starterGemPlans.ts';
 import {actOneRoute} from '../src/actOneRoute.ts';
 import art from '../src/gemArt.json' with {type: 'json'};
+import {gemIconSlot} from '../src/gemIcons.ts';
+import ruetoo from '../docs/templates/ruetoo-tactician-mobalytics-campaign.json' with {type: 'json'};
 
 const steps = actOneRoute;
 const plan = starterGemPlan('ice-nova-stormweaver')!;
@@ -52,4 +54,15 @@ test('tooltip text names the gem, its link, its level and its source', () => {
 
 test('gems without icon art are reported, gems with art are not', () => {
   assert.deepEqual(gemsMissingArt(['Spark', 'Glacial Cascade', 'Spark'], art), ['Glacial Cascade']);
+});
+
+test('all Ruetoo loadout gems and supports resolve to the offline atlas', () => {
+  for (const loadout of ruetoo.builds[0].loadouts) {
+    for (const skill of loadout.skills) {
+      for (const name of [skill.gem, ...skill.supports]) assert.notEqual(gemIconSlot(name), undefined, name);
+    }
+  }
+  assert.equal(gemIconSlot('  Bidding I Support '), gemIconSlot('Bidding I'));
+  assert.notEqual(gemIconSlot('Galvanic Rounds'), gemIconSlot('Shockburst Shards'));
+  assert.equal(gemIconSlot('Imaginary Skill Gem'), undefined);
 });

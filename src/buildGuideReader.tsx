@@ -53,7 +53,7 @@ function Progression({build}: {build: BuildGuide}) {
     </div>)}</dl>}</Fold>}
     {points.length > 0 && <Fold title={`Gem progression (${points.length} route points)`}>{() => <dl className="zone-notes">{points.map((point, i) => <div key={i}>
       <dt>{displayZone(point.zone)}{point.step && <small> · {point.step}</small>}</dt>
-      {point.actions.map((action, j) => <dd key={j}><b>{action.gem}</b>{action.target && ` → ${action.target}`}
+      {point.actions.map((action, j) => <dd key={j}><b>{action.remove ? 'Remove ' : action.from ? 'Move ' : ''}{action.gem}</b>{action.target && (action.remove ? ` from ${action.target}` : ` → ${action.target}`)}
         <small>{[action.source, action.kind, action.level != null && `Gem Lv ${action.level}`, levelRange(action), action.from && `from ${action.from}`, action.replace && `replaces ${action.replace}`].filter(Boolean).join(' · ')}</small></dd>)}
     </div>)}</dl>}</Fold>}
     {!!build.gemsByLevel?.length && <Fold title="Gems by level">{() => <dl className="zone-notes">{build.gemsByLevel?.map((entry, i) => <div key={i}>

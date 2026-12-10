@@ -135,7 +135,7 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
   const itemPicker = <div className="short-items" role="group" aria-label="Item">
     <button type="button" className={'btn small' + (item === '' ? ' primary' : '')} aria-pressed={item === ''} onClick={() => set({item: ''})}>All</button>
     {items.map(name => <button key={name} type="button" className={'btn small' + (item === name ? ' primary' : '')} aria-pressed={item === name}
-      onClick={() => set({item: name})} title={name}>{mark(name, 16)}{!icon || !compact ? <span className="short-item-name">{name}</span> : null}</button>)}
+      onClick={() => set({item: name})} title={name}>{mark(name, 16)}{!icon || !compact || item === name ? <span className="short-item-name">{name}</span> : null}</button>)}
     {!items.length && <span className="muted">Read an item against Exalted, Chaos or Divine.</span>}
   </div>;
 
@@ -146,16 +146,16 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
     return <Fragment key={key}>
       <tr className="route" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : key)}>
         <td className="loop-cell"><span className="loop">
-          {route.assets.map((name, index) => <Fragment key={index}>
+          {route.assets.map((name, index) => <span key={index} className="short-hop-pair">
             {index > 0 && <span className="hop" title={`Pay ${route.quotes[index - 1].pay}, get ${route.quotes[index - 1].receive}`}>
               <i className="k live"/>{hop(route.quotes[index - 1].pay, route.quotes[index - 1].receive)}</span>}
             <span className="node">{label(name, 18)}</span>
-          </Fragment>)}
+          </span>)}
         </span></td>
         <td className="num">{amount(route.plan.spent, route.start, 15)}</td>
-        <td className="num"><span className={gain > 0 ? 'gain' : 'loss'}>{signed(gain)} {label(route.start)}</span>
-          {route.net === null && <small className="muted short-note short-block" title={route.goldKnown ? 'Set the gold value to subtract gold' : 'A gold fee is unknown'}> before gold</small>}
+        <td className="num"><span className={gain > 0 ? 'gain' : gain < 0 ? 'loss' : 'muted'}>{gain === 0 ? '±0' : signed(gain)} {label(route.start)}</span>
           {!compact && <span className="muted short-pct">{signed(route.plan.roi, 1)}%</span>}
+          {route.net === null && <small className="muted short-note short-block" title={route.goldKnown ? 'Set the gold value to subtract gold' : 'A gold fee is unknown'}> before gold</small>}
         </td>
         {!compact && <td className="num">{route.gainEx === null ? <span className="muted">–</span> : <>{signed(route.gainEx)} {label('Exalted Orb')}</>}</td>}
         <td className="num">{route.goldKnown ? format(route.plan.gold) : <span className="muted" title="A gold fee is unknown">?</span>}</td>
@@ -188,6 +188,65 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
     </Fragment>;
   };
 
+  // In-game panel: one card per loop. The chain reads left to right, the profit is the headline, and the
+  // steps open underneath in the order they are placed, with what goes in I have and I want.
+  const freshness = (route: ShortRoute) => {
+    const read = now - oldest(route);
+    const left = Math.max(0, 180_000 - read);
+    const state = read > 90_000 ? 'old' : 'ok';
+    return <span className={'short-age short-age-' + state} title="The oldest rate in this loop. Rates expire three minutes after they are read.">
+      <i aria-hidden="true"/>read {age(oldest(route), now)} ago · {left > 0 ? `expires in ${age(now - left, now)}` : 'expired'}
+    </span>;
+  };
+  const routeCard = (route: ShortRoute) => {
+    const key = route.assets.join('>');
+    const expanded = open === key;
+    const gain = route.gain;
+    const tone = gain > 0 ? 'gain' : gain < 0 ? 'loss' : 'muted';
+    return <li key={key} className={'short-card' + (expanded ? ' short-card-open' : '')}>
+      <button type="button" className="short-card-head" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : key)}
+        title={expanded ? 'Hide the steps' : 'Show what to put in I have and I want for each step'}>
+        <span className="short-chain">
+          {route.assets.map((name, index) => <Fragment key={index}>
+            {index > 0 && <span className="short-link" title={`Pay ${route.quotes[index - 1].pay}, get ${route.quotes[index - 1].receive}`}>
+              <small>{hop(route.quotes[index - 1].pay, route.quotes[index - 1].receive)}</small><span aria-hidden="true">→</span></span>}
+            <span className="short-node">{label(name, 18)}</span>
+          </Fragment>)}
+        </span>
+        <span className="short-card-profit">
+          <b className={tone}>{gain === 0 ? '±0' : signed(gain)} {label(route.start)}</b>
+          <small className={tone}>{signed(route.plan.roi, 1)}%{route.gainEx !== null && route.start !== 'Exalted Orb' ? ` · ${signed(route.gainEx, 0)} Ex` : ''}</small>
+        </span>
+        <span className="short-card-meta">
+          <span>Needs {amount(route.plan.spent, route.start, 14)}</span>
+          <span>{route.goldKnown ? `${format(route.plan.gold)} gold` : <span title="A gold fee is unknown">gold ?</span>}</span>
+          {route.net === null && <span className="muted" title={route.goldKnown ? 'Set the gold value to subtract gold' : 'A gold fee is unknown'}>before gold</span>}
+          {freshness(route)}
+          <span className="short-card-caret" aria-hidden="true">{expanded ? '▴' : '▾'}</span>
+        </span>
+      </button>
+      {expanded && <ol className="short-steps">
+        {route.plan.steps.map((step, index) => {
+          const level = route.quotes[index];
+          return <li key={index}>
+            <span className="short-step-num">{index + 1}</span>
+            <span className="short-step-what">
+              <span><small>I have</small> {amount(step.paid, step.from, 15)}</span>
+              <span aria-hidden="true" className="muted">→</span>
+              <span><small>I want</small> {amount(step.received, step.to, 15)}</span>
+              {step.remaining > 0 && <small className="muted short-step-left">{format(step.remaining)} {short(step.from)} {index ? 'left over' : 'kept'}</small>}
+            </span>
+            <span className="short-step-lot" title="What one lot pays and gets · gold for this order">
+              {level.pay} : {level.receive}<small>{route.goldKnown ? `${format(step.gold)} g` : '? g'}</small>
+            </span>
+          </li>;
+        })}
+        <li className="short-steps-end muted">Ends with <b>{format(route.plan.returned)}</b> {label(route.start)} from {format(route.plan.spent)}. Check each ratio in game before placing.</li>
+      </ol>}
+    </li>;
+  };
+  const cards = (list: ShortRoute[]) => <ul className="short-cards">{list.map(routeCard)}</ul>;
+
   const table = (list: ShortRoute[]) => <table className="short-table">
     <thead><tr>
       <th>Loop</th>
@@ -216,10 +275,11 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
     </p>}
     {!status && <div className="loops-head"><span>{winners.length ? `${winners.length} profitable ${winners.length === 1 ? 'loop' : 'loops'}` : 'No profitable loop right now'}</span>
       <span className="muted">{fresh.length} fresh {fresh.length === 1 ? 'rate' : 'rates'}{values['Divine Orb'] ? ` · 1 Div ≈ ${format(values['Divine Orb'], 0)} Ex` : ''}</span></div>}
-    {shown.length > 0 && table(shown)}
+    {shown.length > 0 && (compact ? cards(shown) : table(shown))}
+    {compact && sorted.length > shown.length && <p className="hint short-more">+{sorted.length - shown.length} more {losing ? '' : 'profitable '}{sorted.length - shown.length === 1 ? 'loop' : 'loops'} on the Vaal Street page.</p>}
     {!status && !winners.length && nearest.length > 0 && <>
-      <p className="hint">Closest loops, all losing at these rates:</p>
-      {table(nearest)}
+      <p className="hint">Closest {nearest.length === 1 ? 'loop, losing' : 'loops, all losing'} at these rates:</p>
+      {compact ? cards(nearest) : table(nearest)}
     </>}
     {!status && routes.length > winners.length && winners.length > 0 && !compact && <label className="short-check">
       <input type="checkbox" checked={losing} onChange={event => setLosing(event.target.checked)}/> Show losing loops too</label>}
@@ -229,11 +289,14 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
   if (compact) {
     return <section className={`short-exchange short-${variant} short-exchange-compact`} aria-label="Short Arbitrage">
       {scanList}
-      {holdingsFields}
-      <div className="short-line">{startPicker}<button type="button" className={'btn small' + (settings.legs === 4 ? ' primary' : '')}
-        aria-pressed={settings.legs === 4} onClick={() => set({legs: settings.legs === 4 ? 3 : 4})}
-        title="Allow a fourth order, e.g. buy Divine with Exalted before buying the item">4 steps</button></div>
-      {itemPicker}
+      <div className="short-controls">
+        <span className="short-cap">Use</span>{holdingsFields}
+        <span className="short-cap">Start</span>
+        <div className="short-line">{startPicker}<button type="button" className={'btn small' + (settings.legs === 4 ? ' primary' : '')}
+          aria-pressed={settings.legs === 4} onClick={() => set({legs: settings.legs === 4 ? 3 : 4})}
+          title="Allow a fourth order, e.g. buy Divine with Exalted before buying the item">Up to 4 orders</button></div>
+        <span className="short-cap">Item</span>{itemPicker}
+      </div>
       {results}
     </section>;
   }

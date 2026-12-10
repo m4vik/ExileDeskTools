@@ -52,14 +52,15 @@
       "ascendancy": "Stormweaver",
       "author": "your name",
       "source": "https://mobalytics.gg/poe-2/builds/…",
-      "patch": "0.5.5",
-      "updated": "2026-12-09",
+      "patch": "1.0.0",
+      "updated": "2026-12-10",
       "summary": "One line: what the build is and what it needs from the campaign.",
       "acts": {
         "act1": {
           "summary": "What the build does in Act 1.",
           "notes": [
-            "One action per line."
+            "One action per line. Cast [[gem:frost-bomb|Frost Bomb]] on rares and bosses, then [[gem:ice-nova|Ice Nova]].",
+            "Gem levels by the end of Act 1: Ice Nova 5, Frost Bomb 3."
           ],
           "tree": "Passive path for the act."
         }
@@ -67,10 +68,10 @@
       "zones": {
         "The Riverbank": {
           "gems": [
-            "Uncut Skill Gem (Lv 1) → Ice Nova"
+            "Uncut Skill Gem (Lv 1) → [[gem:ice-nova|Ice Nova]]"
           ],
           "notes": [
-            "Kill the Bloated Miller after socketing the gem."
+            "Kill [[boss:the-bloated-miller|The Bloated Miller]] after socketing the gem."
           ]
         }
       },
@@ -95,8 +96,9 @@
           "act": "act1",
           "zone": "Clearfell Encampment",
           "minLevel": 6,
+          "maxLevel": 15,
           "title": "Compare cold wands",
-          "detail": "Look for +levels to cold spell skills. Check again on the next visit if there is no upgrade."
+          "detail": "Ask [[npc:renly|Renly]] for wands with +levels to cold spell skills. Check again on the next visit if there is no upgrade."
         }
       ],
       "bosses": [
@@ -114,10 +116,19 @@
             {
               "gem": "Ice Nova",
               "supports": [
-                "Cold Attunement"
+                "Cold Attunement",
+                "Ice Bite I"
               ],
               "weaponSet": 1,
               "level": 1
+            },
+            {
+              "gem": "Frost Bomb",
+              "supports": [
+                "Concentrated Area"
+              ],
+              "weaponSet": 1,
+              "level": 6
             }
           ],
           "gear": [
@@ -143,8 +154,84 @@
                 "level": 1
               }
             ]
+          },
+          {
+            "zone": "The Grelwood",
+            "actions": [
+              {
+                "source": "Areagne · Uncut Support Gem (Lv 1)",
+                "gem": "Cold Attunement",
+                "kind": "Support",
+                "target": "Ice Nova",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "The Red Vale",
+            "actions": [
+              {
+                "source": "The Rust King · Uncut Skill Gem (Lv 3)",
+                "gem": "Frost Bomb",
+                "kind": "Skill",
+                "level": 3
+              }
+            ]
           }
-        ]
+        ],
+        "drops": {
+          "plans": {
+            "act1": {
+              "Skill": [
+                [
+                  0,
+                  "Ice Nova",
+                  null,
+                  "Upgrade first: main clear"
+                ],
+                [
+                  0,
+                  "Frost Bomb",
+                  null,
+                  "Second upgrade"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Ice Bite I",
+                  "Ice Nova",
+                  "First random support"
+                ],
+                [
+                  1,
+                  "Concentrated Area",
+                  "Frost Bomb",
+                  "Second"
+                ]
+              ]
+            }
+          },
+          "targets": {
+            "act1": [
+              [
+                "Ice Nova",
+                "Cold Attunement",
+                "Ice Bite I"
+              ],
+              [
+                "Frost Bomb",
+                "Concentrated Area"
+              ]
+            ]
+          },
+          "swaps": {
+            "act1": [
+              "Keep Cold Attunement on Ice Nova; Ice Bite I is the next support.",
+              "Compare wands with +cold spell levels at every town visit."
+            ]
+          }
+        }
       }
     }
   ]

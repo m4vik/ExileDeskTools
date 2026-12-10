@@ -1,0 +1,61 @@
+/* Zone guide lines (guideSteps.tsx): game icon · readable step · reward tags. Colours follow domistae's guide
+   on a dark frame: bosses red, NPCs gold, places blue, items bright. Two lines at most per step. */
+.gs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; grid-auto-rows: max-content; }
+.gs-row { min-width: 0; }
+.gs { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 6px; align-items: start; font-size: 13px; line-height: 19px; color: var(--ui-text, #ddd); }
+.gs-icon { width: 20px; height: 19px; display: grid; place-items: center; }
+.gs-icon img { max-width: 20px; max-height: 18px; object-fit: contain; }
+.gs-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ui-accent, #d8b45a); }
+.gs-text { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gs-ent { font-weight: 700; }
+.gs-boss { color: #ff7a6b; }
+.gs-npc { color: #f0c05a; }
+.gs-area { color: #8cc8ff; }
+.gs-item, .gs-obj { color: #f3ead6; }
+.gs-ent[data-entity] { cursor: help; }
+.gs-opt { margin-right: 5px; padding: 0 4px; border: 1px solid var(--ui-line-strong, #444); border-radius: 3px; color: var(--ui-muted, #aaa); font: 600 10px/14px var(--ui-font, sans-serif); font-style: normal; text-transform: uppercase; letter-spacing: .04em; vertical-align: 1px; }
+.gs[data-optional] .gs-icon img { opacity: .75; }
+.gs-dir { white-space: nowrap; }
+.gs-dir img { width: 12px; height: 12px; margin: 0 2px -1px 0; opacity: .9; }
+.gs-reward { display: inline-flex; align-items: center; gap: 3px; margin-left: 5px; padding: 0 5px; border-radius: 3px; font: 700 11px/16px var(--ui-font, sans-serif); vertical-align: 1px; white-space: nowrap; }
+.gs-reward img { width: 15px; height: 15px; object-fit: contain; }
+.gs-reward .gs-ent { font-weight: 700; color: inherit; }
+.gs-reward[data-kind='gem'] { border: 1px solid #3c8f86; color: #7fd8cc; }
+.gs-reward[data-kind='perm'] { background: #5a2a20; color: #ffd9c9; }
+.gs-reward[data-kind='loot'] { border: 1px solid var(--ui-line-strong, #555); color: var(--ui-text, #ddd); }
+
+/* Tips and warnings (second column): quieter, still readable. */
+.gs-tip { color: var(--ui-text, #ddd); }
+.gs-tip-mark { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #6f8fb3; color: #9cc0e8; font: italic 700 10px/12px Georgia, serif; text-align: center; margin-top: 2px; }
+.gs-tip[data-warning] .gs-tip-mark { border-color: #d9734f; color: #ff9a76; font-style: normal; }
+.gs-skip .gs-icon img { max-height: 16px; }
+.gs-skip b { color: #d9c4ff; }
+
+/* Visual cue: domistae's green band. */
+.gs-cue { display: grid; gap: 1px; padding: 4px 8px; border-left: 3px solid #4f9a5a; border-radius: 3px; background: rgba(79, 154, 90, .14); font-size: 12.5px; line-height: 17px; color: var(--ui-text, #ddd); }
+.gs-cue small { font: 700 9.5px/12px var(--ui-font, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #8fd19a; }
+.gs-cue b { color: #c8f0cf; }
+.gs-cue .gs-text { -webkit-line-clamp: 3; }
+
+/* Info bar: a size up, read from a distance. */
+.helper-band .gs { font-size: 14px; line-height: 20px; grid-template-columns: 22px minmax(0, 1fr); }
+.helper-band .gs-icon { width: 22px; height: 20px; }
+.helper-band .gs-icon img { max-width: 22px; max-height: 20px; }
+.helper-band .gs-tip, .helper-band .gs-skip { font-size: 13px; line-height: 18px; }
+@media (max-height: 210px) {
+  .helper-band .gs { font-size: 13px; line-height: 18px; }
+  .helper-band .gs-text { -webkit-line-clamp: 1; }
+  .helper-band .gs-cue .gs-text { -webkit-line-clamp: 2; }
+}
+/* Mini guide (306 px). */
+.mini-guide .gs { font-size: 12.5px; line-height: 18px; }
+.mini-guide .gs-cue { margin-top: 4px; }
+/* Info bar: steps fill the card top to bottom, then continue in a second column, so a short bar keeps them all.
+   FitList counts an extra column as overflow, so it never runs off the card. */
+.helper-band .hb-col-now > .fit-list.gs-list { display: block; columns: 320px; column-fill: auto; column-gap: 18px; }
+.helper-band .hb-col-now > .fit-list.gs-list > li { break-inside: avoid; margin-bottom: 3px; }
+/* "→ gem" after a gem reward: what the active build cuts it into (gem colour, picture, name). */
+.gs-cut { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; white-space: nowrap; vertical-align: -2px; color: #7fd8cc; font-weight: 700; cursor: help; }
+.gs-cut i { font-style: normal; color: #7fd8cc; margin-right: 1px; }
+.gs-cut img { width: 16px; height: 16px; }
+.gs-cut small { color: var(--ui-muted, #aaa); font-weight: 400; font-size: 11px; margin-left: 2px; }
