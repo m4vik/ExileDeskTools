@@ -70,11 +70,11 @@ Space is never used: the game rolls on it.
 
 ## Short Arbitrage
 
-Open **Short** in the in-game Vaal Street panel. Turn on **Auto capture**, then hold Alt over Market Ratio on each pair you want to compare. **Alt+R** can also save a pair. Switch **I have** and **I want** to read the reverse direction from Available Trades. For an essence flip, capture the ways to buy and sell it and the exchange back to your starting currency. Choose the essence in **Item** to see directions still needed.
+Open **Short** in the in-game Vaal Street panel. Turn on **Auto capture**, then hold Alt over Market Ratio on each pair you want to compare. **Alt+R** can also save a pair. One read saves both directions of the pair: Available Trades for the way the fields are set, Competing Trades for the reverse. You do not need to swap **I have** and **I want**. For an essence flip, capture the ways to buy and sell it and the exchange back to your starting currency. Choose the essence in **Item** to see directions still needed.
 
 The same captures appear on the **Vaal Street** page and under **Trade → Stash → Arbitrage → Short**, laid out like Market routes. Enter how much Exalted, Chaos and Divine you can use and a gold budget. Optionally enter what gold is worth to you, in gold per Exalted, to count profit after gold.
 
-A typical scan: read the six currency rates (Ex ↔ C, Ex ↔ Div, C ↔ Div), then the chosen item against each currency, for example Omen of Light. The rate list on the left shows which directions are fresh (green), older than three minutes (amber) or not read yet (grey).
+A typical scan takes six reads: the three currency pairs (Ex ↔ C, Ex ↔ Div, C ↔ Div), then the chosen item against each currency, for example Omen of Light. The rate list on the left shows which directions are fresh (green), older than three minutes (amber) or not read yet (grey).
 
 Short tries every start currency, or only the one you pick, and loops of up to three or four orders through at most one item, for example Divine → Omen of Light → Chaos → Divine, or Exalted → Divine → Omen → Chaos → Exalted. Each order uses one read price level in whole lots. Loops are ranked by profit valued in Exalted at the rates you read. The table also shows gold and profit per 1000 gold. Open a loop to see what to put in **I have** and **I want** for each step and what is left over. Rates expire three minutes after they are read. Check every ratio again before you place the order.
 

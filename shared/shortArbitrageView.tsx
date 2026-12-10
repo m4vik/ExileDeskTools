@@ -87,8 +87,11 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
   });
   const shown = sorted.slice(0, compact ? 3 : 25);
   const nearest = !winners.length ? routes.slice(0, compact ? 1 : 3) : [];
-  const missingBase = directions.slice(0, 6).filter(direction => !direction.fresh).length;
-  const missingItem = item ? directions.slice(6).filter(direction => !direction.fresh).length : 0;
+  // One read covers a pair both ways (Available and Competing Trades), so the to-do counts pairs.
+  const missingPairs = (list: typeof directions) => new Set(list.filter(direction => !direction.fresh)
+    .map(direction => [direction.from, direction.to].sort().join(' + '))).size;
+  const missingBase = missingPairs(directions.slice(0, 6));
+  const missingItem = item ? missingPairs(directions.slice(6)) : 0;
   const oldest = (route: ShortRoute) => Math.min(...route.ages);
   const header = (key: Sort, label: string, title: string) => <th className={'num sortable' + (sort === key ? ' sorted' : '')} title={title}
     onClick={() => setSort(key)}>{label}{sort === key ? ' ▾' : ''}</th>;
@@ -98,7 +101,7 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
       const level = book?.levels[0];
       const state = ok ? 'ok' : book ? 'old' : 'missing';
       const title = book ? `${from} → ${to}: read ${age(book.at, now)} ago${level ? ` · pay ${level.pay}, get ${level.receive} · stock ${level.stock}` : ' · no exact lot'}${ok ? '' : ' · scan again'}`
-        : `${from} → ${to}: not read yet. In game: I have ${from}, I want ${to}, hold Alt over Market Ratio.`;
+        : `${from} → ${to}: not read yet. Put ${from} and ${to} in the exchange (either way round) and hold Alt over Market Ratio: one read gives both directions.`;
       return <Fragment key={from + '>' + to}>
         {index === 6 && <span className="short-scan-split" aria-hidden="true"/>}
         <span className={'short-dir short-dir-' + state} title={title}>
@@ -199,7 +202,7 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
   </table>;
 
   const status = !league ? 'Choose a league first.'
-    : !local.length ? 'Nothing read yet. Open the exchange in game, turn on Auto capture and hold Alt over Market Ratio for each pair below.'
+    : !local.length ? 'Nothing read yet. Open the exchange in game, turn on Auto capture and hold Alt over Market Ratio once for each pair below. One read gives both directions.'
       : !fresh.length ? 'Every rate is older than three minutes. Read the pairs again.'
         : !budgetReady ? 'Enter whole amounts of the currency you hold and a gold budget.'
           : null;
@@ -207,9 +210,9 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
   const results = <>
     {status && <p className="notice">{status}</p>}
     {!status && (missingBase > 0 || missingItem > 0) && <p className="hint short-todo">
-      {missingBase > 0 && <>Read {missingBase} more currency {missingBase === 1 ? 'rate' : 'rates'} for conversions. </>}
-      {missingItem > 0 && <>{missingItem} {missingItem === 1 ? 'direction' : 'directions'} of {item} not read yet. </>}
-      Hover a grey pair to see which items to set in the exchange.
+      {missingBase > 0 && <>Read {missingBase} more currency {missingBase === 1 ? 'pair' : 'pairs'} for conversions. </>}
+      {missingItem > 0 && <>Read {item} against {missingItem} more {missingItem === 1 ? 'currency' : 'currencies'}. </>}
+      One read covers both directions; hover a grey pair to see what to set in the exchange.
     </p>}
     {!status && <div className="loops-head"><span>{winners.length ? `${winners.length} profitable ${winners.length === 1 ? 'loop' : 'loops'}` : 'No profitable loop right now'}</span>
       <span className="muted">{fresh.length} fresh {fresh.length === 1 ? 'rate' : 'rates'}{values['Divine Orb'] ? ` · 1 Div ≈ ${format(values['Divine Orb'], 0)} Ex` : ''}</span></div>}
@@ -258,7 +261,7 @@ export function ShortArbitrageView({books, league, fees, compact = false, varian
       </div>
       <h2>Rates read in game</h2>
       {scanList}
-      <p className="hint">Green: fresh · amber: older than 3 min · grey: not read. The first six are the currency rates, the rest belong to the chosen item.</p>
+      <p className="hint">Green: fresh · amber: older than 3 min · grey: not read. One Alt read of a pair fills both of its directions: Available Trades one way, Competing Trades the other. Three reads cover the currencies, three more the chosen item.</p>
     </div>
     <div className="main">{results}</div>
   </section>;
