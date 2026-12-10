@@ -10,7 +10,7 @@ import {broadcast, call, emitInBrowser, isTauri, read, read as readStore, subscr
 import {QUOTES_EVENT, QUOTES_KEY} from './vaalCharts';
 import {MARKET_LAST_KEY, useVsLog, useVsRates, VS_IDEA_EVENT, VS_IDEA_KEY, type VsIdea} from './vaalStreetData';
 import {useVaalWindow} from './vaalWindow';
-import {shortBook} from '../shared/shortArbitrage';
+import {shortBooksOfRead} from '../shared/shortArbitrage';
 import {ShortExchange} from './shortExchange';
 import {recordShortBook} from './shortExchangeStore';
 import './vaalStreetPanel.css';
@@ -284,18 +284,23 @@ export function VaalStreetPanel() {
       subscribe<MarketPayload>('vaal-street-market', payload => void (async () => {
         const {shortLeague, capturedAt} = payload;
         const book = bookOfPayload(payload);
-        const available = payload.automatic ? (payload.grid?.rows ?? []).flatMap(row => {
-          if (row.kind !== 'row' || row.table !== 'available' || !row.sure || !row.ratios.length) return [];
+        const gridRows = (table: 'available' | 'competing') => (payload.grid?.rows ?? []).flatMap(row => {
+          if (row.kind !== 'row' || row.table !== table || !row.sure || !row.ratios.length) return [];
           const ratio = parseRatio(row.ratios[0]);
           return ratio ? [{...ratio, worse: row.worse, stock: row.stock, text: row.text}] : [];
-        }) : book.available;
-        if (shortLeague && capturedAt && !payload.error && available.length) {
-          void Promise.all([exchangeItemName(payload.haveName), exchangeItemName(payload.wantName)]).then(([from, to]) => {
+        });
+        const available = payload.automatic ? gridRows('available') : book.available;
+        const competing = payload.automatic ? gridRows('competing') : book.competing;
+        if (shortLeague && capturedAt && !payload.error && (available.length || competing.length)) {
+          void Promise.all([exchangeItemName(payload.haveName), exchangeItemName(payload.wantName)]).then(async ([from, to]) => {
             if (!from || !to) return;
-            const snapshot = shortBook(shortLeague, from, to, available, capturedAt);
-            if (snapshot) return recordShortBook(snapshot).then(() => setCaptured(
-              snapshot.levels.length ? `Captured ${from} → ${to}` : `No exact lot for ${from} → ${to}`,
-            ));
+            // One read saves both directions: Competing Trades are the reverse direction's offers.
+            const snapshots = shortBooksOfRead(shortLeague, from, to, available, competing, capturedAt);
+            for (const snapshot of snapshots) await recordShortBook(snapshot);
+            if (!snapshots.length) return;
+            const priced = snapshots.filter(snapshot => snapshot.levels.length);
+            setCaptured(priced.length === 2 ? `Captured ${from} ⇄ ${to}`
+              : priced.length ? `Captured ${priced[0].from} → ${priced[0].to} only` : `No exact lot for ${from} ⇄ ${to}`);
           }).catch(() => setError('Could not save this exchange capture.'));
         }
         if (payload.automatic) return;

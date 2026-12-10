@@ -839,7 +839,7 @@ fn read_market(app: &AppHandle, automatic: bool) {
         }
         if let Ok(grid) = read_grid(&spots, false) {
             if grid.split_found && grid.rows.iter().any(|row| row.kind == crate::market_grid::Kind::Row
-                && row.table == Some(crate::market_grid::Table::Available) && row.sure && row.stock.is_some()) {
+                && row.table.is_some() && row.sure && row.stock.is_some()) {
                 if let Some(league) = stable_league() {
                     let _ = app.emit("vaal-street-market", MarketPayload {
                         words: vec![], passes: vec![], want_name: names.want_name.clone(), have_name: names.have_name.clone(),

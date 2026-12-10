@@ -39,6 +39,20 @@ export function shortBook(league: string, have: string, want: string, rows: read
   return {league, from: have, to: want, at, levels};
 }
 
+/**
+ * One read gives both directions of a pair. Available Trades are the orders "I have → I want" fills
+ * now. Competing Trades are other players giving what I have for what I want: those are exactly the
+ * orders the reverse direction (I have → I want swapped) fills now. They are shown in the same
+ * "I want : I have" order, so for the reverse the two sides swap; their Stock counts what they offer,
+ * which is what the reverse receives.
+ */
+export function shortBooksOfRead(league: string, have: string, want: string, available: readonly BookRow[],
+  competing: readonly BookRow[], at: number): ShortBook[] {
+  const forward = shortBook(league, have, want, available, at);
+  const reverse = shortBook(league, want, have, competing.map(row => ({...row, want: row.have, have: row.want})), at);
+  return [forward, reverse].filter((book): book is ShortBook => book !== null);
+}
+
 /** Keep the latest reliable observation for each directed pair in each league. */
 export function saveShortBook(saved: readonly ShortBook[], next: ShortBook): ShortBook[] {
   const match = (book: ShortBook) => book.league === next.league && book.from === next.from && book.to === next.to;

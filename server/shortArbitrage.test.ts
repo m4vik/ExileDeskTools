@@ -94,3 +94,15 @@ test('route board finds the Omen of Light loop from Divine, values it in Exalted
   assert.deepEqual(directions.filter(d => !d.fresh).map(d => [d.from, d.to]),
     [[ex, omen], [omen, ex], [chaos, omen], [omen, div]]);
 });
+
+test('one read of Chaos → Divine also gives Divine → Chaos from Competing Trades', async () => {
+  const {shortBooksOfRead} = await import('../shared/shortArbitrage.ts');
+  // I have Chaos, I want Divine. Available: sellers of Divine at 1 Div for 14 C (stock in Divine).
+  // Competing: other buyers giving 13 C for 1 Div; their stock is the Chaos they offer.
+  const [forward, reverse] = shortBooksOfRead(league, chaos, div, [row(1, 14, 40)], [row(1, 13, 900), row(1, 12, 5000)], now);
+  assert.deepEqual([forward.from, forward.to, forward.levels], [chaos, div, [{pay: 14, receive: 1, stock: 40}]]);
+  // Selling Divine into those buyers: pay 1 Div, receive 13 C, the best buyer first.
+  assert.deepEqual([reverse.from, reverse.to, reverse.levels], [div, chaos,
+    [{pay: 1, receive: 13, stock: 900}, {pay: 1, receive: 12, stock: 5000}]]);
+  assert.equal(shortBooksOfRead(league, chaos, div, [row(1, 14, 40)], [], now).length, 1);
+});
