@@ -21,6 +21,7 @@
 const WM_DOCK_STATE = 0x8000 + 0x2D1
 const DOCK_RELEASE = 2
 const DOCK_SHOWN = 3
+const WM_SETFOCUS = 0x0007
 
 /** The pid Exile Desk passed on the command line, or 0. */
 function hostPidFromArgs(argv = process.argv) {
@@ -70,6 +71,19 @@ function attach(win, { docked = false, embedded = docked, hostPid = hostPidFromA
         push()
       })
     } catch (e) { console.log('[chrome] dock hook unavailable:', String(e)) }
+    // Docked, the window is a child and never activated: Exile Desk hands it the keyboard on a click
+    // (trade_app.rs, focus_on_click) and the page must take it, or typed keys reach no field.
+    try {
+      let pending = false
+      win.hookWindowMessage(WM_SETFOCUS, () => {
+        if (!state.docked || pending) return
+        pending = true
+        setImmediate(() => {
+          pending = false
+          if (!win.isDestroyed() && !win.webContents.isFocused()) { try { win.webContents.focus() } catch { /* closing */ } }
+        })
+      })
+    } catch (e) { console.log('[chrome] focus hook unavailable:', String(e)) }
   }
   app.on('before-quit', () => { quitting = true })
   win.on('close', (e) => {
