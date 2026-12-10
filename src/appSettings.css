@@ -1,0 +1,18 @@
+.app-settings { display: grid; gap: var(--ui-space-3, 10px); }
+.app-settings h3 { margin: var(--ui-space-2, 6px) 0 0; font-size: 13px; color: var(--ui-text-strong); }
+.app-settings p { margin: 0; }
+.app-settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.app-settings-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.app-settings-check { display: inline-flex; align-items: center; gap: 6px; color: var(--ui-muted); font-size: 12.5px; }
+.app-settings-check input { width: auto; }
+.app-settings-error { color: var(--ui-negative); font-size: 12.5px; }
+.app-settings-notes { margin: 0; max-height: none; padding: 8px 10px; border: 1px solid var(--ui-line); border-radius: 6px;
+  background: var(--ui-surface-2); white-space: pre-wrap; font: 12px/1.45 var(--ui-font); color: var(--ui-text); }
+.app-settings-status { display: inline-flex; align-items: center; gap: 8px; }
+.app-settings-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--ui-muted); opacity: .5; flex: none; }
+.app-settings-status i[data-on] { background: var(--ui-positive); opacity: 1; }
+.app-settings-url { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.app-settings-url code { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 6px 8px; border: 1px solid var(--ui-line); border-radius: 6px;
+  background: var(--ui-surface-2); font: 12px/1.4 var(--ui-mono, monospace); }
+.app-settings-steps { margin: 0; padding-left: 20px; color: var(--ui-muted); font-size: 12.5px; line-height: 1.5; }
+.settings .update-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--ui-accent); vertical-align: middle; }

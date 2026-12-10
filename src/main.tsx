@@ -35,6 +35,7 @@ import {UiIcon} from './ui/icons';
 import {WindowTitleBar} from './ui/titleBar';
 import {Card} from './ui/components';
 import {MarketServerSwitch, TradeAutostartSwitch} from './marketServer';
+import {McpSettings, UpdatesSettings, useStartupUpdateCheck} from './appSettings';
 import './style.css';
 import './overlay.css';
 
@@ -206,6 +207,7 @@ function App() {
   const [league, setLeague] = useState("");
   const [leagueOptions, setLeagueOptions] = useState<string[]>([]);
   const [config, setConfig] = useState(false);
+  const updateWaiting = useStartupUpdateCheck();
   const [steps, setSteps] = useState<Step[]>(FULL_CAMPAIGN_STEPS);
   const [build, setBuild] = useState(DEFAULT_CAMPAIGN_BUILD);
   const [log, setLog] = useState('');
@@ -619,6 +621,7 @@ function App() {
           <button className={config ? 'settings on' : 'settings'} onClick={() => setConfig(!config)}>
             <UiIcon name="settings" size={18}/>
             <span>Settings</span>
+            {updateWaiting && <i className="update-dot" title={`Exile Desk ${updateWaiting} is available`}/>}
           </button>
         </aside>
 
@@ -708,6 +711,14 @@ function App() {
                   setHost(u.origin);
                   setConfig(false);
                 })}>Save connection</button>
+              </Card>
+
+              <Card title="Updates" sub={updateWaiting ? `Exile Desk ${updateWaiting} is available` : 'New versions from GitHub'}>
+                <UpdatesSettings/>
+              </Card>
+
+              <Card title="AI (MCP)" sub="Connect ChatGPT or Codex to Exile Desk">
+                <McpSettings/>
               </Card>
 
               <Card title="ExileDesk Trade" sub="Market data for the info bars, Vaal Street and flip ideas"
