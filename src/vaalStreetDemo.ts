@@ -1,3 +1,4 @@
+import type {ShortBook} from '../shared/shortArbitrage';
 import type {GridRow} from '../shared/vaalStreet';
 import type {MarketPayload} from './vaalStreetPanel';
 
@@ -24,3 +25,17 @@ export const DEMO_MARKET: MarketPayload = {
     ],
   },
 };
+
+/** Short Arbitrage preview: base rates and an Omen of Light read seconds apart. */
+export function demoShortBooks(now: number): ShortBook[] {
+  const league = 'Standard', ex = 'Exalted Orb', chaos = 'Chaos Orb', div = 'Divine Orb', omen = 'Omen of Light';
+  const book = (from: string, to: string, levels: ShortBook['levels'], ago: number): ShortBook => ({league, from, to, at: now - ago * 1000, levels});
+  return [
+    book(div, ex, [{pay: 1, receive: 400, stock: 24_000}], 70), book(ex, div, [{pay: 405, receive: 1, stock: 60}], 64),
+    book(chaos, ex, [{pay: 1, receive: 30, stock: 27_000}], 58), book(ex, chaos, [{pay: 31, receive: 1, stock: 900}], 52),
+    book(div, chaos, [{pay: 1, receive: 13, stock: 500}], 40), book(chaos, div, [{pay: 13, receive: 1, stock: 40}], 35),
+    book(div, omen, [{pay: 10, receive: 1, stock: 5}, {pay: 21, receive: 2, stock: 12}], 20),
+    book(omen, chaos, [{pay: 1, receive: 150, stock: 1500}], 12), book(omen, div, [{pay: 1, receive: 9, stock: 30}], 9),
+    book(ex, omen, [{pay: 4300, receive: 1, stock: 3}], 6),
+  ];
+}

@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {LongIdea, ShortIdea} from '../shared/flipIdeas';
 import {VS_CURRENCIES, type VsCurrency} from '../shared/vaalStreet';
 import {CurrencyIcon, currencyName, useCurrencyCatalog} from './currencyArt';
@@ -7,6 +7,7 @@ import {noExchangeData, useFlipIdeas, VS_IDEA_EVENT, VS_IDEA_KEY, type VsIdea} f
 import {ItemIcon} from './ui/components';
 import {useVaalWindow} from './vaalWindow';
 import './vaalStreetPanel.css';
+const IDEAS_PAGE = 8;
 
 const fmt = (value: number) => (value >= 100 ? String(Math.round(value)) : value >= 10 ? value.toFixed(1).replace(/\.0$/, '') : value.toFixed(3).replace(/\.?0+$/, ''));
 const SIGNAL: Record<ShortIdea['signal'], string> = {buy: 'buy now', sell: 'sell now', wait: 'wait'};
@@ -27,7 +28,13 @@ export function FlipIdeasList({embedded = false}: {embedded?: boolean}) {
   const [tab, setTab] = useState<'short' | 'long'>('short');
   const {ideas, loading, problem, reload} = useFlipIdeas(quote);
   const unit = <CurrencyIcon id={quote} size={12}/>;
-  const list = tab === 'short' ? ideas?.short ?? [] : ideas?.long ?? [];
+  const all = tab === 'short' ? ideas?.short ?? [] : ideas?.long ?? [];
+  // The floating window has no scroll bar: it shows one page at a time and grows only to fit it.
+  const [page, setPage] = useState(0);
+  const pages = embedded ? 1 : Math.max(1, Math.ceil(all.length / IDEAS_PAGE));
+  const current = Math.min(page, pages - 1);
+  const list = embedded ? all : all.slice(current * IDEAS_PAGE, (current + 1) * IDEAS_PAGE);
+  useEffect(() => setPage(0), [tab, quote]);
   const hours = ideas?.latest ? Math.max(0, Math.round((Date.now() / 1000 - ideas.latest) / 3600)) : null;
   return <>
     <div className="vsi-tabs" role="tablist">
@@ -65,6 +72,11 @@ export function FlipIdeasList({embedded = false}: {embedded?: boolean}) {
           </span>
         </button>;
       })}
+      {pages > 1 && <div className="vsi-pages">
+        <button type="button" disabled={current === 0} onClick={() => setPage(current - 1)} aria-label="Previous ideas">‹</button>
+        <small>{current + 1} / {pages}</small>
+        <button type="button" disabled={current >= pages - 1} onClick={() => setPage(current + 1)} aria-label="More ideas">›</button>
+      </div>}
       {ideas && <p className="vsi-note">ExileDesk Trade{hours !== null ? ` · ${hours === 0 ? 'this hour' : `${hours} h ago`}` : ''} · check live with <kbd>Alt</kbd>+<kbd>R</kbd>{embedded ? '' : ' · click to fill the flip row'}</p>}
     </div>
   </>;

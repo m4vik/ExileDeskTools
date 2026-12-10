@@ -631,16 +631,32 @@ export function priceStep(price: number): number {
 }
 
 /**
+ * How far ahead of the best order a new one goes: `min` is one price step, just enough to sit first
+ * in the queue; a percent moves further for a faster fill, rounded up to whole price steps.
+ */
+export type Outbid = {mode: 'min'} | {mode: 'pct'; pct: number};
+export const MIN_OUTBID: Outbid = {mode: 'min'};
+export const OUTBID_PCTS = [0.5, 1, 2, 5] as const;
+
+export function outbidStep(price: number, outbid: Outbid = MIN_OUTBID): number {
+  const step = priceStep(price);
+  if (outbid.mode !== 'pct' || !(outbid.pct > 0) || !(price > 0)) return step;
+  return Number((Math.max(1, Math.ceil(price * outbid.pct / 100 / step - 1e-9)) * step).toFixed(6));
+}
+
+/**
  * The flip the book allows: a buy order one step above the best buyer and a sell order one step under
  * the cheapest seller. Null without both sides; `profitEach` ≤ 0 means the spread is too thin.
  */
-export function bookFlip(prices: BookPrices): {buy: number; sell: number; profitEach: number; marginPct: number} | null {
+export function bookFlip(prices: BookPrices, outbid: Outbid = MIN_OUTBID): {buy: number; sell: number; profitEach: number; marginPct: number} | null {
   if (prices.bestAsk === null || prices.bestBid === null || !(prices.bestAsk > 0 && prices.bestBid > 0)) return null;
   // Each side steps by its own price's increment, and a sell order never drops to or below zero.
-  const up = priceStep(prices.bestBid);
-  const down = priceStep(prices.bestAsk);
-  const buy = Number((Math.round((prices.bestBid + up) / up) * up).toFixed(4));
-  const sell = Number((Math.round((prices.bestAsk - down) / down) * down).toFixed(4));
+  const up = outbidStep(prices.bestBid, outbid);
+  const down = outbidStep(prices.bestAsk, outbid);
+  // Rounded to the price's own step, so a percent never lands between two prices the game shows.
+  const tickUp = priceStep(prices.bestBid), tickDown = priceStep(prices.bestAsk);
+  const buy = Number((Math.round((prices.bestBid + up) / tickUp) * tickUp).toFixed(4));
+  const sell = Number((Math.round((prices.bestAsk - down) / tickDown) * tickDown).toFixed(4));
   if (!(sell > 0)) return null;
   return {buy, sell, profitEach: Number((sell - buy).toFixed(4)), marginPct: Math.round((sell / buy - 1) * 1000) / 10};
 }

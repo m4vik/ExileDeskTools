@@ -1,8 +1,8 @@
 import {useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type WheelEvent} from 'react';
 import {
   appendQuote, appendTrade, bestMarketBook, bookFlip, bookFromGrid, bookPrices, counterpart, currencyOfName, divineBalance, flipPlan, marketPricing, parseMarketWords, parseRatio,
-  priceDisplay, priceStep, ratioLabel, ratioNumber, ratioOfPrice, reducedRatio, tradesOfDay, VS_CURRENCIES, type BookPrices, type BookQuote, type GridRead,
-  type MarketBook, type MarketPricing, type MarketWord, type QuotePoint, type VsCurrency,
+  MIN_OUTBID, OUTBID_PCTS, outbidStep, priceDisplay, priceStep, ratioLabel, ratioNumber, ratioOfPrice, reducedRatio, tradesOfDay, VS_CURRENCIES, type BookPrices, type BookQuote, type GridRead,
+  type MarketBook, type MarketPricing, type MarketWord, type Outbid, type QuotePoint, type VsCurrency,
 } from '../shared/vaalStreet';
 import {CurrencyIcon, exchangeItemName, matchItemName} from './currencyArt';
 import {ItemIcon} from './ui/components';
@@ -20,6 +20,8 @@ const VIEW_KEY = 'vaal-street-view';
 const POSITION_KEY = 'vaal-street-position';
 /** Which market columns are turned round from the game's own order (I want : I have). */
 const ORIENT_KEY = 'vaal-street-orient';
+/** How far ahead of the best order the flip row and Ctrl+click go: one price step or a percent. */
+const OUTBID_KEY = 'vaal-street-outbid';
 /** `swapped`: the buyers column on the left, the sellers on the right. */
 type Orient = {sellers: boolean; buyers: boolean; swapped?: boolean};
 /** How a market row was clicked: Shift sends it to the other flip slot, Ctrl one price step ahead. */
@@ -125,7 +127,7 @@ function Quotes({title, hint, rows, pricing, itemFirst, slot, onTurn, onPick}: {
         event.preventDefault();
         onPick({price: row.price, stock: row.stock, shift: event.shiftKey, ctrl: event.ctrlKey, right: true});
       }}
-      title={`${row.worse ? 'This ratio or worse, summed. ' : ''}${ratioOfPrice(row.price, itemFirst).text} = ${priceText(row.price)} ${pricing?.unitName ?? ''} each.\nClick: into ${slot} · Shift+click: into ${other} · Ctrl: one step ahead · Right-click: Qty = its stock`}>
+      title={`${row.worse ? 'This ratio or worse, summed. ' : ''}${ratioOfPrice(row.price, itemFirst).text} = ${priceText(row.price)} ${pricing?.unitName ?? ''} each.\nClick: into ${slot} · Shift+click: into ${other} · Ctrl: ahead by the Outbid setting · Right-click: Qty = its stock`}>
       <b>{ratioOfPrice(row.price, itemFirst).text}</b>{row.worse && <i className="vsp-worse" aria-label="or worse">+</i>}
       {row.stock !== null && <small>×{row.stock.toLocaleString()}</small>}
     </button>)}
@@ -173,9 +175,10 @@ export function VaalStreetPanel() {
   const [qty, setQty] = useState('1');
   const [perUnit, setPerUnit] = useState(false);
   const [idea, setIdea] = useState<VsIdea | null>(null);
+  const [outbid, setOutbid] = useState<Outbid>(MIN_OUTBID);
   const typing = useRef(false);
-  const state = useRef({want, have, wantCurrency, haveCurrency, locked, log, view, names, rates, perUnit});
-  state.current = {want, have, wantCurrency, haveCurrency, locked, log, view, names, rates, perUnit};
+  const state = useRef({want, have, wantCurrency, haveCurrency, locked, log, view, names, rates, perUnit, outbid});
+  state.current = {want, have, wantCurrency, haveCurrency, locked, log, view, names, rates, perUnit, outbid};
 
   /** A price (currency per item) as the flip row shows it. */
   const priceInput = (price: number, unitMode = state.current.perUnit) => (unitMode ? ratioNumber(1 / price) : fmt(price));
@@ -243,6 +246,9 @@ export function VaalStreetPanel() {
     void read<View | null>(VIEW_KEY, null).then(saved => {
       if (saved) setView({inventory: saved.inventory !== false});
       if (isTauri()) void call('vaal_street_layout', {inventory: saved?.inventory !== false}).catch(() => {});
+    }).catch(() => {});
+    void read<Outbid | null>(OUTBID_KEY, null).then(saved => {
+      if (saved?.mode === 'pct' && Number(saved.pct) > 0) setOutbid({mode: 'pct', pct: Number(saved.pct)});
     }).catch(() => {});
     void read<Orient | null>(ORIENT_KEY, null).then(saved => {
       if (saved) setOrient({sellers: !!saved.sellers, buyers: !!saved.buyers, swapped: !!saved.swapped});
@@ -316,7 +322,7 @@ export function VaalStreetPanel() {
           return;
         }
         // Only a flip that pays fills the flip row; a thin spread leaves the player's numbers alone.
-        const flip = bookFlip(prices);
+        const flip = bookFlip(prices, state.current.outbid);
         if (flip && flip.profitEach > 0) {
           // Cheap items read better as "items per one currency".
           const unitMode = flip.buy < 1;
@@ -417,9 +423,10 @@ export function VaalStreetPanel() {
       return;
     }
     const slot = pick.shift ? (natural === 'buy' ? 'sell' : 'buy') : natural;
-    const step = priceStep(pick.price);
+    const step = outbidStep(pick.price, outbid);
     // Ahead of the row: a buy order one step above it, a sell order one step under it.
-    const price = pick.ctrl ? Math.max(step, Number((pick.price + (slot === 'buy' ? step : -step)).toFixed(4))) : pick.price;
+    const tick = priceStep(pick.price);
+    const price = pick.ctrl ? Math.max(tick, Number((Math.round((pick.price + (slot === 'buy' ? step : -step)) / tick) * tick).toFixed(4))) : pick.price;
     (slot === 'buy' ? setBuy : setSell)(priceInput(price));
   };
   // Wheel: Qty ±1 (Shift ±10, Ctrl ±100); a price one step of its size (Shift ten).
@@ -475,9 +482,20 @@ export function VaalStreetPanel() {
 
   const age = market ? Math.round((Date.now() - market.at) / 1000) : 0;
   const pricingNow = market?.pricing ?? null;
-  const spreadFlip = market ? bookFlip(market.prices) : null;
+  const spreadFlip = market ? bookFlip(market.prices, outbid) : null;
+  const changeOutbid = (next: Outbid) => {
+    setOutbid(next);
+    void write(OUTBID_KEY, next).catch(() => {});
+    // The suggested flip follows the new step.
+    const flip = market ? bookFlip(market.prices, next) : null;
+    if (flip && flip.profitEach > 0) {
+      setBuy(priceInput(flip.buy));
+      setSell(priceInput(flip.sell));
+    }
+  };
+  const outbidText = outbid.mode === 'pct' ? outbid.pct + '%' : 'one step';
 
-  return <div ref={root} className="vsp" role="region" aria-label="Vaal Street">
+  return <div ref={root} className={'vsp' + (shortOpen ? ' vsp-wide' : '')} role="region" aria-label="Vaal Street">
     <header className="vsp-head" {...dragProps} title="Drag to move">
       <span className="vsp-grip" aria-hidden="true">⠿</span>
       <span className="vsp-tag">Vaal Street</span>
@@ -561,7 +579,7 @@ export function VaalStreetPanel() {
             : ' · too thin to flip now')}
         </p>}
         {pricingNow?.itemName && <p className="vsp-muted vsp-price-of">
-          Click a row: left column → Buy at, right → Sell at; Shift+click the other way; Ctrl one step ahead; right-click sets Qty. ⇆ swaps the columns, ⇄ turns ratios round. Spread and flip: {pricingNow.unitName ?? 'the other item'} per {pricingNow.itemName}
+          Click a row: left column → Buy at, right → Sell at; Shift+click the other way; Ctrl {outbidText} ahead; right-click sets Qty. ⇆ swaps the columns, ⇄ turns ratios round. Spread and flip: {pricingNow.unitName ?? 'the other item'} per {pricingNow.itemName}
           {[...market.prices.asks, ...market.prices.bids].some(row => priceDisplay(row.price).perUnit) ? ' (“25 for 1”: 25 of them for one)' : ''}.
         </p>}
       </> : <p className="vsp-muted">Not read yet</p>}
@@ -589,6 +607,14 @@ export function VaalStreetPanel() {
         <button type="button" className={'vsp-unit' + (perUnit ? ' vsp-on' : '')} aria-pressed={perUnit} onClick={switchUnit}
           title={perUnit ? `Prices are ${itemName ?? 'items'} per 1 ${unit}. Click for ${unit} per item.` : `Prices are ${unit} per item. Click for items per 1 ${unit} (cheap items).`}>
           {perUnit ? `per 1 ${unit}` : `${unit} each`}</button>
+      </div>
+      <div className="vsp-outbid" role="group" aria-label="Outbid by" title="How far ahead of the best buyer and the cheapest seller the suggested flip and Ctrl+click go">
+        <small>Outbid</small>
+        <button type="button" className={outbid.mode === 'min' ? 'vsp-on' : ''} aria-pressed={outbid.mode === 'min'} onClick={() => changeOutbid(MIN_OUTBID)}
+          title="One price step: first in the queue at the smallest change">Min</button>
+        {OUTBID_PCTS.map(pct => <button key={pct} type="button" className={outbid.mode === 'pct' && outbid.pct === pct ? 'vsp-on' : ''}
+          aria-pressed={outbid.mode === 'pct' && outbid.pct === pct} onClick={() => changeOutbid({mode: 'pct', pct})}
+          title={`${pct}% ahead, rounded up to whole price steps: fills sooner, earns less`}>{pct}%</button>)}
       </div>
       <div className="vsp-flip-result">
         {plan ? <span className="vsp-profit"><b className={plan.profitTotal > 0 ? 'vsp-up' : 'vsp-down'}>{plan.profitTotal > 0 ? '+' : ''}{fmt(plan.profitTotal)} {unit}</b>

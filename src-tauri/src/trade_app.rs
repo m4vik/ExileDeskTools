@@ -41,17 +41,69 @@ mod imp {
         sync::Mutex,
         time::{Duration, Instant},
     };
+    use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
     use tauri::Manager;
     use windows_sys::Win32::{
-        Foundation::{HWND, LPARAM, RECT},
-        UI::WindowsAndMessaging::{
-            BringWindowToTop, EnumWindows, GetClassNameW, GetWindowLongPtrW, GetWindowRect, GetWindowTextW, IsIconic, IsWindow, IsWindowVisible,
-            PostMessageW, SetForegroundWindow, SetParent, SetWindowLongPtrW, SetWindowPos, ShowWindow,
-            GWL_EXSTYLE, GWL_STYLE, HWND_TOP, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE,
-            SW_RESTORE, SW_SHOWNA, SW_SHOWNOACTIVATE, WM_CLOSE, WS_CAPTION, WS_CHILD, WS_EX_APPWINDOW, WS_MAXIMIZEBOX,
-            WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+        Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM},
+        UI::{
+            Input::KeyboardAndMouse::{GetFocus, SetFocus},
+            Shell::{DefSubclassProc, SetWindowSubclass},
+            WindowsAndMessaging::{
+                BringWindowToTop, EnumWindows, GetClassNameW, GetCursorPos, GetWindowLongPtrW, GetWindowRect, GetWindowTextW, IsChild,
+                IsIconic, IsWindow, IsWindowVisible, PostMessageW, SetForegroundWindow, SetParent, SetWindowLongPtrW, SetWindowPos,
+                ShowWindow, GWL_EXSTYLE, GWL_STYLE, HWND_TOP, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE,
+                SW_RESTORE, SW_SHOWNA, SW_SHOWNOACTIVATE, WM_CLOSE, WM_LBUTTONDOWN, WM_MBUTTONDOWN, WM_PARENTNOTIFY,
+                WM_RBUTTONDOWN, WM_XBUTTONDOWN, WS_CAPTION, WS_CHILD, WS_EX_APPWINDOW, WS_EX_NOPARENTNOTIFY, WS_MAXIMIZEBOX,
+                WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+            },
         },
     };
+
+    /// The docked Trade window, for the focus hand-off below (0 = not docked).
+    static DOCKED: AtomicIsize = AtomicIsize::new(0);
+    static SUBCLASSED: AtomicBool = AtomicBool::new(false);
+    const WM_POINTERDOWN: u32 = 0x0246;
+    const SUBCLASS_ID: usize = 0x7EAD;
+
+    /// A docked window from another process never gets keyboard focus from a click: Windows activates
+    /// only the top-level window (Exile Desk), and Chromium waits for an activation a child never
+    /// receives, so nothing typed reached Trade's fields. The parent hears of every click in a child
+    /// (WM_PARENTNOTIFY) and hands the keyboard over when the click lands on Trade.
+    unsafe extern "system" fn focus_on_click(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM, _: usize, _: usize) -> LRESULT {
+        if msg == WM_PARENTNOTIFY {
+            let event = (wparam & 0xFFFF) as u32;
+            if matches!(event, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN | WM_POINTERDOWN) {
+                let trade = DOCKED.load(Ordering::SeqCst) as HWND;
+                if !trade.is_null() && IsWindowVisible(trade) != 0 {
+                    let mut cursor = POINT { x: 0, y: 0 };
+                    let mut rect = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+                    GetCursorPos(&mut cursor);
+                    GetWindowRect(trade, &mut rect);
+                    let inside = cursor.x >= rect.left && cursor.x < rect.right && cursor.y >= rect.top && cursor.y < rect.bottom;
+                    let focus = GetFocus();
+                    if inside && focus != trade && IsChild(trade, focus) == 0 {
+                        SetFocus(trade);
+                    }
+                }
+            }
+        }
+        DefSubclassProc(hwnd, msg, wparam, lparam)
+    }
+
+    /// Subclassing has to happen on the thread that owns Exile Desk's window.
+    fn watch_clicks(app: &tauri::AppHandle, parent: isize) {
+        if parent == 0 || SUBCLASSED.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let installed = app.run_on_main_thread(move || unsafe {
+            if SetWindowSubclass(parent as HWND, Some(focus_on_click), SUBCLASS_ID, 0) == 0 {
+                SUBCLASSED.store(false, Ordering::SeqCst);
+            }
+        });
+        if installed.is_err() {
+            SUBCLASSED.store(false, Ordering::SeqCst);
+        }
+    }
 
     const TITLE: &str = "ExileDesk Trade";
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -199,6 +251,7 @@ mod imp {
                     s.parent = main.hwnd().map_err(|e| e.to_string())?.0 as isize;
                 }
             }
+            watch_clicks(app, s.parent);
             refresh(&mut s);
             if s.hwnd == 0 && s.child.is_none() {
                 let launch = s.launch.clone().ok_or("ExileDesk Trade was not found. Install it or build it with Build-Exe.cmd.")?;
@@ -303,6 +356,7 @@ mod imp {
     fn refresh(s: &mut Inner) {
         if s.hwnd != 0 && !alive(s.hwnd) {
             s.hwnd = 0;
+            DOCKED.store(0, Ordering::SeqCst);
         }
         // Unpinned Trade hides itself when its close button is pressed (window-chrome.js): that means
         // "back into Exile Desk", so dock it again. The page reads `pinned` from the state and follows.
@@ -359,8 +413,10 @@ mod imp {
             s.shown = false;
             let style = s.saved_style & !((WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX) as isize);
             SetWindowLongPtrW(h, GWL_STYLE, style | WS_CHILD as isize);
-            SetWindowLongPtrW(h, GWL_EXSTYLE, s.saved_exstyle & !(WS_EX_APPWINDOW as isize));
+            // WM_PARENTNOTIFY carries Trade's clicks to Exile Desk (focus_on_click).
+            SetWindowLongPtrW(h, GWL_EXSTYLE, s.saved_exstyle & !((WS_EX_APPWINDOW | WS_EX_NOPARENTNOTIFY) as isize));
             SetParent(h, s.parent as HWND);
+            DOCKED.store(s.hwnd, Ordering::SeqCst);
             SetWindowPos(h, HWND_TOP, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOACTIVATE);
             tell_docked(h, true);
         }
@@ -389,6 +445,7 @@ mod imp {
             // Screen position of the docked rect, so the window pops out where it was.
             let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
             GetWindowRect(h, &mut r);
+            DOCKED.store(0, Ordering::SeqCst);
             SetParent(h, std::ptr::null_mut());
             SetWindowLongPtrW(h, GWL_STYLE, s.saved_style & !(WS_CHILD as isize));
             SetWindowLongPtrW(h, GWL_EXSTYLE, s.saved_exstyle);

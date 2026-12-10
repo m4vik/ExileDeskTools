@@ -194,3 +194,15 @@ test('the real read still splits into the two tables when the "Competing" banner
   assert.deepEqual(book.available.map(row => row.want), [6.9, 6.25, 5.95, 5.3, 5.3]);
   assert.deepEqual(book.competing.map(row => row.want), [7, 9.8, 10, 12, 12]);
 });
+
+test('outbid step: one price step by default, a percent rounded up to whole steps', async () => {
+  const {outbidStep, bookFlip} = await import('../shared/vaalStreet.ts');
+  assert.equal(outbidStep(12.3), 0.1);
+  assert.equal(outbidStep(12.3, {mode: 'pct', pct: 1}), 0.2);
+  assert.equal(outbidStep(120, {mode: 'pct', pct: 0.5}), 1);
+  assert.equal(outbidStep(120, {mode: 'pct', pct: 2}), 3);
+  const prices = {bestBid: 100, bestAsk: 120, asks: [], bids: [], spreadPct: 20};
+  assert.deepEqual([bookFlip(prices as never)!.buy, bookFlip(prices as never)!.sell], [101, 119]);
+  const wide = bookFlip(prices as never, {mode: 'pct', pct: 2})!;
+  assert.deepEqual([wide.buy, wide.sell], [102, 117]);
+});

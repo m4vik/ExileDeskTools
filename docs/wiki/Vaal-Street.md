@@ -72,9 +72,15 @@ Space is never used: the game rolls on it.
 
 Open **Short** in the in-game Vaal Street panel. Turn on **Auto capture**, then hold Alt over Market Ratio on each pair you want to compare. **Alt+R** can also save a pair. Switch **I have** and **I want** to read the reverse direction from Available Trades. For an essence flip, capture the ways to buy and sell it and the exchange back to your starting currency. Choose the essence in **Item** to see directions still needed.
 
-The same captures appear on the **Vaal Street** page and under **Trade → Stash → Arbitrage → Short** on the desktop. Enter your starting capital and gold budget. Choose a value for one unit of the starting currency in gold to rank by estimated net profit.
+The same captures appear on the **Vaal Street** page and under **Trade → Stash → Arbitrage → Short**, laid out like Market routes. Enter how much Exalted, Chaos and Divine you can use and a gold budget. Optionally enter what gold is worth to you, in gold per Exalted, to count profit after gold.
 
-Short checks two- and three-order loops across Exalted, Chaos, Divine and the scanned items. It estimates each step at one observed stock level, in whole lots. It displays any leftovers separately. A capture expires after three minutes and belongs to the league selected when it was read. The results show the estimated gold cost, using the game's fee table when available. Compare the indicated quantities and gold against the in-game order before placing it.
+A typical scan: read the six currency rates (Ex ↔ C, Ex ↔ Div, C ↔ Div), then the chosen item against each currency, for example Omen of Light. The rate list on the left shows which directions are fresh (green), older than three minutes (amber) or not read yet (grey).
+
+Short tries every start currency, or only the one you pick, and loops of up to three or four orders through at most one item, for example Divine → Omen of Light → Chaos → Divine, or Exalted → Divine → Omen → Chaos → Exalted. Each order uses one read price level in whole lots. Loops are ranked by profit valued in Exalted at the rates you read. The table also shows gold and profit per 1000 gold. Open a loop to see what to put in **I have** and **I want** for each step and what is left over. Rates expire three minutes after they are read. Check every ratio again before you place the order.
+
+## Outbid step
+
+**Outbid** in the Flip section sets how far ahead of the best buyer and the cheapest seller the suggested flip and Ctrl+click go. **Min** moves one price step, just enough to be first in the queue. **0.5%** to **5%** moves further for a faster fill, rounded up to whole price steps.
 
 The workflow uses the in-game quotes and budget checks demonstrated in [Path of Stonks](https://www.youtube.com/watch?v=IsGV2rIJEE4) and the Ange section of [MazBro's trading guide](https://www.youtube.com/watch?v=19iFZukRMwE&t=795s). [Currency Exchange guide](https://mobalytics.gg/poe-2/guides/currency-exchange) · [OCR and trade sizing reference](https://github.com/danding0726/poe2-arbitrage-overlay/blob/main/README.zh-CN.md)
 

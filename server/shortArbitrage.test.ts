@@ -63,3 +63,34 @@ test('incomplete fees do not produce a net estimate or bypass known fee costs', 
   assert.equal(route.net, null);
   assert.equal(scanShortArbitrage(books, league, ex, '', {...cap, gold: 9}, {[ex]: 1}, now).length, 0);
 });
+
+test('route board finds the Omen of Light loop from Divine, values it in Exalted and needs four legs from Exalted', async () => {
+  const {scanShortRoutes, shortValues, shortDirections} = await import('../shared/shortArbitrage.ts');
+  const omen = 'Omen of Light';
+  // 1 Div = 400 Ex, 1 Chaos = 30 Ex. The omen costs 10 Div but sells for 150 Chaos (= 11.25 Div).
+  const books = [book(div, ex, 400, 1, 20_000), book(ex, div, 1, 405, 50), book(chaos, ex, 30, 1, 27_000), book(ex, chaos, 1, 31, 900),
+    book(chaos, div, 1, 13, 40), book(div, chaos, 13, 1, 500),
+    book(div, omen, 1, 10, 5), book(omen, chaos, 150, 1, 1000)];
+  const values = shortValues(books, league, now);
+  assert.equal(values[ex], 1);
+  assert.ok(Math.abs(values[div]! - Math.sqrt(400 * 405)) < 1e-9);
+  const holdings = {[ex]: 0, [chaos]: 0, [div]: 20};
+  const options = {start: '' as const, item: omen, holdings, gold: 100_000, goldPerExalted: null, maxLegs: 3 as const};
+  const [route] = scanShortRoutes(books, league, options, fees, now);
+  assert.deepEqual(route.assets, [div, omen, chaos, div]);
+  assert.equal(route.start, div);
+  // 20 Div → 2 omens → 300 Chaos → 23 Div (13 Chaos each), 1 Chaos left over.
+  assert.deepEqual(route.plan.steps.map(step => [step.paid, step.received]), [[20, 2], [2, 300], [299, 23]]);
+  assert.equal(route.gain, 3);
+  assert.ok(route.gainEx! > 1000);
+  // Holding only Exalted: three legs cannot reach the omen, four can.
+  const exOnly = {...options, holdings: {[ex]: 9000, [chaos]: 0, [div]: 0}};
+  assert.equal(scanShortRoutes(books, league, exOnly, fees, now).length, 0);
+  const four = scanShortRoutes(books, league, {...exOnly, maxLegs: 4}, fees, now);
+  assert.deepEqual(four[0].assets, [ex, div, omen, chaos, ex]);
+  assert.ok(four[0].gain > 0);
+  const directions = shortDirections(books, league, omen, now);
+  assert.equal(directions.length, 12);
+  assert.deepEqual(directions.filter(d => !d.fresh).map(d => [d.from, d.to]),
+    [[ex, omen], [omen, ex], [chaos, omen], [omen, div]]);
+});

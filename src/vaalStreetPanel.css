@@ -8,7 +8,11 @@ html:has(.vsp, .vsi:not(.vsi-embedded)), body:has(.vsp, .vsi:not(.vsi-embedded))
   color: var(--ui-text); font: 13px/1.35 var(--ui-font);
 }
 .vsi { width: 360px; }
-.vsi .vsi-body { max-height: 430px; }
+/* Short Arbitrage needs room for its loop table; the window follows the card, so nothing scrolls. */
+.vsp.vsp-wide { width: 440px; }
+.vsp-outbid { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.vsp-outbid small { margin-right: 4px; font-size: 10.5px; color: var(--ui-muted); }
+.vsp .vsp-outbid button { padding: 3px 6px; font-size: 11px; }
 .vsp *, .vsp *::before, .vsi *, .vsi *::before { box-sizing: border-box; }
 .vsp button, .vsi button { font: 600 12px/1 var(--ui-font); color: var(--ui-text); background: var(--ui-surface-2); border: 1px solid var(--ui-line-strong); border-radius: 4px; cursor: pointer; padding: 5px 8px; }
 .vsp button:hover:not(:disabled), .vsi button:hover:not(:disabled) { border-color: var(--ui-accent-line); background: var(--ui-surface-2); }
@@ -101,7 +105,7 @@ html:has(.vsp, .vsi:not(.vsi-embedded)), body:has(.vsp, .vsi:not(.vsi-embedded))
 /* Ideas window. */
 .vsi-tabs { display: flex; gap: 4px; padding: 8px 10px 0; }
 .vsi-tabs button { flex: 1; }
-.vsi-body { overflow: auto; padding: 6px 10px 10px; display: grid; gap: 4px; align-content: start; }
+.vsi-body { overflow: visible; padding: 6px 10px 10px; display: grid; gap: 4px; align-content: start; }
 .vsi-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 2px 8px; align-items: center; width: 100%; text-align: left; padding: 6px 8px !important; background: var(--ui-surface) !important; border-color: var(--ui-line) !important; }
 .vsi-row:hover { border-color: var(--ui-accent-line) !important; }
 .vsi-row .currency-icon, .vsi-row > span:first-child { grid-row: span 2; }
@@ -112,6 +116,8 @@ html:has(.vsp, .vsi:not(.vsi-embedded)), body:has(.vsp, .vsi:not(.vsi-embedded))
 .vsi-badge-sell, .vsi-badge-falling { background: var(--ui-negative-soft); color: var(--ui-negative); }
 .vsi-badge-dip { background: var(--ui-info-soft); color: var(--ui-info); }
 .vsi-note { margin: 0; font-size: 11px; color: var(--ui-muted); }
+.vsi-pages { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.vsi-pages small { color: var(--ui-muted); font-variant-numeric: tabular-nums; }
 .vsi-embedded { width: auto; max-height: none; background: transparent; border: 0; }
 /* On the Vaal Street tab the list is part of the page: no inner scroll box, the tab scrolls. */
 .vsi-embedded .vsi-body { max-height: none; overflow: visible; padding-left: 0; padding-right: 0; }
