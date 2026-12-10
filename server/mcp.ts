@@ -29,6 +29,7 @@ import {examplePack, formatIssues, fullTemplate, readPack, routeZones} from '../
 import {PACK_GUIDELINES, zoneListText} from '../shared/guide/packGuidelines.ts';
 import type {GenericRoute} from '../shared/guide/schema.ts';
 import {marketTools, type AsyncTool} from './mcpTools/market.ts';
+import {searchImportTools} from './mcpTools/searchImport.ts';
 
 const VERSION = '1.0.0';
 const PROTOCOL = '2025-06-18';
@@ -185,7 +186,7 @@ const tools: Tool[] = [
 ];
 
 type Request = {jsonrpc: '2.0'; id?: number | string | null; method: string; params?: Record<string, unknown>};
-const allTools: (Tool | AsyncTool)[] = [...tools, ...marketTools];
+const allTools: (Tool | AsyncTool)[] = [...tools, ...marketTools, ...searchImportTools];
 
 /** One JSON-RPC message → its response (null for a notification). Pack tools answer at once; market tools return a promise. */
 export function handle(message: Request): unknown {

@@ -36,6 +36,17 @@ Market tools need ExileDesk Trade running (Exile Desk starts it) on `EXILEDESK_T
 (default `http://127.0.0.1:4178`, bearer `MARKET_TOKEN` if set). When a service is down the tool
 returns an error that says what to start.
 
+Live Search imports (no running service needed):
+
+| Tool | What it does |
+|---|---|
+| `find_trade_entries` | What the trade site knows: unique names and bases, base types, stat filter ids by text (including option stats such as From Nothing keystones), categories and filter options. |
+| `build_search_import` | Checks folders of trade2 queries (names, bases, stat ids, filter options, at most 20 per folder, 16 KB per query) and writes a version 2 workspace file to Downloads (`EXILE_DESK_EXPORTS` overrides). The user imports it in Trade: Settings → Trading → Workspace → Import → Merge. Nothing is written when a search is wrong; `dry_run` only checks; `allow_unlisted` lets a new league's unique through. |
+
+Trade data comes live from `pathofexile.com/api/trade2/data/{items,stats}`, cached 12 h in
+`<profile>\trade-data`; offline, the copy shipped in `market-runtime\tradeData` (repo: the EE2 vendored
+data) is used. Filter options: `shared/tradeFilters.json`. Trade's own saved searches are never written.
+
 ## Codex (stdio)
 
 Add to `~/.codex/config.toml`:

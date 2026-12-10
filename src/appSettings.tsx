@@ -105,7 +105,7 @@ export function McpSettings() {
   const stdio = JSON.stringify({command: state.command, args: state.args});
 
   return <div className="app-settings">
-    <p className="muted">Lets ChatGPT or Codex read your market data, find arbitrage loops (market and Short), read saved Trade searches and write builds and guide packs. It cannot read other files, place orders or change Trade’s searches.</p>
+    <p className="muted">Lets ChatGPT or Codex read your market data, find arbitrage loops (market and Short), read saved Trade searches, write builds and guide packs, and save checked Live Search files to Downloads for you to import in Trade. It cannot read other files, place orders or change Trade’s searches itself.</p>
 
     <h3>Codex</h3>
     <div className="app-settings-row">

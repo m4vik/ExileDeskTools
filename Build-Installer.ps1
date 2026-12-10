@@ -42,9 +42,13 @@ foreach ($file in 'package.json','package-lock.json','server/main.ts','server/st
 }
 # The guide-pack MCP server (server/mcp.ts) and what it imports: an AI client runs it with the bundled
 # node.exe (docs/PACK-AUTHORING.md). Pure TypeScript run by Node's type stripping, no npm packages.
-New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared/guide'), (Join-Path $runtime 'shared/guideData'), (Join-Path $runtime 'server/mcpTools') | Out-Null
-foreach ($file in 'server/mcp.ts','server/mcpTools/market.ts','shared/shortArbitrage.ts','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
+New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared/guide'), (Join-Path $runtime 'shared/guideData'), (Join-Path $runtime 'server/mcpTools'), (Join-Path $runtime 'tradeData') | Out-Null
+foreach ($file in 'server/mcp.ts','server/mcpTools/market.ts','server/mcpTools/searchImport.ts','shared/shortArbitrage.ts','shared/tradeFilters.json','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $runtime $file) -Force
+}
+# Trade site item and stat lists: find_trade_entries and build_search_import use them offline.
+foreach ($name in 'items.json','stats.json') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "trade/desktop/src/vendor/ee2-query/data/trade/$name") -Destination (Join-Path $runtime "tradeData/$name") -Force
 }
 # New id for every build. The app stops a market server left running by an older install when the id differs.
 [guid]::NewGuid().ToString() | Set-Content -LiteralPath (Join-Path $runtime 'build-id.txt') -Encoding ascii -NoNewline
