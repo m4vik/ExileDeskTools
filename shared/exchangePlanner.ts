@@ -1,10 +1,10 @@
 import {BAR_CURRENCIES, BAR_TARGETS, type BarCurrency} from './marketBar.ts';
 import type {TradeSeries} from './tradeFeed.ts';
 
-export type Quote = {from: BarCurrency; to: BarCurrency; pay: number; receive: number; lots: number; gold: number};
+export type Quote<T extends string = BarCurrency> = {from: T; to: T; pay: number; receive: number; lots: number; gold: number};
 export type Capital = {units: number; gold: number; goldPerUnit: number};
-type Fill = {from: BarCurrency; to: BarCurrency; paid: number; received: number; gold: number; remaining: number};
-export type Plan = {steps: Fill[]; spent: number; returned: number; profit: number; gold: number; net: number; roi: number; perThousand: number | null};
+type Fill<T extends string> = {from: T; to: T; paid: number; received: number; gold: number; remaining: number};
+export type Plan<T extends string = BarCurrency> = {steps: Fill<T>[]; spent: number; returned: number; profit: number; gold: number; net: number; roi: number; perThousand: number | null};
 export type ArchiveRate = {from: BarCurrency; to: BarCurrency; rate: number; hour: number; units: number};
 export type PlannerFeed = {league: string; rates: ArchiveRate[]};
 
@@ -50,11 +50,11 @@ function isQuote(q: Quote) {
 
 // Size the route for the largest whole-unit payout that fits every quoted depth
 // and the gold budget. An intermediate remainder stays in the player's inventory.
-function sizeRoute(edges: Quote[], capital: Capital): Plan | null {
-  function fill(firstLots: number): Fill[] | null {
+export function sizeExchangeRoute<T extends string>(edges: Quote<T>[], capital: Capital): Plan<T> | null {
+  function fill(firstLots: number): Fill<T>[] | null {
     let gold = 0;
     let available = capital.units;
-    const steps: Fill[] = [];
+    const steps: Fill<T>[] = [];
     for (const [index, q] of edges.entries()) {
       const lots = index === 0 ? firstLots : Math.min(q.lots, Math.floor(available / q.pay));
       const paid = lots * q.pay;
@@ -105,11 +105,11 @@ export function planExchange(start: BarCurrency, quotes: readonly Quote[], capit
   for (const first of valid.filter(q => q.from === start)) {
     for (const next of valid.filter(q => q.from === first.to)) {
       if (next.to === start) {
-        const plan = sizeRoute([first, next], capital);
+        const plan = sizeExchangeRoute([first, next], capital);
         if (plan) plans.push(plan);
       } else {
         const last = valid.find(q => q.from === next.to && q.to === start);
-        const plan = last && sizeRoute([first, next, last], capital);
+        const plan = last && sizeExchangeRoute([first, next, last], capital);
         if (plan) plans.push(plan);
       }
     }

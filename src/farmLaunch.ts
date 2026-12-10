@@ -15,7 +15,13 @@ const section = (title: string, content: string) => ({title, content});
 export const LAUNCH_FARMS: LaunchFarm[] = [
   {
     name: 'Pre-map gold and Currency Exchange', category: 'Exchange', patch: '1.0', investment: 'Low', openTrade: true,
-    links: [{name: 'Nex · pre-map flipping', url: 'https://www.youtube.com/watch?v=-KpJ5OhabLI'}, {name: 'Three-leg walkthrough · 中文', url: 'https://github.com/danding0726/poe2-arbitrage-overlay/blob/main/README.zh-CN.md'}, {name: 'POE2 Market Arbitrage Desk', url: 'https://poe2marketdesk.com'}],
+    links: [
+      {name: 'Nex · pre-map flipping', url: 'https://www.youtube.com/watch?v=-KpJ5OhabLI'},
+      {name: 'MazBro · Ange arbitrage', url: 'https://www.youtube.com/watch?v=19iFZukRMwE&t=795s'},
+      {name: 'Path of Stonks · arbitrage guide', url: 'https://www.youtube.com/watch?v=IsGV2rIJEE4'},
+      {name: 'Three-leg walkthrough · 中文', url: 'https://github.com/danding0726/poe2-arbitrage-overlay/blob/main/README.zh-CN.md'},
+      {name: 'POE2 Market Arbitrage Desk', url: 'https://poe2marketdesk.com'},
+    ],
     sections: [
       section('Core idea', 'After unlocking the exchange, keep gold and trading capital in separate budgets. Start with one liquid pair and a sample order small enough to fill on both sides.'),
       section('Requirements and setup', 'Pick up compact rare items on a short campaign loop and sell them to a vendor for gold. Time the entire loop including town visits. Atlas masters, tablets and Waystones are unnecessary before maps. Later, compare a tablet with 25–35% increased Gold found in Map against the same loop without it.'),

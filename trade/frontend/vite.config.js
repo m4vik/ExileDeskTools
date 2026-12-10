@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, searchForWorkspaceRoot } from 'vite'
 import react from '@vitejs/plugin-react'
 import { presetTables } from './src/lib/themeCss.js'
 
@@ -21,7 +22,12 @@ function themePresetsPlugin() {
 
 export default defineConfig({
   plugins: [react(), themePresetsPlugin()],
-  server: { port: 5173, proxy: { '/api': 'http://localhost:8000', '/callback': 'http://localhost:8000' } },
+  resolve: { dedupe: ['react', 'react-dom'] },
+  server: {
+    port: 5173,
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), fileURLToPath(new URL('../../shared/', import.meta.url))] },
+    proxy: { '/api': 'http://localhost:8000', '/callback': 'http://localhost:8000' },
+  },
   test: {
     environment: 'happy-dom',
     include: ['test/lifecycle/**/*.test.jsx'],

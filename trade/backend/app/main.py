@@ -1009,6 +1009,16 @@ async def exiledesk_prices():
     return {"league": s["league"], "prices": rows}
 
 
+@app.get("/api/exiledesk/exchange-fees")
+def exiledesk_exchange_fees():
+    """GoldPurchaseFee per received unit, keyed by the English exchange item name."""
+    data = gamedata.fees()
+    return {
+        "version": data["state"].get("version"),
+        "fees": {registry.name(tid): fee for tid, fee in data["by_trade"].items()},
+    }
+
+
 @app.get("/api/exiledesk/trend")
 async def exiledesk_trend(ids: str = ""):
     """Exile Desk feed: per currency id, (price an hour ago) / (price now) in Exalted."""

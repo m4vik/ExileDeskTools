@@ -68,6 +68,16 @@ wall, which is good. If the best seller had only 2 behind it, the price could dr
 
 Space is never used: the game rolls on it.
 
+## Short Arbitrage
+
+Open **Short** in the in-game Vaal Street panel. Turn on **Auto capture**, then hold Alt over Market Ratio on each pair you want to compare. **Alt+R** can also save a pair. Switch **I have** and **I want** to read the reverse direction from Available Trades. For an essence flip, capture the ways to buy and sell it and the exchange back to your starting currency. Choose the essence in **Item** to see directions still needed.
+
+The same captures appear on the **Vaal Street** page and under **Trade → Stash → Arbitrage → Short** on the desktop. Enter your starting capital and gold budget. Choose a value for one unit of the starting currency in gold to rank by estimated net profit.
+
+Short checks two- and three-order loops across Exalted, Chaos, Divine and the scanned items. It estimates each step at one observed stock level, in whole lots. It displays any leftovers separately. A capture expires after three minutes and belongs to the league selected when it was read. The results show the estimated gold cost, using the game's fee table when available. Compare the indicated quantities and gold against the in-game order before placing it.
+
+The workflow uses the in-game quotes and budget checks demonstrated in [Path of Stonks](https://www.youtube.com/watch?v=IsGV2rIJEE4) and the Ange section of [MazBro's trading guide](https://www.youtube.com/watch?v=19iFZukRMwE&t=795s). [Currency Exchange guide](https://mobalytics.gg/poe-2/guides/currency-exchange) · [OCR and trade sizing reference](https://github.com/danding0726/poe2-arbitrage-overlay/blob/main/README.zh-CN.md)
+
 ## Flip ideas
 
 ![Flip ideas](img/vaal-ideas-live.png)

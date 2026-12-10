@@ -135,7 +135,7 @@ struct FieldPayload {
     value: u64,
 }
 
-#[derive(Clone, Serialize, Default)]
+#[derive(Clone, PartialEq, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 struct NamesPayload {
     want_name: String,
@@ -165,6 +165,9 @@ struct MarketPayload {
     grid: Option<crate::market_grid_read::GridRead>,
     /// The tables area came from the player's calibration.
     calibrated: bool,
+    automatic: bool,
+    captured_at: u64,
+    short_league: Option<String>,
 }
 
 /// Areas the player drew on a frozen capture, relative to the exchange window's top-left corner in
@@ -417,6 +420,7 @@ static LAYOUT: Mutex<Option<Layout>> = Mutex::new(None);
 /// Numbers the panel wants typed into the boxes on a right click: want, have.
 static VALUES: Mutex<(u64, u64)> = Mutex::new((0, 0));
 static OPEN: AtomicBool = AtomicBool::new(false);
+static AUTO_CAPTURE: AtomicBool = AtomicBool::new(false);
 static IDEAS_OPEN: AtomicBool = AtomicBool::new(false);
 static INVENTORY: AtomicBool = AtomicBool::new(true);
 static PANEL: Mutex<Placement> = Mutex::new(Placement { offset: None, size: (330, 300) });
@@ -424,6 +428,13 @@ static IDEAS: Mutex<Placement> = Mutex::new(Placement { offset: None, size: (360
 /// Window position when a drag started.
 static DRAG_START: Mutex<Option<(i32, i32)>> = Mutex::new(None);
 static HOOK_THREAD: AtomicU32 = AtomicU32::new(0);
+
+#[tauri::command]
+pub fn vaal_street_auto_capture(window: WebviewWindow, enabled: bool) {
+    if window.label() == LABEL {
+        AUTO_CAPTURE.store(enabled, Ordering::SeqCst);
+    }
+}
 
 fn placement(label: &str) -> Option<&'static Mutex<Placement>> {
     match label {
@@ -527,6 +538,7 @@ pub fn vaal_street_close(app: AppHandle) {
 
 fn close(app: &AppHandle) {
     OPEN.store(false, Ordering::SeqCst);
+    AUTO_CAPTURE.store(false, Ordering::SeqCst);
     IDEAS_OPEN.store(false, Ordering::SeqCst);
     stop_hook();
     for label in [LABEL, IDEAS_LABEL] {
@@ -783,10 +795,10 @@ fn read_tables(spots: &Layout) -> Result<Vec<Vec<MarketWord>>, String> {
 /// Alt+R: read the two market tables (word by word, with positions) and the item names. The tables fade
 /// in after Alt goes down, so a read with almost no numbers is taken again a moment later.
 /// The tables area captured once and read as a grid.
-fn read_grid(spots: &Layout) -> Result<crate::market_grid_read::GridRead, String> {
+fn read_grid(spots: &Layout, picture: bool) -> Result<crate::market_grid_read::GridRead, String> {
     let (x, y, w, h) = spots.tables;
     let (cw, ch, pixels) = crate::screen_capture::grab(x, y, w, h)?;
-    crate::market_grid_read::read(cw, ch, &pixels, true)
+    crate::market_grid_read::read(cw, ch, &pixels, picture)
 }
 
 /// Rows of the grid with a ratio read.
@@ -794,8 +806,15 @@ fn grid_rows(grid: &crate::market_grid_read::GridRead) -> usize {
     grid.rows.iter().filter(|row| row.kind == crate::market_grid::Kind::Row && !row.ratios.is_empty()).count()
 }
 
-fn read_market(app: &AppHandle) {
-    if CALIBRATING.swap(false, Ordering::SeqCst) {
+fn short_league(app: &AppHandle) -> Option<String> {
+    let state = app.try_state::<crate::Shared>()?;
+    let engine = state.lock().ok()?;
+    let saved = crate::get(&engine.db, "league").ok()??;
+    serde_json::from_str::<String>(&saved).ok().filter(|league| !league.is_empty())
+}
+
+fn read_market(app: &AppHandle, automatic: bool) {
+    if !automatic && CALIBRATING.swap(false, Ordering::SeqCst) {
         freeze(app);
         return;
     }
@@ -804,12 +823,39 @@ fn read_market(app: &AppHandle) {
     };
     let calibrated = CALIBRATION.lock().ok().and_then(|c| *c).is_some();
     let names = read_names();
+    let league = short_league(app);
+    let captured_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |time| time.as_millis() as u64);
+    let stable_league = || {
+        if names.want_name.is_empty() || names.have_name.is_empty() || names.want_name == names.have_name
+            || names != read_names() || league != short_league(app) {
+            return None;
+        }
+        league.clone()
+    };
+    if automatic {
+        if league.is_none() || names.want_name.is_empty() || names.have_name.is_empty() {
+            return;
+        }
+        if let Ok(grid) = read_grid(&spots, false) {
+            if grid.split_found && grid.rows.iter().any(|row| row.kind == crate::market_grid::Kind::Row
+                && row.table == Some(crate::market_grid::Table::Available) && row.sure && row.stock.is_some()) {
+                if let Some(league) = stable_league() {
+                    let _ = app.emit("vaal-street-market", MarketPayload {
+                        words: vec![], passes: vec![], want_name: names.want_name.clone(), have_name: names.have_name.clone(),
+                        error: None, grid: Some(grid), calibrated, automatic, captured_at, short_league: Some(league),
+                    });
+                }
+            }
+        }
+        return;
+    }
     // The grid reader first. The tables fade in after Alt goes down, so a nearly empty read is taken
     // again a moment later.
-    let mut grid = read_grid(&spots);
+    let mut grid = read_grid(&spots, true);
     if grid.as_ref().map_or(true, |g| grid_rows(g) < 2) {
         std::thread::sleep(std::time::Duration::from_millis(180));
-        if let Ok(again) = read_grid(&spots) {
+        if let Ok(again) = read_grid(&spots, true) {
             if grid.as_ref().map_or(true, |g| grid_rows(&again) > grid_rows(g)) {
                 grid = Ok(again);
             }
@@ -818,7 +864,9 @@ fn read_market(app: &AppHandle) {
     let grid = grid.ok();
     // Calibrated and read: the grid alone. Otherwise the older whole-table passes ride along too.
     if calibrated && grid.as_ref().is_some_and(|g| grid_rows(g) >= 2) {
-        let payload = MarketPayload { words: vec![], passes: vec![], want_name: names.want_name, have_name: names.have_name, error: None, grid, calibrated };
+        let short_league = stable_league();
+        let payload = MarketPayload { words: vec![], passes: vec![], want_name: names.want_name, have_name: names.have_name,
+            error: None, grid, calibrated, automatic, captured_at, short_league };
         let _ = app.emit("vaal-street-market", payload);
         return;
     }
@@ -833,14 +881,17 @@ fn read_market(app: &AppHandle) {
             result = Ok(again);
         }
     }
+    let short_league = stable_league();
     let payload = match result {
         Ok(mut passes) => {
             // The richest pass goes first in `words` for older pages; every pass rides along in `passes`.
             passes.sort_by_key(|words| std::cmp::Reverse(digit_words(words)));
             let words = passes.first().cloned().unwrap_or_default();
-            MarketPayload { words, passes, want_name: names.want_name, have_name: names.have_name, error: None, grid, calibrated }
+            MarketPayload { words, passes, want_name: names.want_name, have_name: names.have_name, error: None, grid,
+                calibrated, automatic, captured_at, short_league }
         }
-        Err(error) => MarketPayload { words: vec![], passes: vec![], want_name: names.want_name, have_name: names.have_name, error: Some(error), grid, calibrated },
+        Err(error) => MarketPayload { words: vec![], passes: vec![], want_name: names.want_name, have_name: names.have_name,
+            error: Some(error), grid, calibrated, automatic, captured_at, short_league },
     };
     let _ = app.emit("vaal-street-market", payload);
 }
@@ -1026,7 +1077,18 @@ mod hook {
         ALT_HELD.store(unsafe { GetAsyncKeyState(i32::from(VK_MENU)) } < 0, Ordering::SeqCst);
         let worker_app = app.clone();
         thread::spawn(move || {
-            for job in receiver {
+            loop {
+                let job = match receiver.recv_timeout(Duration::from_secs(1)) {
+                    Ok(job) => job,
+                    Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                    Err(mpsc::RecvTimeoutError::Timeout) => {
+                        if OPEN.load(Ordering::SeqCst) && AUTO_CAPTURE.load(Ordering::SeqCst)
+                            && !CALIBRATING.load(Ordering::SeqCst) && ALT_HELD.load(Ordering::SeqCst) && game_in_front() {
+                            read_market(&worker_app, true);
+                        }
+                        continue;
+                    }
+                };
                 if !OPEN.load(Ordering::SeqCst) {
                     continue;
                 }
@@ -1049,7 +1111,7 @@ mod hook {
                     Job::Market => {
                         // Give the screen a moment to drop our hidden windows before the capture.
                         thread::sleep(Duration::from_millis(60));
-                        read_market(&worker_app);
+                        read_market(&worker_app, false);
                     }
                 }
             }

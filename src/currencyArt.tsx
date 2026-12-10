@@ -162,6 +162,18 @@ export function currencyName(id: string): string {
   return lookup(id)?.[1] ?? aliases.get(cleanKey) ?? (id.split('/').at(-1) ?? id).replace(/([a-z])([A-Z])/g, '$1 $2');
 }
 
+/** Match an exchange name without allowing OCR to merge distinct items or gem levels. */
+export async function exchangeItemName(raw: string): Promise<string | null> {
+  const text = raw.replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s+/g, ' ').trim();
+  const key = nameKey(text);
+  if (!key) return null;
+  if (['divine orb', 'chaos orb', 'exalted orb'].includes(key)) return (key[0].toUpperCase() + key.slice(1)).replace(' orb', ' Orb');
+  const catalog = await ensureCatalog().catch(() => null);
+  const withoutIconNoise = key.replace(/^(?:[a-z]{1,2} )+(?=[a-z]{3})/, '');
+  const item = catalog?.index.get(key) ?? catalog?.index.get(withoutIconNoise);
+  return item?.[1] ?? null;
+}
+
 function editDistance(a: string, b: string): number {
   let previous = Array.from({length: b.length + 1}, (_, index) => index);
   for (let i = 1; i <= a.length; i++) {

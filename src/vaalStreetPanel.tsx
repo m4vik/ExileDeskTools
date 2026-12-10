@@ -1,15 +1,18 @@
 import {useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type WheelEvent} from 'react';
 import {
-  appendQuote, appendTrade, bestMarketBook, bookFlip, bookFromGrid, bookPrices, counterpart, currencyOfName, divineBalance, flipPlan, marketPricing, parseMarketWords,
+  appendQuote, appendTrade, bestMarketBook, bookFlip, bookFromGrid, bookPrices, counterpart, currencyOfName, divineBalance, flipPlan, marketPricing, parseMarketWords, parseRatio,
   priceDisplay, priceStep, ratioLabel, ratioNumber, ratioOfPrice, reducedRatio, tradesOfDay, VS_CURRENCIES, type BookPrices, type BookQuote, type GridRead,
   type MarketBook, type MarketPricing, type MarketWord, type QuotePoint, type VsCurrency,
 } from '../shared/vaalStreet';
-import {CurrencyIcon, matchItemName} from './currencyArt';
+import {CurrencyIcon, exchangeItemName, matchItemName} from './currencyArt';
 import {ItemIcon} from './ui/components';
 import {broadcast, call, emitInBrowser, isTauri, read, read as readStore, subscribe, write} from './native';
 import {QUOTES_EVENT, QUOTES_KEY} from './vaalCharts';
 import {MARKET_LAST_KEY, useVsLog, useVsRates, VS_IDEA_EVENT, VS_IDEA_KEY, type VsIdea} from './vaalStreetData';
 import {useVaalWindow} from './vaalWindow';
+import {shortBook} from '../shared/shortArbitrage';
+import {ShortExchange} from './shortExchange';
+import {recordShortBook} from './shortExchangeStore';
 import './vaalStreetPanel.css';
 
 const SHORT: Record<VsCurrency, string> = {chaos: 'c', divine: 'div', exalted: 'ex'};
@@ -25,6 +28,7 @@ type RowPick = {price: number; stock: number | null; shift: boolean; ctrl: boole
 export type MarketPayload = {
   words: MarketWord[]; passes?: MarketWord[][]; grid?: GridRead | null; calibrated?: boolean;
   wantName: string; haveName: string; error: string | null;
+  automatic?: boolean; capturedAt?: number; shortLeague?: string | null;
 };
 
 /** The order book of an Alt+R read: the grid reader's, or the older word passes when it found less. */
@@ -153,6 +157,9 @@ export function VaalStreetPanel() {
   const [locked, setLocked] = useState<{want: number; have: number} | null>(null);
   const [view, setView] = useState<View>({inventory: true});
   const [ideasOpen, setIdeasOpen] = useState(false);
+  const [shortOpen, setShortOpen] = useState(false);
+  const [autoCapture, setAutoCapture] = useState(false);
+  const [captured, setCaptured] = useState('');
   const [flash, setFlash] = useState('');
   const [error, setError] = useState('');
   const [market, setMarket] = useState<{prices: BookPrices; pricing: MarketPricing; at: number; rows: number} | null>(null);
@@ -205,6 +212,10 @@ export function VaalStreetPanel() {
   const show = (text: string) => {
     setFlash(text);
     window.setTimeout(() => setFlash(current => (current === text ? '' : current)), 4000);
+  };
+
+  const changeCapture = (enabled: boolean) => {
+    void call('vaal_street_auto_capture', {enabled}).then(() => setAutoCapture(enabled)).catch(err => setError(String(err)));
   };
 
   /** Names from the game: the currency sides and the flip currency follow them. */
@@ -265,9 +276,25 @@ export function VaalStreetPanel() {
         setOrderSet(null);
       })),
       subscribe<MarketPayload>('vaal-street-market', payload => void (async () => {
+        const {shortLeague, capturedAt} = payload;
+        const book = bookOfPayload(payload);
+        const available = payload.automatic ? (payload.grid?.rows ?? []).flatMap(row => {
+          if (row.kind !== 'row' || row.table !== 'available' || !row.sure || !row.ratios.length) return [];
+          const ratio = parseRatio(row.ratios[0]);
+          return ratio ? [{...ratio, worse: row.worse, stock: row.stock, text: row.text}] : [];
+        }) : book.available;
+        if (shortLeague && capturedAt && !payload.error && available.length) {
+          void Promise.all([exchangeItemName(payload.haveName), exchangeItemName(payload.wantName)]).then(([from, to]) => {
+            if (!from || !to) return;
+            const snapshot = shortBook(shortLeague, from, to, available, capturedAt);
+            if (snapshot) return recordShortBook(snapshot).then(() => setCaptured(
+              snapshot.levels.length ? `Captured ${from} → ${to}` : `No exact lot for ${from} → ${to}`,
+            ));
+          }).catch(() => setError('Could not save this exchange capture.'));
+        }
+        if (payload.automatic) return;
         void write(MARKET_LAST_KEY, {at: Date.now(), ...payload}).catch(() => {});
         const read = await applyNames(payload);
-        const book = bookOfPayload(payload);
         const rows = book.available.length + book.competing.length;
         if (payload.error && !rows) {
           setError(payload.error);
@@ -313,6 +340,7 @@ export function VaalStreetPanel() {
       subscribe('vaal-street-open', () => {
         setError('');
         setIdeasOpen(false);
+        setAutoCapture(false);
       }),
       subscribe(VS_IDEA_EVENT, loadIdea),
       subscribe<boolean>('vaal-ideas-state', open => setIdeasOpen(!!open)),
@@ -461,6 +489,10 @@ export function VaalStreetPanel() {
         <CurrencyIcon id="divine" size={14}/>
       </span>
       <span className="vsp-tools">
+        <button type="button" className={shortOpen ? 'vsp-on' : ''} aria-pressed={shortOpen} onClick={() => {
+          stopTyping();
+          setShortOpen(!shortOpen);
+        }} title="Short Arbitrage from recent Currency Exchange captures">Short</button>
         <button type="button" className={ideasOpen ? 'vsp-on' : ''} aria-pressed={ideasOpen} onClick={toggleIdeas} title="Flip ideas">Ideas</button>
         <button type="button" className={view.inventory ? 'vsp-on' : ''} aria-pressed={view.inventory} onClick={() => changeView({...view, inventory: !view.inventory})}
           title={view.inventory ? 'Inventory open: the exchange sits left of centre. Click if your inventory is closed, or the clicks miss the boxes.' : 'Inventory closed: the exchange is centred. Click if your inventory is open.'}>Inv</button>
@@ -470,6 +502,17 @@ export function VaalStreetPanel() {
       </span>
     </header>
 
+    {shortOpen ? <div onFocus={event => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) startTyping();
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) stopTyping();
+    }} onKeyDown={onKey}>
+      <Section title="Short Arbitrage" extra={isTauri() && <button type="button" aria-pressed={autoCapture}
+        className={autoCapture ? 'vsp-on' : ''} onClick={() => changeCapture(!autoCapture)}>Auto capture</button>}>
+        <p className="vsp-muted" role="status">{error || captured || 'Hold Alt over Market Ratio or press Alt+R.'}</p>
+        <ShortExchange compact/>
+      </Section>
+    </div> : <>
     <div className="vsp-pair" title="Read from the exchange (click a box or Alt+R)">
       <ItemChip name={names.want} side="I want"/>
       <span className="vsp-arrow" aria-hidden="true">←</span>
@@ -558,5 +601,6 @@ export function VaalStreetPanel() {
     </Section>
 
     <footer className="vsp-next" role="status"><span className="vsp-next-tag">Next</span><span>{next}</span></footer>
+    </>}
   </div>;
 }

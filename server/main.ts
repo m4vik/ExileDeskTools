@@ -161,6 +161,11 @@ api.get('/v1/market/planner-rates',async(_req,reply)=>{
   }catch(e){return reply.code(503).send({error:String(e instanceof Error?e.message:e)})}
 });
 
+api.get('/v1/market/exchange-fees',async(_req,reply)=>{
+  try{return await memoTrade('/api/exiledesk/exchange-fees',60_000)}
+  catch(e){return reply.code(503).send({error:String(e instanceof Error?e.message:e)})}
+});
+
 // Every currency with a value, most traded first, for picking pinned ticker slots.
 api.get<{Querystring:{league?:string}}>('/v1/market/exchange-items',async(_req,reply)=>{
   try{

@@ -26,6 +26,7 @@ const { runGracefulUpdateInstall } = require('./update-install.js')
 const { createRespawner, onceGone } = require('./respawn.js')
 const { boot } = require('./startup.js')
 const { serveStatic } = require('./ui-files.js')
+const { shortExchangeBooks } = require('./short-exchange.js')
 const { makeExporter } = require('./export-file.js')
 
 // In-memory log rings (local only, never sent anywhere):
@@ -361,6 +362,11 @@ async function connectPoeSession() {   // menu entry point: adds dialogs
 }
 
 ipcMain.handle('app-version', () => app.getVersion())
+ipcMain.handle('short-exchange:books', event => {
+  if (!win || event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame ||
+    !event.senderFrame?.url.startsWith(uiUrl + '/')) return []
+  return shortExchangeBooks()
+})
 
 // OS notifications from the MAIN process: on macOS a renderer (HTML5) Notification carries no app
 // identity and is easy for the system to suppress; a main-process one shows as "Arbiter" in

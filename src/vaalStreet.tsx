@@ -12,6 +12,7 @@ import {FlipIdeasList} from './vaalIdeas';
 import {MARKET_LAST_KEY, useVsLog, useVsRates} from './vaalStreetData';
 import {Card, EmptyState, ItemIcon, KeyList} from './ui/components';
 import {UiIcon} from './ui/icons';
+import {ShortExchange} from './shortExchange';
 
 /** One side of a logged trade: amount, then the item's icon (the name read on screen, or the currency). */
 function Side({amount, currency, item}: {amount: number; currency: VsCurrency | null; item?: string}) {
@@ -157,6 +158,9 @@ export function VaalStreetPage({bindings, onBindings}: {bindings: Bindings; onBi
       <li className="ui-step"><span className="ui-step-num">3</span><b>Hold <kbd className="ui-kbd">Alt</kbd> + <kbd className="ui-kbd">R</kbd></b><small>Reads sellers, buyers and the spread</small></li>
       <li className="ui-step"><span className="ui-step-num">4</span><b>Set order, right-click boxes</b><small>Numbers are typed in; the trade is logged</small></li>
     </ol>
+    <Card title="Short Arbitrage" sub="Compare fast flips from recent in-game Currency Exchange captures">
+      <ShortExchange/>
+    </Card>
     <Card title="Panel controls" help={<>
       <p>Hold Alt, press R: the game shows Available trades (people selling) and Competing trades (other buyers). The panel reads both once and suggests a flip: buy one step above the best buyer, sell one step under the cheapest seller.</p>
       <p>Set buy order (or Set sell order) puts the numbers in the panel; right-click the game's boxes to type them in. Selling needs the items swapped in the exchange first. Place order logs the trade and resets the panel to 0 : 0.</p>

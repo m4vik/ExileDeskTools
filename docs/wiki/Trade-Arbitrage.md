@@ -8,6 +8,8 @@ gold fee of every step, and estimates how long each step takes to fill.
 
 ![Arbitrage with one loop open](img/tr-arb-loop.png)
 
+**Short** opens the scanner for recent in-game Vaal Street captures. Use it for fast two- and three-order flips that fit a particular capital and gold budget. [How to capture a pair](Vaal-Street.md#short-arbitrage)
+
 ## Before you start
 
 1. Put your currency in **Stash → Stash** (see [Stash and Convert](Trade-Stash.md)). Arbitrage only builds
