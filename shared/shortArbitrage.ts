@@ -126,3 +126,140 @@ export function scanShortArbitrage(books: readonly ShortBook[], league: string, 
   }
   return results.sort(compare);
 }
+
+// ---- Route board: every start currency, up to four orders, one comparable value -------------------
+
+/** Value of one unit of each settlement currency in Exalted, from the freshest captured base pairs. */
+export type ShortValues = Record<ShortCurrency, number | null>;
+export type ShortHoldings = Record<ShortCurrency, number>;
+export type ShortRouteOptions = {
+  /** '' = every currency with a holding. */
+  start: ShortCurrency | '';
+  /** '' = any scanned item, and pure currency triangles. */
+  item: string;
+  holdings: ShortHoldings;
+  gold: number;
+  /** Gold per Exalted the player would pay; null leaves gold out of the profit. */
+  goldPerExalted: number | null;
+  maxLegs: 2 | 3 | 4;
+};
+export type ShortRoute = ShortPlan & {
+  start: ShortCurrency;
+  /** Profit after gold when gold is valued, otherwise before it, in the start currency. */
+  gain: number;
+  /** `gain` in Exalted (null without a captured base rate). */
+  gainEx: number | null;
+  /** Gain per 1000 gold spent, in Exalted. */
+  perThousandGold: number | null;
+};
+
+const bestRate = (book: ShortBook) => {
+  const level = book.levels[0];
+  return level ? level.receive / level.pay : null;
+};
+
+/** Exalted per unit, the midpoint of both captured directions when both exist. */
+export function shortValues(books: readonly ShortBook[], league: string, now: number): ShortValues {
+  const fresh = books.filter(book => book.league === league && book.levels.length && freshShortBook(book, now));
+  const direct = (from: ShortCurrency, to: ShortCurrency) => {
+    const forward = fresh.find(book => book.from === from && book.to === to);
+    const back = fresh.find(book => book.from === to && book.to === from);
+    const quotes = [forward && bestRate(forward), back && bestRate(back) && 1 / bestRate(back)!]
+      .filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0);
+    // A geometric mean keeps a wide spread symmetric between the two directions.
+    return quotes.length ? Math.exp(quotes.reduce((sum, q) => sum + Math.log(q), 0) / quotes.length) : null;
+  };
+  const ex = 'Exalted Orb', chaos = 'Chaos Orb', div = 'Divine Orb';
+  let divine = direct(div, ex), chaosEx = direct(chaos, ex);
+  const divChaos = direct(div, chaos);
+  if (divine === null && chaosEx !== null && divChaos !== null) divine = divChaos * chaosEx;
+  if (chaosEx === null && divine !== null && divChaos !== null) chaosEx = divine / divChaos;
+  return {[ex]: 1, [chaos]: chaosEx, [div]: divine} as ShortValues;
+}
+
+/** Comparable value first (Exalted), known gold before unknown, then cheaper in gold. */
+export function compareShortRoutes(a: ShortRoute, b: ShortRoute): number {
+  const value = (route: ShortRoute) => route.gainEx ?? route.plan.roi / 100;
+  return Number(b.goldKnown) - Number(a.goldKnown) || value(b) - value(a) || a.plan.gold - b.plan.gold || a.plan.spent - b.plan.spent;
+}
+
+/** Closed loops from each start currency through at most one item, sized to the holdings and gold. */
+export function scanShortRoutes(books: readonly ShortBook[], league: string, options: ShortRouteOptions,
+  fees: GoldFees['fees'], now: number): ShortRoute[] {
+  if (!league || !Number.isSafeInteger(options.gold) || options.gold < 0) return [];
+  const usable = books.filter(book => book.league === league && book.levels.length && freshShortBook(book, now));
+  const outgoing = new Map<string, ShortBook[]>();
+  for (const book of usable) outgoing.set(book.from, [...outgoing.get(book.from) ?? [], book]);
+  const values = shortValues(books, league, now);
+  const goldPerEx = options.goldPerExalted && options.goldPerExalted > 0 ? options.goldPerExalted : null;
+  const routes: ShortRoute[] = [];
+
+  function size(path: ShortBook[], start: ShortCurrency) {
+    const assets = [start, ...path.map(book => book.to)];
+    const fee = path.map(book => Object.hasOwn(fees, book.to) && Number.isSafeInteger(fees[book.to]) && fees[book.to] >= 0
+      ? fees[book.to] : null);
+    const goldKnown = fee.every(value => value !== null);
+    const value = values[start];
+    // Gold per unit of the start currency: gold per Exalted × Exalted per unit.
+    const goldPerUnit = goldPerEx !== null && value ? goldPerEx * value : null;
+    const capacity = {units: options.holdings[start], gold: options.gold, goldPerUnit: goldPerUnit ?? Infinity};
+    // Each order is placed at one ratio. Deep books are cut to their best levels so four legs stay quick.
+    const depth = path.length >= 4 ? 3 : path.length === 3 ? 4 : 6;
+    let best: ShortRoute | undefined;
+    const tryLevels = (levels: ShortLevel[]) => {
+      if (levels.length < path.length) {
+        for (const level of path[levels.length].levels.slice(0, depth)) tryLevels([...levels, level]);
+        return;
+      }
+      const quotes: Quote<string>[] = levels.map((level, index) => ({
+        from: path[index].from, to: path[index].to, pay: level.pay, receive: level.receive,
+        lots: Math.floor(level.stock / level.receive), gold: (fee[index] ?? 0) * level.receive,
+      }));
+      if (quotes.some(quote => !Number.isSafeInteger(quote.gold))) return;
+      const plan = sizeExchangeRoute(quotes, capacity);
+      if (!plan) return;
+      const net = goldKnown && goldPerUnit !== null ? plan.net : null;
+      const gain = net ?? plan.profit;
+      const gainEx = value ? gain * value : null;
+      const route: ShortRoute = {assets, quotes: levels, ages: path.map(book => book.at), plan, goldKnown, net, start, gain, gainEx,
+        perThousandGold: gainEx !== null && goldKnown && plan.gold > 0 ? 1000 * gainEx / plan.gold : null};
+      if (!best || compareShortRoutes(route, best) < 0) best = route;
+    };
+    tryLevels([]);
+    if (best) routes.push(best);
+  }
+
+  const starts = options.start ? [options.start] : [...SHORT_CURRENCIES];
+  for (const start of starts) {
+    if (!positiveInt(options.holdings[start])) continue;
+    const walk = (path: ShortBook[], seen: Set<string>) => {
+      const at = path.length ? path.at(-1)!.to : start;
+      for (const book of outgoing.get(at) ?? []) {
+        if (book.to === start) {
+          const items = path.map(step => step.to).filter(name => !isCore(name));
+          if (path.length >= 1 && (!options.item || items.includes(options.item))) size([...path, book], start);
+          continue;
+        }
+        // Room for this order and the one back to the start; one item at most.
+        if (seen.has(book.to) || path.length + 2 > options.maxLegs) continue;
+        if (!isCore(book.to) && [...seen].some(name => !isCore(name))) continue;
+        walk([...path, book], new Set([...seen, book.to]));
+      }
+    };
+    walk([], new Set([start]));
+  }
+  return routes.sort(compareShortRoutes);
+}
+
+export type ShortDirection = {from: string; to: string; book: ShortBook | null; fresh: boolean};
+
+/** The directions a scan needs: the six between the settlement currencies, then the item's six. */
+export function shortDirections(books: readonly ShortBook[], league: string, item: string, now: number): ShortDirection[] {
+  const pairs: [string, string][] = [];
+  for (const from of SHORT_CURRENCIES) for (const to of SHORT_CURRENCIES) if (from !== to) pairs.push([from, to]);
+  if (item) for (const currency of SHORT_CURRENCIES) pairs.push([currency, item], [item, currency]);
+  return pairs.map(([from, to]) => {
+    const book = books.find(entry => entry.league === league && entry.from === from && entry.to === to) ?? null;
+    return {from, to, book, fresh: !!book && book.levels.length > 0 && freshShortBook(book, now)};
+  });
+}

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { readShortBooks } from '../../../../shared/shortArbitrage.ts'
 import { ShortArbitrageView } from '../../../../shared/shortArbitrageView.tsx'
 import { api } from '../lib/api.js'
+import Cur from './Cur.jsx'
+
+const icon = (name, size) => <Cur name={name} size={size} />
 
 export default function ShortArbitrage({ league }) {
   const [books, setBooks] = useState([])
@@ -38,10 +41,10 @@ export default function ShortArbitrage({ league }) {
     }
   }, [read, league])
 
-  return <div className="card">
-    <h2>Short Arbitrage</h2>
-    {!read && <p>Open the Trade desktop app to read Vaal Street captures from this computer.</p>}
-    {problem && <p role="status">{problem}</p>}
-    <ShortArbitrageView books={books} fees={fees} league={league} />
-  </div>
+  // The same rail-and-loops layout as Market routes (RoutesView); Trade's stylesheet draws it.
+  return <>
+    {!read && <div className="notice">Open the Trade desktop app to read Vaal Street captures from this computer.</div>}
+    {problem && <div className="notice error" role="status">{problem}</div>}
+    <ShortArbitrageView books={books} fees={fees} league={league} variant="trade" icon={icon} />
+  </>
 }

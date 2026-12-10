@@ -1,101 +1,265 @@
-import {useEffect, useId, useMemo, useState} from 'react';
+import {Fragment, useEffect, useMemo, useState, type ReactNode} from 'react';
 import {
-  freshShortBook, scanShortArbitrage, SHORT_CURRENCIES, type GoldFees, type ShortBook, type ShortCurrency,
+  freshShortBook, scanShortRoutes, shortDirections, shortValues, SHORT_CURRENCIES,
+  type GoldFees, type ShortBook, type ShortCurrency, type ShortHoldings, type ShortRoute,
 } from './shortArbitrage.ts';
 import './shortArbitrage.css';
 
-const format = (n: number) => n.toLocaleString(undefined, {maximumFractionDigits: 3});
-const signed = (n: number) => (n > 0 ? '+' : '') + format(n);
-const emptyFees: GoldFees['fees'] = {};
-const age = (time: number, now: number) => Math.max(0, Math.floor((now - time) / 1000)) + 's';
+// Short Arbitrage: loops through the Currency Exchange from what the player read in game seconds ago.
+// The layout follows ExileDesk Trade's Arbitrage (rail with capital and filters, a table of the best
+// loops, a row opens its steps), so Trade's own styles apply there and shortArbitrage.css styles the
+// same class names inside Exile Desk.
 
-export function ShortArbitrageView({books, league, fees, compact = false}: {
-  books: readonly ShortBook[]; league: string; fees?: GoldFees; compact?: boolean;
+const SETTINGS_KEY = 'exile-short-arbitrage-v2';
+const SHORT_NAME: Record<ShortCurrency, string> = {'Exalted Orb': 'Ex', 'Chaos Orb': 'C', 'Divine Orb': 'Div'};
+type Settings = {holdings: Record<ShortCurrency, string>; gold: string; goldPerEx: string; start: ShortCurrency | ''; item: string; legs: 3 | 4};
+const DEFAULTS: Settings = {
+  holdings: {'Exalted Orb': '1000', 'Chaos Orb': '0', 'Divine Orb': '5'}, gold: '200000', goldPerEx: '', start: '', item: '', legs: 4,
+};
+type Sort = 'value' | 'roi' | 'gold' | 'perGold';
+
+function loadSettings(): Settings {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null');
+    if (saved && typeof saved === 'object') return {...DEFAULTS, ...saved, holdings: {...DEFAULTS.holdings, ...saved.holdings}};
+  } catch { /* storage unavailable */ }
+  return DEFAULTS;
+}
+
+const format = (n: number, digits = 2) => n.toLocaleString(undefined, {maximumFractionDigits: Math.abs(n) >= 100 ? 0 : digits});
+const signed = (n: number, digits = 2) => (n > 0 ? '+' : '') + format(n, digits);
+const age = (time: number, now: number) => {
+  const s = Math.max(0, Math.floor((now - time) / 1000));
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+};
+const whole = (text: string) => (/^\d+$/.test(text.trim()) ? Number(text) : NaN);
+const short = (name: string) => SHORT_NAME[name as ShortCurrency] ?? name;
+/** A rate as a player says it: ×150 for one in, ÷13 when 13 go in for one out. */
+const hop = (pay: number, receive: number) => receive >= pay ? '×' + format(receive / pay, 2) : '÷' + format(pay / receive, 2);
+const isCurrency = (name: string) => (SHORT_CURRENCIES as readonly string[]).includes(name);
+
+export type ShortIcon = (name: string, size: number) => ReactNode;
+
+export function ShortArbitrageView({books, league, fees, compact = false, variant = 'desk', icon}: {
+  books: readonly ShortBook[]; league: string; fees?: GoldFees; compact?: boolean; variant?: 'desk' | 'trade'; icon?: ShortIcon;
 }) {
-  const [start, setStart] = useState<ShortCurrency>('Exalted Orb');
-  const [item, setItem] = useState('');
-  const [units, setUnits] = useState('100');
-  const [gold, setGold] = useState('10000');
-  const [goldValue, setGoldValue] = useState('');
+  const [settings, setSettings] = useState<Settings>(loadSettings);
   const [now, setNow] = useState(Date.now);
-  const itemList = useId();
+  const [open, setOpen] = useState<string | null>(null);
+  const [sort, setSort] = useState<Sort>('value');
+  const [losing, setLosing] = useState(false);
   useEffect(() => {
-    const timer = window.setInterval(() => {if (!document.hidden) setNow(Date.now());}, 3000);
+    const timer = window.setInterval(() => {if (!document.hidden) setNow(Date.now());}, 1000);
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => setNow(Date.now()), [books]);
-  const local = books.filter(book => book.league === league);
-  const items = [...new Set(local.flatMap(book => [book.from, book.to]))]
-    .filter(name => !(SHORT_CURRENCIES as readonly string[]).includes(name)).sort();
-  const selected = items.find(name => name.toLowerCase() === item.trim().toLowerCase()) ?? item.trim();
-  const visible = local.filter(book => !selected || book.from === selected || book.to === selected ||
-    (SHORT_CURRENCIES as readonly string[]).includes(book.from) && (SHORT_CURRENCIES as readonly string[]).includes(book.to));
-  const recent = visible.filter(book => freshShortBook(book, now));
-  const fresh = recent.filter(book => book.levels.length > 0);
-  const budgetReady = units !== '' && gold !== '' && Number.isSafeInteger(Number(units)) && Number(units) > 0 &&
-    Number.isSafeInteger(Number(gold)) && Number(gold) >= 0;
-  const plans = useMemo(() => budgetReady ? scanShortArbitrage(books, league, start, selected,
-    {units: Number(units), gold: Number(gold), goldPerUnit: Number(goldValue)}, fees?.fees ?? emptyFees, now) : [],
-  [books, league, start, selected, units, gold, goldValue, fees, now, budgetReady]);
-  const missing = selected ? SHORT_CURRENCIES.flatMap(currency => currency === start
-    ? [[start, selected], [selected, start]]
-    : [[currency, start], [start, currency], [currency, selected], [selected, currency]])
-    .filter(([from, to]) => from !== to && !fresh.some(book => book.from === from && book.to === to)) : [];
-  const count = compact ? 4 : 12;
+  useEffect(() => {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage unavailable */ }
+  }, [settings]);
+  const set = (patch: Partial<Settings>) => setSettings(current => ({...current, ...patch}));
+  const mark = (name: string, size = 16) => icon ? <span className="short-icon" title={name}>{icon(name, size)}</span> : <b>{short(name)}</b>;
+  // Exalted, Chaos and Divine look alike as small icons: the rate list names them.
+  const label = (name: string, size = 14) => isCurrency(name) ? <b className="short-cur" title={name}>{short(name)}</b> : mark(name, size);
+  const amount = (n: number, name: string, size = 16) => <span className="short-amount"><b>{format(n)}</b> {label(name, size)}</span>;
 
-  return <section className={'short-exchange' + (compact ? ' short-exchange-compact' : '')} aria-label="Short Arbitrage">
-    <p className="short-status" aria-live="polite">
-      {league || 'No league selected'} · {fresh.length} recent {fresh.length === 1 ? 'direction' : 'directions'}
-      {visible.length > recent.length && ` · ${visible.length - recent.length} expired`}
-    </p>
-    <div className="short-fields">
-      <label>Start currency<select value={start} onChange={event => {
-        setStart(event.target.value as ShortCurrency);
-        setGoldValue('');
-      }}>{SHORT_CURRENCIES.map(name => <option key={name}>{name}</option>)}</select></label>
-      <label>Item<input list={itemList} value={item} placeholder="All scanned items" onChange={event => setItem(event.target.value)}/>
-        <datalist id={itemList}>{items.map(name => <option value={name} key={name}/>)}</datalist></label>
-      <label>Capital<input type="number" min="1" step="1" value={units} onChange={event => setUnits(event.target.value)}/></label>
-      <label>Gold budget<input type="number" min="0" step="1" value={gold} onChange={event => setGold(event.target.value)}/></label>
-      <label>Gold per {start.replace(' Orb', '')}<input type="number" min="0" step="any" value={goldValue} placeholder="Optional" onChange={event => setGoldValue(event.target.value)}/></label>
+  const local = useMemo(() => books.filter(book => book.league === league), [books, league]);
+  const items = useMemo(() => [...new Set(local.flatMap(book => [book.from, book.to]))].filter(name => !isCurrency(name)).sort(), [local]);
+  const item = items.includes(settings.item) ? settings.item : '';
+  const holdings = Object.fromEntries(SHORT_CURRENCIES.map(name => [name, whole(settings.holdings[name])])) as ShortHoldings;
+  const gold = whole(settings.gold);
+  const goldPerEx = Number(settings.goldPerEx.replace(',', '.'));
+  const budgetReady = Number.isSafeInteger(gold) && SHORT_CURRENCIES.every(name => Number.isSafeInteger(holdings[name])) &&
+    SHORT_CURRENCIES.some(name => holdings[name] > 0);
+  const routes = useMemo(() => budgetReady ? scanShortRoutes(books, league, {
+    start: settings.start, item, holdings, gold, goldPerExalted: goldPerEx > 0 ? goldPerEx : null, maxLegs: settings.legs,
+  }, fees?.fees ?? {}, now) : [],
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [books, league, settings, item, fees, now, budgetReady]);
+  const values = useMemo(() => shortValues(books, league, now), [books, league, now]);
+  const directions = shortDirections(books, league, item, now);
+  const fresh = local.filter(book => book.levels.length && freshShortBook(book, now));
+  const winners = routes.filter(route => route.gain > 0);
+  const sorted = [...(losing ? routes : winners)].sort((a, b) => {
+    if (sort === 'roi') return b.plan.roi - a.plan.roi;
+    if (sort === 'gold') return a.plan.gold - b.plan.gold;
+    if (sort === 'perGold') return (b.perThousandGold ?? -Infinity) - (a.perThousandGold ?? -Infinity);
+    return 0;   // the engine's order: value in Exalted
+  });
+  const shown = sorted.slice(0, compact ? 3 : 25);
+  const nearest = !winners.length ? routes.slice(0, compact ? 1 : 3) : [];
+  const missingBase = directions.slice(0, 6).filter(direction => !direction.fresh).length;
+  const missingItem = item ? directions.slice(6).filter(direction => !direction.fresh).length : 0;
+  const oldest = (route: ShortRoute) => Math.min(...route.ages);
+  const header = (key: Sort, label: string, title: string) => <th className={'num sortable' + (sort === key ? ' sorted' : '')} title={title}
+    onClick={() => setSort(key)}>{label}{sort === key ? ' ▾' : ''}</th>;
+
+  const scanList = <div className={'short-scan' + (compact ? ' short-scan-compact' : '')} aria-label="Exchange rates read in game">
+    {directions.map(({from, to, book, fresh: ok}, index) => {
+      const level = book?.levels[0];
+      const state = ok ? 'ok' : book ? 'old' : 'missing';
+      const title = book ? `${from} → ${to}: read ${age(book.at, now)} ago${level ? ` · pay ${level.pay}, get ${level.receive} · stock ${level.stock}` : ' · no exact lot'}${ok ? '' : ' · scan again'}`
+        : `${from} → ${to}: not read yet. In game: I have ${from}, I want ${to}, hold Alt over Market Ratio.`;
+      return <Fragment key={from + '>' + to}>
+        {index === 6 && <span className="short-scan-split" aria-hidden="true"/>}
+        <span className={'short-dir short-dir-' + state} title={title}>
+          <i aria-hidden="true"/>{label(from)}<span aria-hidden="true">→</span>{label(to)}
+          {!compact && <small>{level ? `${format(level.pay, 3)} : ${format(level.receive, 3)}` : book ? 'no lot' : '—'}</small>}
+          {!compact && <small className="short-dir-age">{book ? age(book.at, now) : ''}</small>}
+        </span>
+      </Fragment>;
+    })}
+  </div>;
+
+  const holdingsFields = <div className="short-holdings">
+    {SHORT_CURRENCIES.map(name => <label key={name} className="short-hold" title={`${name} you can put into a loop`}>
+      {label(name, 18)}
+      <input inputMode="numeric" aria-label={`${name} to use`} value={settings.holdings[name]}
+        onChange={event => set({holdings: {...settings.holdings, [name]: event.target.value.replace(/\D/g, '')}})}/>
+    </label>)}
+    <label className="short-hold" title="Gold you are willing to spend on fees">
+      <span className="short-gold-mark">Gold</span>
+      <input inputMode="numeric" aria-label="Gold budget" value={settings.gold} onChange={event => set({gold: event.target.value.replace(/\D/g, '')})}/>
+    </label>
+  </div>;
+
+  const startPicker = <div className="short-seg" role="group" aria-label="Start from">
+    <button type="button" className={'btn small' + (settings.start === '' ? ' primary' : '')} aria-pressed={settings.start === ''}
+      onClick={() => set({start: ''})}>Any</button>
+    {SHORT_CURRENCIES.map(name => <button key={name} type="button" className={'btn small' + (settings.start === name ? ' primary' : '')}
+      aria-pressed={settings.start === name} onClick={() => set({start: name})} title={`Start and end in ${name}`}>{label(name, 16)}</button>)}
+  </div>;
+
+  const itemPicker = <div className="short-items" role="group" aria-label="Item">
+    <button type="button" className={'btn small' + (item === '' ? ' primary' : '')} aria-pressed={item === ''} onClick={() => set({item: ''})}>All</button>
+    {items.map(name => <button key={name} type="button" className={'btn small' + (item === name ? ' primary' : '')} aria-pressed={item === name}
+      onClick={() => set({item: name})} title={name}>{mark(name, 16)}{!icon || !compact ? <span className="short-item-name">{name}</span> : null}</button>)}
+    {!items.length && <span className="muted">Read an item against Exalted, Chaos or Divine.</span>}
+  </div>;
+
+  const routeRow = (route: ShortRoute) => {
+    const key = route.assets.join('>');
+    const expanded = open === key;
+    const gain = route.gain;
+    return <Fragment key={key}>
+      <tr className="route" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : key)}>
+        <td className="loop-cell"><span className="loop">
+          {route.assets.map((name, index) => <Fragment key={index}>
+            {index > 0 && <span className="hop" title={`Pay ${route.quotes[index - 1].pay}, get ${route.quotes[index - 1].receive}`}>
+              <i className="k live"/>{hop(route.quotes[index - 1].pay, route.quotes[index - 1].receive)}</span>}
+            <span className="node">{label(name, 18)}</span>
+          </Fragment>)}
+        </span></td>
+        <td className="num">{amount(route.plan.spent, route.start, 15)}</td>
+        <td className="num"><span className={gain > 0 ? 'gain' : 'loss'}>{signed(gain)} {label(route.start)}</span>
+          {route.net === null && <small className="muted short-note short-block" title={route.goldKnown ? 'Set the gold value to subtract gold' : 'A gold fee is unknown'}> before gold</small>}
+          {!compact && <span className="muted short-pct">{signed(route.plan.roi, 1)}%</span>}
+        </td>
+        {!compact && <td className="num">{route.gainEx === null ? <span className="muted">–</span> : <>{signed(route.gainEx)} {label('Exalted Orb')}</>}</td>}
+        <td className="num">{route.goldKnown ? format(route.plan.gold) : <span className="muted" title="A gold fee is unknown">?</span>}</td>
+        {!compact && <td className="num">{route.perThousandGold === null ? <span className="muted">–</span> : format(route.perThousandGold)}</td>}
+        {!compact && <td className={'num' + (now - oldest(route) > 90_000 ? ' muted' : '')}>{age(oldest(route), now)}</td>}
+      </tr>
+      {expanded && <tr className="short-detail-row"><td colSpan={compact ? 4 : 7} style={{padding: 0}}>
+        <div className="detail">
+          <div className="row hint">
+            <span>Uses <b>{format(route.plan.spent)}</b> {label(route.start)} · ends with <b>{format(route.plan.returned)}</b>{' '}
+              {route.goldKnown ? `· about ${format(route.plan.gold)} gold` : '· gold fee unknown'}</span>
+          </div>
+          <table>
+            <thead><tr><th>Step · in game</th><th className="num" title="What one lot pays and gets">Lot</th>
+              {!compact && <th className="num">Stock</th>}<th className="num">Gold</th>{!compact && <th className="num">Read</th>}</tr></thead>
+            <tbody>{route.plan.steps.map((step, index) => {
+              const level = route.quotes[index];
+              return <tr key={index}>
+                <td>{index + 1} · I have {amount(step.paid, step.from, 15)} → I want {amount(step.received, step.to, 15)}
+                  {step.remaining > 0 && <small className="muted"> · {format(step.remaining)} {short(step.from)} {index ? 'left over' : 'kept'}</small>}</td>
+                <td className="num">{level.pay} : {level.receive}</td>
+                {!compact && <td className="num">{format(level.stock)}</td>}
+                <td className="num">{route.goldKnown ? format(step.gold) : '?'}</td>
+                {!compact && <td className="num">{age(route.ages[index], now)}</td>}
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
+      </td></tr>}
+    </Fragment>;
+  };
+
+  const table = (list: ShortRoute[]) => <table className="short-table">
+    <thead><tr>
+      <th>Loop</th>
+      <th className="num">Needs</th>
+      {header('roi', 'Profit', 'Profit in the start currency; sort by return')}
+      {!compact && header('value', 'In Ex', 'Profit valued in Exalted from the rates you read')}
+      {header('gold', 'Gold', 'Gold fees for every order')}
+      {!compact && header('perGold', 'Ex / 1k gold', 'Profit per 1000 gold spent: skips loops that burn gold for dust')}
+      {!compact && <th className="num" title="The oldest rate in the loop">Read</th>}
+    </tr></thead>
+    <tbody>{list.map(routeRow)}</tbody>
+  </table>;
+
+  const status = !league ? 'Choose a league first.'
+    : !local.length ? 'Nothing read yet. Open the exchange in game, turn on Auto capture and hold Alt over Market Ratio for each pair below.'
+      : !fresh.length ? 'Every rate is older than three minutes. Read the pairs again.'
+        : !budgetReady ? 'Enter whole amounts of the currency you hold and a gold budget.'
+          : null;
+
+  const results = <>
+    {status && <p className="notice">{status}</p>}
+    {!status && (missingBase > 0 || missingItem > 0) && <p className="hint short-todo">
+      {missingBase > 0 && <>Read {missingBase} more currency {missingBase === 1 ? 'rate' : 'rates'} for conversions. </>}
+      {missingItem > 0 && <>{missingItem} {missingItem === 1 ? 'direction' : 'directions'} of {item} not read yet. </>}
+      Hover a grey pair to see which items to set in the exchange.
+    </p>}
+    {!status && <div className="loops-head"><span>{winners.length ? `${winners.length} profitable ${winners.length === 1 ? 'loop' : 'loops'}` : 'No profitable loop right now'}</span>
+      <span className="muted">{fresh.length} fresh {fresh.length === 1 ? 'rate' : 'rates'}{values['Divine Orb'] ? ` · 1 Div ≈ ${format(values['Divine Orb'], 0)} Ex` : ''}</span></div>}
+    {shown.length > 0 && table(shown)}
+    {!status && !winners.length && nearest.length > 0 && <>
+      <p className="hint">Closest loops, all losing at these rates:</p>
+      {table(nearest)}
+    </>}
+    {!status && routes.length > winners.length && winners.length > 0 && !compact && <label className="short-check">
+      <input type="checkbox" checked={losing} onChange={event => setLosing(event.target.checked)}/> Show losing loops too</label>}
+    {!compact && <p className="hint short-foot">Each order fills at one read ratio in whole lots; leftovers stay in your inventory and are not counted. Rates expire three minutes after they are read. Check every ratio again before you place the order.</p>}
+  </>;
+
+  if (compact) {
+    return <section className={`short-exchange short-${variant} short-exchange-compact`} aria-label="Short Arbitrage">
+      {scanList}
+      {holdingsFields}
+      <div className="short-line">{startPicker}<button type="button" className={'btn small' + (settings.legs === 4 ? ' primary' : '')}
+        aria-pressed={settings.legs === 4} onClick={() => set({legs: settings.legs === 4 ? 3 : 4})}
+        title="Allow a fourth order, e.g. buy Divine with Exalted before buying the item">4 steps</button></div>
+      {itemPicker}
+      {results}
+    </section>;
+  }
+
+  return <section className={`short-exchange short-${variant} workspace`} aria-label="Short Arbitrage">
+    <div className="rail">
+      <div className="capcard">
+        <h2>What you can use</h2>
+        {holdingsFields}
+        <div className="field short-gold-value">
+          <label htmlFor="short-gold-value">Gold per Exalted <span className="muted">(optional)</span></label>
+          <input id="short-gold-value" inputMode="decimal" placeholder="e.g. 300" value={settings.goldPerEx}
+            onChange={event => set({goldPerEx: event.target.value.replace(/[^\d.,]/g, '')})}
+            title="What gold is worth to you. With a value, profit is counted after gold."/>
+        </div>
+      </div>
+      <h2>Start from</h2>
+      {startPicker}
+      <h2>Item</h2>
+      {itemPicker}
+      <h2>Route length</h2>
+      <div className="short-seg" role="group" aria-label="Route length">
+        {([3, 4] as const).map(legs => <button key={legs} type="button" className={'btn small' + (settings.legs === legs ? ' primary' : '')}
+          aria-pressed={settings.legs === legs} onClick={() => set({legs})}>{legs === 3 ? 'Up to 3 orders' : 'Up to 4 orders'}</button>)}
+      </div>
+      <h2>Rates read in game</h2>
+      {scanList}
+      <p className="hint">Green: fresh · amber: older than 3 min · grey: not read. The first six are the currency rates, the rest belong to the chosen item.</p>
     </div>
-    {!local.length && <p>Open Vaal Street in game. Hold Alt over Market Ratio with Auto capture on, or press Alt+R. Swap the exchange boxes to capture the reverse.</p>}
-    {local.length > 0 && !fresh.length && <p>Read a pair with available stock in game. Captures expire after three minutes.</p>}
-    {fresh.length > 0 && budgetReady && !plans.length && <p>No complete route fills within these budgets. Scan the missing directions or check for a larger offer.</p>}
-    {!budgetReady && <p>Enter a whole starting amount and gold budget.</p>}
-    {plans.length > 0 && <div className="short-routes">
-      <p>Each step uses one observed price level. Profit excludes leftover items and intermediate currency.</p>
-      {plans.slice(0, count).map(result => {
-        const {plan} = result;
-        const display = result.net ?? plan.profit;
-        return <details key={JSON.stringify(result.assets)}>
-          <summary><b>{result.assets.join(' → ')}</b>
-            <span className={display > 0 ? 'short-gain' : 'short-loss'}>{signed(display)} {result.net === null ? 'before gold' : 'net'}</span>
-          </summary>
-          <p>{format(plan.spent)} committed · {format(plan.returned)} returned · {result.goldKnown
-            ? `est. ${format(plan.gold)} gold` : 'fee incomplete · gold budget unverified'}
-            {result.net !== null && ` · ${format(plan.roi)}% ROI`}</p>
-          <ol>{plan.steps.map((step, index) => <li key={step.from}>
-            Give <b>{format(step.paid)} {step.from}</b> → get <b>{format(step.received)} {step.to}</b>
-            <small>{format(result.quotes[index].stock)} in stock at {format(result.quotes[index].pay)} : {format(result.quotes[index].receive)}
-              {' · read ' + age(result.ages[index], now) + ' ago'}
-              {result.goldKnown && ` · est. ${format(step.gold)} gold`}
-              {step.remaining > 0 && ` · ${format(step.remaining)} ${step.from} ${index ? 'left over' : 'held back'}`}</small>
-          </li>)}</ol>
-        </details>;
-      })}
-    </div>}
-    {missing.length > 0 && <details className="short-book-list">
-      <summary>Directions to scan ({missing.length})</summary>
-      <ul>{missing.map(([from, to]) => <li key={JSON.stringify([from, to])}>{from} → {to}</li>)}</ul>
-    </details>}
-    {visible.length > 0 && <details className="short-book-list">
-      <summary>Game captures ({visible.length})</summary>
-      <ul>{visible.map(book => <li key={JSON.stringify([book.from, book.to])}>
-        {book.from} → {book.to} <small>{age(book.at, now)} ago{freshShortBook(book, now)
-          ? (book.levels.length ? '' : ' · no exact lot')
-          : ' · expired'}</small>
-      </li>)}</ul>
-    </details>}
+    <div className="main">{results}</div>
   </section>;
 }
