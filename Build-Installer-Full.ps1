@@ -12,8 +12,9 @@
     -NoPull     do not update from GitHub first
     -SkipTests  build without running npm test
     -CheckOnly  only report what is installed and what is missing
+    -Release    build signed updater files for a GitHub release
 #>
-param([switch]$NoPull, [switch]$SkipTests, [switch]$CheckOnly)
+param([switch]$NoPull, [switch]$SkipTests, [switch]$CheckOnly, [switch]$Release)
 
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
@@ -147,9 +148,9 @@ try {
     }
 
     Step 'Сборка установщика (первая сборка Rust идёт 5–15 минут)'
-    & (Join-Path $root 'Build-Installer.ps1')
+    & (Join-Path $root 'Build-Installer.ps1') -Release:$Release
 
-    $bundle = Join-Path $root 'src-tauri\target\installer\x86_64-pc-windows-msvc\release\bundle\nsis'
+    $bundle = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc\release\bundle\nsis'
     $installer = Get-ChildItem -Path $bundle -Filter '*-setup.exe' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (!$installer) { throw "Сборка закончилась, но установщик не найден в $bundle." }
     Step 'Готово'

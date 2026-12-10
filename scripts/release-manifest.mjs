@@ -1,4 +1,4 @@
-// After Build-Installer.ps1: the files to upload to a GitHub release of m4vik/ExileDeskTools.
+// After Build-Installer.ps1 -Release: the files to upload to a GitHub release of m4vik/ExileDeskTools.
 //
 //   release/ExileDesk_<version>_x64-setup.exe       the installer (space-free name: GitHub renames spaces)
 //   release/ExileDesk_<version>_x64-setup.exe.sig   its updater signature
@@ -16,10 +16,10 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = name => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 
 const version = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8')).version;
-const target = process.env.CARGO_TARGET_DIR ?? path.join(root, 'src-tauri/target/installer');
+const target = process.env.CARGO_TARGET_DIR ?? path.join(root, 'src-tauri/target/installer-release');
 const nsis = path.join(target, 'x86_64-pc-windows-msvc/release/bundle/nsis');
 const setup = fs.existsSync(nsis) && fs.readdirSync(nsis).find(name => name.endsWith(`_${version}_x64-setup.exe`));
-if (!setup) throw Error(`No ${version} setup in ${nsis}. Run Build-Installer.ps1 first.`);
+if (!setup) throw Error(`No ${version} setup in ${nsis}. Run Build-Installer.ps1 -Release first.`);
 const signature = path.join(nsis, setup + '.sig');
 if (!fs.existsSync(signature)) throw Error(`${setup}.sig is missing: the build ran without the updater signing key.`);
 

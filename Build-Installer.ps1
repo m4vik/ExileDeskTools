@@ -1,5 +1,12 @@
-param([switch]$SkipTrade)
+param([switch]$SkipTrade, [switch]$Release)
 $ErrorActionPreference = 'Stop'
+
+$protectedKey = Join-Path $env:USERPROFILE '.tauri/exile-desk-signing/exile-desk-updater.key.dpapi'
+$legacyKey = Join-Path $env:USERPROFILE '.tauri/exile-desk-updater.key'
+if ($Release -and !$env:TAURI_SIGNING_PRIVATE_KEY -and !(Test-Path -LiteralPath $protectedKey) -and !(Test-Path -LiteralPath $legacyKey)) {
+    throw 'Updater signing key missing. See docs/RELEASING.md or omit -Release for a local installer.'
+}
+
 $runtimeVersion = '24.14.1'
 $archiveName = "node-v$runtimeVersion-win-x64.zip"
 $upstream = "https://nodejs.org/dist/v$runtimeVersion"
@@ -43,12 +50,19 @@ foreach ($file in 'package.json','package-lock.json','server/main.ts','server/st
 # The guide-pack MCP server (server/mcp.ts) and what it imports: an AI client runs it with the bundled
 # node.exe (docs/PACK-AUTHORING.md). Pure TypeScript run by Node's type stripping, no npm packages.
 New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared/guide'), (Join-Path $runtime 'shared/guideData'), (Join-Path $runtime 'server/mcpTools'), (Join-Path $runtime 'tradeData') | Out-Null
-foreach ($file in 'server/mcp.ts','server/mcpTools/market.ts','server/mcpTools/searchImport.ts','shared/shortArbitrage.ts','shared/tradeFilters.json','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
+foreach ($file in 'server/mcp.ts','server/mcpTools/market.ts','server/mcpTools/searchImport.ts','shared/shortArbitrage.ts','shared/tradeFilters.json','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/guide/position.ts','shared/gemProgress.ts','shared/campaignTracker.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $runtime $file) -Force
 }
 # Trade site item and stat lists: find_trade_entries and build_search_import use them offline.
 foreach ($name in 'items.json','stats.json') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "trade/desktop/src/vendor/ee2-query/data/trade/$name") -Destination (Join-Path $runtime "tradeData/$name") -Force
+}
+Push-Location $runtime
+try {
+    & (Join-Path $runtime 'node.exe') --input-type=module -e "import './server/mcp.ts'"
+    if ($LASTEXITCODE) { throw "Packaged MCP runtime failed to load ($LASTEXITCODE)." }
+} finally {
+    Pop-Location
 }
 # New id for every build. The app stops a market server left running by an older install when the id differs.
 [guid]::NewGuid().ToString() | Set-Content -LiteralPath (Join-Path $runtime 'build-id.txt') -Encoding ascii -NoNewline
@@ -70,23 +84,79 @@ if (!$SkipTrade) {
     Set-Content -LiteralPath (Join-Path $tradeAssets 'resources/exiledesk-bundled') -Value 'exile-desk' -Encoding ascii -NoNewline
 }
 if (!(Test-Path -LiteralPath (Join-Path $tradeAssets 'ExileDeskTrade.exe'))) { throw "No ExileDesk Trade build in $tradeAssets; run without -SkipTrade." }
-
-$env:CARGO_TARGET_DIR = Join-Path $PSScriptRoot 'src-tauri/target/installer'
-# Updates are signed (tauri.conf.json -> plugins.updater.pubkey). The key never enters the repo:
-# %USERPROFILE%\.tauri\exile-desk-updater.key, or TAURI_SIGNING_PRIVATE_KEY set by the caller.
-if (!$env:TAURI_SIGNING_PRIVATE_KEY) {
-    $updaterKey = Join-Path $env:USERPROFILE '.tauri/exile-desk-updater.key'
-    if (!(Test-Path -LiteralPath $updaterKey)) { throw "Updater signing key missing: $updaterKey (see docs/RELEASING.md)." }
-    $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -LiteralPath $updaterKey -Raw
-    if ($null -eq $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD) { $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = '' }
+if ($Release) {
+    $marketSeed = Join-Path $tradeAssets 'resources/market-seed'
+    if ((Test-Path -LiteralPath $marketSeed) -and (Get-ChildItem -LiteralPath $marketSeed -Force -File -Recurse | Select-Object -First 1)) {
+        throw 'Release staging contains market seed data. Rebuild Trade with an empty market-seed directory.'
+    }
 }
+
+$targetDir = 'src-tauri/target/installer'
+if ($Release) {
+    $targetDir = 'src-tauri/target/installer-release'
+}
+$env:CARGO_TARGET_DIR = Join-Path $PSScriptRoot $targetDir
 Push-Location $PSScriptRoot
 try {
-    npm.cmd run desktop -- build --target x86_64-pc-windows-msvc --config src-tauri/tauri.installer.conf.json --bundles nsis
-    if ($LASTEXITCODE) { throw "NSIS build failed ($LASTEXITCODE)." }
-    # release/: the setup under a space-free name, its signature and latest.json for the GitHub release.
-    node scripts/release-manifest.mjs
-    if ($LASTEXITCODE) { throw "Release manifest failed ($LASTEXITCODE)." }
+    $previousRustFlags = $env:CARGO_ENCODED_RUSTFLAGS
+    try {
+        if ($Release) {
+            # Rust embeds source locations and MSVC can embed an absolute PDB path.
+            $separator = [char]0x1f
+            $rustFlags = @($previousRustFlags -split $separator | Where-Object { $_ })
+            if (!$previousRustFlags -and $env:RUSTFLAGS) {
+                $rustFlags = @($env:RUSTFLAGS -split '\s+' | Where-Object { $_ })
+            }
+            $rustFlags += @("--remap-path-prefix=$env:USERPROFILE=/build",
+                "--remap-path-prefix=$PSScriptRoot=/workspace", '-C', 'link-arg=/PDBALTPATH:%_PDB%')
+            $env:CARGO_ENCODED_RUSTFLAGS = $rustFlags -join $separator
+        }
+        npm.cmd run desktop -- build --target x86_64-pc-windows-msvc --config src-tauri/tauri.installer.conf.json --bundles nsis
+        if ($LASTEXITCODE) { throw "NSIS build failed ($LASTEXITCODE)." }
+    } finally {
+        $env:CARGO_ENCODED_RUSTFLAGS = $previousRustFlags
+    }
+    if ($Release) {
+        $version = (Get-Content -LiteralPath 'src-tauri/tauri.conf.json' -Raw | ConvertFrom-Json).version
+        $bundle = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc/release/bundle/nsis'
+        $setups = @(Get-ChildItem -LiteralPath $bundle -File -Filter "*_${version}_x64-setup.exe")
+        if ($setups.Count -ne 1) { throw "Expected one NSIS setup for $version in $bundle." }
+        $key = $env:TAURI_SIGNING_PRIVATE_KEY
+        $password = $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+        if (!$key) {
+            # Load the local key after the build so npm, Cargo and NSIS do not inherit it.
+            if (Test-Path -LiteralPath $protectedKey) {
+                Add-Type -AssemblyName System.Security
+                $bytes = [Security.Cryptography.ProtectedData]::Unprotect(
+                    [IO.File]::ReadAllBytes($protectedKey), $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)
+                try { $key = [Text.Encoding]::UTF8.GetString($bytes).Trim() }
+                finally { [Array]::Clear($bytes, 0, $bytes.Length) }
+            } else {
+                $key = Get-Content -LiteralPath $legacyKey -Raw
+            }
+        }
+        $signer = [Diagnostics.ProcessStartInfo]::new()
+        $signer.FileName = (Get-Command node.exe).Source
+        $signer.Arguments = "node_modules/@tauri-apps/cli/tauri.js signer sign --app-version $version `"$($setups[0].FullName)`""
+        $signer.WorkingDirectory = $PSScriptRoot
+        $signer.UseShellExecute = $false
+        $signer.EnvironmentVariables['TAURI_SIGNING_PRIVATE_KEY'] = $key
+        $signer.EnvironmentVariables['TAURI_SIGNING_PRIVATE_KEY_PASSWORD'] = [string]$password
+        try {
+            $process = [Diagnostics.Process]::Start($signer)
+            try {
+                $process.WaitForExit()
+                if ($process.ExitCode) { throw "Updater signing failed ($($process.ExitCode))." }
+            } finally { $process.Dispose() }
+        } finally {
+            [void]$signer.EnvironmentVariables.Remove('TAURI_SIGNING_PRIVATE_KEY')
+            [void]$signer.EnvironmentVariables.Remove('TAURI_SIGNING_PRIVATE_KEY_PASSWORD')
+            $key = $null
+            $password = $null
+        }
+        node scripts/release-manifest.mjs
+        if ($LASTEXITCODE) { throw "Release manifest failed ($LASTEXITCODE)." }
+    }
 } finally {
     Pop-Location
 }

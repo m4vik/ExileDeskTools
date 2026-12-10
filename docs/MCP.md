@@ -75,6 +75,11 @@ serves `POST /mcp/<token>` (JSON-RPC message or batch, plain JSON responses; not
 The app then puts a tunnel in front of it, and the ChatGPT connector URL is
 `https://<tunnel host>/mcp/<token>`.
 
-Security: the token in the URL is the only key, so treat the connector URL as a password, and turn
-the tunnel off when you are not using it. Market tools only read. The only writes are guide packs in
-the packs folder; the server never edits Trade's saved searches or any other file.
+Remote access starts only on request. With the built-in tunnel, requests and replies pass through
+Cloudflare and the connected service. Treat the full connector URL as a password and turn remote access
+off when you finish. Use **New secret** if you have shared the address.
+
+HTTP exposes only built-in campaign material, pack validation and public price and trade catalog
+lookups. Only the local stdio connection can read existing packs, saved searches, stash-sized routes and
+in-game OCR quotes, or save packs and Live Search files. To use a guide prepared via HTTP, import its JSON
+in Exile Desk.

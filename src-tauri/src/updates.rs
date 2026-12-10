@@ -1,9 +1,8 @@
 //! Updates from GitHub releases (tauri-plugin-updater).
 //!
 //! The app reads `latest.json` from the newest release of m4vik/ExileDeskTools
-//! (tauri.conf.json → plugins.updater). Every installer is signed with the key in
-//! %USERPROFILE%\.tauri\exile-desk-updater.key (Build-Installer.ps1); the app checks that signature
-//! against the public key in its config before it runs anything. The installer also carries
+//! (tauri.conf.json → plugins.updater). Build-Installer.ps1 signs the release installer and version.
+//! The app checks the signature against the public key in its config before it runs anything. The installer also carries
 //! ExileDesk Trade and the market runtime, so one update moves all three.
 //!
 //! Installing: our helper processes (Trade, market server, MCP and its tunnel) are stopped first,

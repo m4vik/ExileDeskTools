@@ -105,7 +105,7 @@ export function McpSettings() {
   const stdio = JSON.stringify({command: state.command, args: state.args});
 
   return <div className="app-settings">
-    <p className="muted">Lets ChatGPT or Codex read your market data, find arbitrage loops (market and Short), read saved Trade searches, write builds and guide packs, and save checked Live Search files to Downloads for you to import in Trade. It cannot read other files, place orders or change Trade’s searches itself.</p>
+    <p className="muted">Codex can use local Trade data, save guide packs and prepare Live Search files. ChatGPT over HTTPS can validate guide packs and look up public prices, items and stats.</p>
 
     <h3>Codex</h3>
     <div className="app-settings-row">
@@ -118,6 +118,7 @@ export function McpSettings() {
     </div>
 
     <h3>ChatGPT</h3>
+    <p className="muted">Remote requests and replies pass through Cloudflare and ChatGPT. Keep the connection address private.</p>
     <div className="app-settings-row">
       <span className="app-settings-status">
         <i data-on={state.tunnel ? '' : undefined} aria-hidden="true"/>
@@ -142,7 +143,7 @@ export function McpSettings() {
     <ol className="app-settings-steps">
       <li>ChatGPT → Settings → Apps &amp; Connectors → Advanced → turn on Developer mode.</li>
       <li>Create a connector: name it Exile Desk, paste the address above as the MCP server URL, Authentication: No authentication.</li>
-      <li>In a chat, pick the connector under “+” → Developer mode and ask, e.g. “find arbitrage loops for 50 divine”.</li>
+      <li>In a chat, pick the connector under “+” → Developer mode and ask for a guide template or currency price.</li>
     </ol>
     <p className="muted">The address changes every time remote access is turned on: update it in the connector. Turn remote access off when you are done.</p>
     {(error || state.error) && <p role="alert" className="app-settings-error">{error || state.error}</p>}

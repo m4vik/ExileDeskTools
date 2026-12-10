@@ -61,6 +61,7 @@
 В окне **Skills** текущие связки строятся из действий `gemPlan.points`. Целевые связки из `gemPlan.drops.targets` видны и без приоритетов случайных дропов. Заполните целевые связки для каждого акта, где они актуальны, включая те, что переходят из предыдущего.
 
 [Импортируемый пример для кроссбоу Witchhunter](templates/crossbow-campaign-example.json) показывает ранние источники камней, связки по актам и подсказки для вендоров.
+[Пак левелинга Ruetoo Tactician для 1.0](templates/ruetoo-tactician-leveling-1-0.json) показывает переход с холодной связки на Galvanic Rounds, Shockburst Shards и Stormblast Bolts.
 
 ## MCP-сервер (нейросеть добавляет пак сама)
 

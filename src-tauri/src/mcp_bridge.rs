@@ -89,13 +89,29 @@ fn profile_dir(app: &AppHandle) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
+/// Node's entry-point resolver expects ordinary drive or UNC paths on Windows.
+fn launcher_path(path: PathBuf) -> PathBuf {
+    #[cfg(windows)]
+    if let Some(text) = path.to_str() {
+        if let Some(unc) = text.strip_prefix(r"\\?\UNC\") {
+            return PathBuf::from(format!(r"\\{unc}"));
+        }
+        if matches!(path.components().next(), Some(std::path::Component::Prefix(prefix))
+            if matches!(prefix.kind(), std::path::Prefix::VerbatimDisk(_)))
+        {
+            return PathBuf::from(&text[4..]);
+        }
+    }
+    path
+}
+
 /// node and server/mcp.ts: the installed runtime, else a source checkout with node on PATH.
 fn launcher(app: &AppHandle) -> Result<(PathBuf, PathBuf), String> {
     if let Ok(resources) = app.path().resource_dir() {
         let runtime = resources.join("market-runtime");
         let (node, script) = (runtime.join("node.exe"), runtime.join("server").join("mcp.ts"));
         if node.is_file() && script.is_file() {
-            return Ok((node, script));
+            return Ok((launcher_path(node), launcher_path(script)));
         }
     }
     let starts = [std::env::current_exe().ok(), std::env::current_dir().ok()];
@@ -103,7 +119,7 @@ fn launcher(app: &AppHandle) -> Result<(PathBuf, PathBuf), String> {
         for dir in start.ancestors() {
             let script = dir.join("server").join("mcp.ts");
             if script.is_file() && dir.join("package.json").is_file() {
-                return Ok((PathBuf::from("node"), script));
+                return Ok((PathBuf::from("node"), launcher_path(script)));
             }
         }
     }
@@ -434,6 +450,19 @@ pub fn mcp_codex_connect(app: AppHandle, bridge: State<'_, McpBridge>) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn launcher_paths_work_with_node_on_windows() {
+        let cases = [
+            (r"\\?\C:\Exile Desk\server\mcp.ts", r"C:\Exile Desk\server\mcp.ts"),
+            (r"\\?\UNC\pc\share\server\mcp.ts", r"\\pc\share\server\mcp.ts"),
+            (r"C:\Exile Desk\server\mcp.ts", r"C:\Exile Desk\server\mcp.ts"),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(launcher_path(PathBuf::from(input)).as_os_str(), Path::new(expected).as_os_str());
+        }
+    }
 
     #[test]
     fn codex_block_replaces_only_our_table() {

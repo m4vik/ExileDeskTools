@@ -31,7 +31,7 @@ import type {GenericRoute} from '../shared/guide/schema.ts';
 import {marketTools, type AsyncTool} from './mcpTools/market.ts';
 import {searchImportTools} from './mcpTools/searchImport.ts';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const PROTOCOL = '2025-06-18';
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -187,9 +187,15 @@ const tools: Tool[] = [
 
 type Request = {jsonrpc: '2.0'; id?: number | string | null; method: string; params?: Record<string, unknown>};
 const allTools: (Tool | AsyncTool)[] = [...tools, ...marketTools, ...searchImportTools];
+const httpToolNames = new Set([
+  'get_guidelines', 'get_template', 'list_zones', 'get_generic_hints', 'validate_pack',
+  'get_currency_prices', 'get_unique_prices', 'find_trade_entries',
+]);
+const httpTools = allTools.filter(tool => httpToolNames.has(tool.name));
 
 /** One JSON-RPC message → its response (null for a notification). Pack tools answer at once; market tools return a promise. */
-export function handle(message: Request): unknown {
+export function handle(message: Request, remote = false): unknown {
+  const availableTools = remote ? httpTools : allTools;
   const reply = (result: unknown) => ({jsonrpc: '2.0', id: message.id, result});
   const fail = (code: number, msg: string) => ({jsonrpc: '2.0', id: message.id ?? null, error: {code, message: msg}});
   switch (message.method) {
@@ -198,21 +204,26 @@ export function handle(message: Request): unknown {
         protocolVersion: PROTOCOLS.includes(String(message.params?.protocolVersion)) ? message.params!.protocolVersion : PROTOCOL,
         capabilities: {tools: {listChanged: false}},
         serverInfo: {name: 'exile-desk', version: VERSION},
-        instructions: 'Exile Desk for Path of Exile 2. Builds and campaign hints: call get_guidelines first, then write the pack, validate_pack, and add_pack. Market: market_status, get_currency_prices, get_unique_prices, find_arbitrage_loops (hourly market data), short_arbitrage (rates the player just read in game), convert_currency, get_market_history, get_movers, get_flip_ideas, list_saved_searches. Market tools are read only.',
+        instructions: remote
+          ? 'Exile Desk for Path of Exile 2. Use get_guidelines and validate_pack to prepare a guide for manual import into Exile Desk. Price and item or stat lookups use public market data.'
+          : 'Exile Desk for Path of Exile 2. Use get_guidelines, validate_pack and add_pack for builds and campaign hints. Use tools/list for the available market, arbitrage and Live Search tools.',
       });
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({tools: allTools.map(({name, description, inputSchema, annotations}) => ({name, description, inputSchema, ...(annotations ? {annotations} : {})}))});
+      return reply({tools: availableTools.map(({name, description, inputSchema, annotations}) => ({name, description, inputSchema, ...(annotations ? {annotations} : {})}))});
     case 'tools/call': {
-      const tool = allTools.find(t => t.name === message.params?.name);
+      const tool = availableTools.find(t => t.name === message.params?.name);
       if (!tool) return fail(-32602, `Unknown tool: ${String(message.params?.name)}`);
       const args = (message.params?.arguments as Record<string, unknown>) ?? {};
-      if ('runAsync' in tool) return tool.runAsync(args).then(reply, error => reply(text(`Failed: ${error instanceof Error ? error.message : String(error)}`, true)));
+      if ('runAsync' in tool) return tool.runAsync(args).then(
+        result => reply(remote && result.isError ? text('The market or trade catalog is unavailable.', true) : result),
+        error => reply(text(remote ? 'The tool could not complete its request.' : `Failed: ${error instanceof Error ? error.message : String(error)}`, true)),
+      );
       try {
         return reply(tool.run(args));
       } catch (error) {
-        return reply(text(`Failed: ${error instanceof Error ? error.message : String(error)}`, true));
+        return reply(text(remote ? 'The tool could not complete its request.' : `Failed: ${error instanceof Error ? error.message : String(error)}`, true));
       }
     }
     default:
@@ -253,7 +264,7 @@ export async function handleBody(body: unknown): Promise<unknown> {
     if (!message || typeof message !== 'object' || (message as Request).jsonrpc !== '2.0' || typeof (message as Request).method !== 'string') {
       return {jsonrpc: '2.0', id: (message as Request)?.id ?? null, error: {code: -32600, message: 'Invalid Request'}};
     }
-    return await Promise.resolve(handle(message as Request));
+    return await Promise.resolve(handle(message as Request, true));
   };
   if (Array.isArray(body)) {
     if (!body.length) return {jsonrpc: '2.0', id: null, error: {code: -32600, message: 'Invalid Request'}};
@@ -298,7 +309,7 @@ export function serveHttp(port: number, token: string) {
       const session: Record<string, string> = initializing ? {'Mcp-Session-Id': randomUUID()} : {};
       handleBody(body).then(
         out => (out === null ? send(202, undefined, session) : send(200, out, session)),
-        error => send(500, {jsonrpc: '2.0', id: null, error: {code: -32603, message: error instanceof Error ? error.message : String(error)}}),
+        () => send(500, {jsonrpc: '2.0', id: null, error: {code: -32603, message: 'Internal error'}}),
       );
     });
   });

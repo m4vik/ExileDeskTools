@@ -59,16 +59,20 @@ test('HTTP mode: health, token-only endpoint, tools, and a friendly error when T
 
   const tools = (await (await post(`/mcp/${TOKEN}`, rpc('tools/list'))).json()).result.tools as {name: string; annotations?: {readOnlyHint?: boolean}}[];
   const names = tools.map(tool => tool.name);
-  for (const name of ['market_status', 'get_currency_prices', 'get_unique_prices', 'find_arbitrage_loops', 'convert_currency',
-    'get_market_history', 'get_movers', 'list_saved_searches', 'get_flip_ideas', 'short_arbitrage', 'add_pack', 'get_guidelines']) {
-    assert.ok(names.includes(name), name);
+  assert.deepEqual(new Set(names), new Set([
+    'get_guidelines', 'get_template', 'list_zones', 'get_generic_hints', 'validate_pack',
+    'get_currency_prices', 'get_unique_prices', 'find_trade_entries',
+  ]));
+  for (const name of ['list_packs', 'get_pack', 'add_pack', 'remove_pack', 'list_saved_searches',
+    'short_arbitrage', 'find_arbitrage_loops', 'build_search_import']) {
+    const reply = await (await post(`/mcp/${TOKEN}`, rpc('tools/call', {name}))).json();
+    assert.equal(reply.error.code, -32602, name);
   }
   assert.equal(tools.find(tool => tool.name === 'get_unique_prices')!.annotations?.readOnlyHint, true);
-  assert.equal(tools.find(tool => tool.name === 'add_pack')!.annotations, undefined);
 
   const down = (await (await post(`/mcp/${TOKEN}`, rpc('tools/call', {name: 'get_unique_prices', arguments: {}}))).json()).result;
   assert.equal(down.isError, true);
-  assert.match(down.content[0].text, /ExileDesk Trade is not running/);
+  assert.equal(down.content[0].text, 'The market or trade catalog is unavailable.');
 
   const batch = await (await post(`/mcp/${TOKEN}`, `[${rpc('ping', {}, 7)},${rpc('notifications/initialized', {}, null)}]`)).json();
   assert.deepEqual(batch, [{jsonrpc: '2.0', id: 7, result: {}}]);
@@ -87,9 +91,13 @@ test('stdio mode still answers, including an async market tool before input clos
   const child = spawn(process.execPath, [MCP], {env: {...process.env, EXILEDESK_TRADE_URL: `http://127.0.0.1:${tradePort}`}});
   let out = '';
   child.stdout.on('data', chunk => (out += chunk));
-  child.stdin.end(rpc('initialize', {protocolVersion: '2024-11-05'}) + '\n' + rpc('tools/call', {name: 'market_status', arguments: {}}, 2) + '\n');
+  child.stdin.end(rpc('initialize', {protocolVersion: '2024-11-05'}) + '\n' + rpc('tools/call', {name: 'market_status', arguments: {}}, 2) + '\n' + rpc('tools/list', {}, 3) + '\n');
   await new Promise(resolve => child.on('exit', resolve));
   const lines = out.trim().split('\n').map(line => JSON.parse(line));
   assert.equal(lines.find(m => m.id === 1).result.protocolVersion, '2024-11-05');
   assert.equal(lines.find(m => m.id === 2).result.isError, true);
+  const names = lines.find(m => m.id === 3).result.tools.map((tool: {name: string}) => tool.name);
+  assert.ok(names.includes('add_pack'));
+  assert.ok(names.includes('list_saved_searches'));
+  assert.ok(names.includes('short_arbitrage'));
 });

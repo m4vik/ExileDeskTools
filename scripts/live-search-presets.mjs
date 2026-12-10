@@ -220,7 +220,7 @@ console.log(`${OUT}: ${tree.length} folders, ${searches.length} searches`);
 if (process.argv.includes('--check')) {
   const league = process.argv[process.argv.indexOf('--check') + 1]?.startsWith('--') === false
     ? process.argv[process.argv.indexOf('--check') + 1] : 'Standard';
-  const UA = 'ExileDeskTools-presets/1.0 (contact: 06012004nil@gmail.com)';
+  const UA = 'ExileDeskTools-presets/1.0 (https://github.com/m4vik/ExileDeskTools)';
   // --from N: skip the first N searches (resume an interrupted check).
   const from = process.argv.includes('--from') ? Number(process.argv[process.argv.indexOf('--from') + 1]) || 0 : 0;
   let index = 0;
