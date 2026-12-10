@@ -21,6 +21,7 @@
         ],
         "installerHooks": "installer-hooks.nsh"
       }
-    }
+    },
+    "createUpdaterArtifacts": true
   }
 }

@@ -42,8 +42,8 @@ foreach ($file in 'package.json','package-lock.json','server/main.ts','server/st
 }
 # The guide-pack MCP server (server/mcp.ts) and what it imports: an AI client runs it with the bundled
 # node.exe (docs/PACK-AUTHORING.md). Pure TypeScript run by Node's type stripping, no npm packages.
-New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared/guide'), (Join-Path $runtime 'shared/guideData') | Out-Null
-foreach ($file in 'server/mcp.ts','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
+New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'shared/guide'), (Join-Path $runtime 'shared/guideData'), (Join-Path $runtime 'server/mcpTools') | Out-Null
+foreach ($file in 'server/mcp.ts','server/mcpTools/market.ts','shared/shortArbitrage.ts','shared/guide/pack.ts','shared/guide/packGuidelines.ts','shared/guide/importers.ts','shared/guide/resolve.ts','shared/guide/schema.ts','shared/campaignZoneMatch.ts','shared/campaignZones.json','shared/guideData/genericRoute.json') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $runtime $file) -Force
 }
 # New id for every build. The app stops a market server left running by an older install when the id differs.
@@ -68,10 +68,21 @@ if (!$SkipTrade) {
 if (!(Test-Path -LiteralPath (Join-Path $tradeAssets 'ExileDeskTrade.exe'))) { throw "No ExileDesk Trade build in $tradeAssets; run without -SkipTrade." }
 
 $env:CARGO_TARGET_DIR = Join-Path $PSScriptRoot 'src-tauri/target/installer'
+# Updates are signed (tauri.conf.json -> plugins.updater.pubkey). The key never enters the repo:
+# %USERPROFILE%\.tauri\exile-desk-updater.key, or TAURI_SIGNING_PRIVATE_KEY set by the caller.
+if (!$env:TAURI_SIGNING_PRIVATE_KEY) {
+    $updaterKey = Join-Path $env:USERPROFILE '.tauri/exile-desk-updater.key'
+    if (!(Test-Path -LiteralPath $updaterKey)) { throw "Updater signing key missing: $updaterKey (see docs/RELEASING.md)." }
+    $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -LiteralPath $updaterKey -Raw
+    if ($null -eq $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD) { $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = '' }
+}
 Push-Location $PSScriptRoot
 try {
     npm.cmd run desktop -- build --target x86_64-pc-windows-msvc --config src-tauri/tauri.installer.conf.json --bundles nsis
     if ($LASTEXITCODE) { throw "NSIS build failed ($LASTEXITCODE)." }
+    # release/: the setup under a space-free name, its signature and latest.json for the GitHub release.
+    node scripts/release-manifest.mjs
+    if ($LASTEXITCODE) { throw "Release manifest failed ($LASTEXITCODE)." }
 } finally {
     Pop-Location
 }

@@ -23,3 +23,6 @@ src-tauri/target-gnu/
 
 
 # Trade (Electron + Python) build artefacts live under trade/ — see trade/.gitignore
+
+# Release files built by scripts/release-manifest.mjs (upload them, never commit)
+/release/
