@@ -3,13 +3,15 @@ import {parseHintText, slugLabel} from '../shared/guide/tokens';
 import type {EntityCatalog, GuideEntity} from '../shared/guide/schema';
 import type {PreviewModifier} from './guideStore';
 import {CurrencyIcon} from './currencyArt';
+import {ChestGlyph} from './campaignRewardHint';
+import {UiIcon} from './ui/icons';
 import gemArt from './gemArt.json';
 import './hintText.css';
 
 const KIND_LABEL: Record<string, string> = {item: 'Item', obj: 'Object', boss: 'Boss', npc: 'NPC', area: 'Area', gem: 'Gem', reward: 'Reward'};
 
 /** Hint text with highlighted entities. Tooltips come from one shared `HintTooltipLayer`, not per word. */
-export function HintText({text, className}: {text: string; className?: string}) {
+export function HintText({text, className, campaign = false}: {text: string; className?: string; campaign?: boolean}) {
   const segments = parseHintText(text);
   // A reward tag that is only an entity ("{[[item:artificers-orb]]}") shows as the entity's chip, without braces.
   for (let i = 1; i < segments.length - 1; i++) {
@@ -21,10 +23,10 @@ export function HintText({text, className}: {text: string; className?: string}) 
     }
   }
   return <span className={className}>{segments.map((segment, i) => segment.type === 'text'
-    ? <React.Fragment key={i}>{withTags(segment.text)}</React.Fragment>
-    : CHIP_KINDS.has(segment.kind)
+    ? <React.Fragment key={i}>{withTags(segment.text, campaign)}</React.Fragment>
+    : CHIP_KINDS.has(segment.kind) || (campaign && segment.kind === 'obj')
       ? <span key={i} className={'ht-entity ht-chip ht-' + segment.kind} data-entity={segment.id} tabIndex={-1}>
-        <EntityArt kind={segment.kind} name={segment.text}/><b>{segment.text}</b>
+        <EntityArt kind={segment.kind} name={segment.text} campaign={campaign}/><b>{segment.text}</b>
       </span>
       : <span key={i} className={'ht-entity ht-' + segment.kind} data-entity={segment.id} tabIndex={-1}>{segment.text}</span>)}
   </span>;
@@ -34,21 +36,28 @@ export function HintText({text, className}: {text: string; className?: string}) 
 const CHIP_KINDS = new Set(['gem', 'item', 'reward']);
 
 /** Gem art first, then the item catalog by name. Rewards and quest items often have none: CSS hides the empty box. */
-function EntityArt({kind, name}: {kind: string; name: string}) {
+function EntityArt({kind, name, campaign}: {kind: string; name: string; campaign: boolean}) {
   const art = gemArt as Record<string, string>;
   if (kind === 'gem' && name in art) return <img className="ht-art" alt="" width="16" height="16" src={art[name]}/>;
+  const uncut = kind === 'gem' ? UNCUT.exec(name)?.[1] : undefined;
+  if (uncut) return <UncutGemArt kind={uncut}/>;
+  if (kind === 'obj') return CONTAINER.test(name) ? <ChestGlyph size={16}/> : <UiIcon name="pin" size={16}/>;
+  if (campaign && kind === 'item') return <span className="ht-item-art">
+    <CurrencyIcon id={name} size={16} className="ht-art"/>
+    {CONTAINER.test(name) ? <ChestGlyph size={16}/> : <UiIcon name="guide" size={16}/>}
+  </span>;
   return <CurrencyIcon id={name} size={16} className="ht-art"/>;
 }
 
 /** Route steps carry reward tags in braces: "Kill Beira {+10% Cold Res}". */
-function withTags(text: string): React.ReactNode {
-  if (!text.includes('{')) return text;
+function withTags(text: string, campaign: boolean): React.ReactNode {
+  if (!text.includes('{')) return campaign ? withCampaignLoot(text) : text;
   return text.split(/({[^{}]+})/).map((part, i) => {
-    if (!(part.startsWith('{') && part.endsWith('}'))) return part;
+    if (!(part.startsWith('{') && part.endsWith('}'))) return campaign ? <React.Fragment key={i}>{withCampaignLoot(part)}</React.Fragment> : part;
     const label = part.slice(1, -1);
     const uncut = UNCUT.exec(label)?.[1];
     return <span key={i} className={'ht-tag' + (uncut ? ' ht-tag-gem' : '')}>
-      {uncut && <img className="ht-art" alt="" width="16" height="16" src={'/icons/uncut-' + uncut[0].toUpperCase() + uncut.slice(1).toLowerCase() + '.png'}/>}
+      {uncut && <UncutGemArt kind={uncut}/>}
       {label}
     </span>;
   });
@@ -56,6 +65,22 @@ function withTags(text: string): React.ReactNode {
 
 /** Gem rewards in route tags ("Skill Gem Lv2", "Uncut Support Gem") get the uncut gem's picture. */
 const UNCUT = /\b(skill|support|spirit)\s+gem\b/i;
+const CONTAINER = /\b(?:chests?|stashes?|caches?)\b/i;
+const PLAIN_LOOT = /(\b(?:uncut\s+)?(?:skill|support|spirit)\s+gems?\b(?:\s*\((?:level|tier)\s*\d+\)|\s+(?:(?:lv\.?|level|tier)\s*)?\d+\b)?|\bchests?\b(?!\s+(?:piece|armou?r|slot)\b))/gi;
+
+function UncutGemArt({kind}: {kind: string}) {
+  return <img className="ht-art" alt="" width="16" height="16" src={'/icons/uncut-' + kind[0].toUpperCase() + kind.slice(1).toLowerCase() + '.png'}/>;
+}
+
+function withCampaignLoot(text: string) {
+  return text.split(PLAIN_LOOT).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const gem = /\b(skill|support|spirit)\s+gems?\b/i.exec(part)?.[1];
+    return gem
+      ? <span key={i} className="ht-tag ht-tag-gem"><UncutGemArt kind={gem}/>{part}</span>
+      : <span key={i} className="ht-tag ht-tag-chest"><ChestGlyph size={16}/>{part}</span>;
+  });
+}
 
 function held(event: MouseEvent | KeyboardEvent, modifier: PreviewModifier) {
   return modifier === 'shift' ? event.shiftKey : modifier === 'ctrl' ? event.ctrlKey : event.altKey;

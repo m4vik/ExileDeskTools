@@ -3,6 +3,7 @@ import {examplePack, fullTemplate, genericToPatches, makePack, readPack, type Pa
 import {aiPrompt} from '../shared/guide/packGuidelines';
 import type {BuildGuide} from '../shared/guide/schema';
 import {BuildGuideReader} from './buildGuideReader';
+import {FULL_CAMPAIGN_STEPS} from './campaignPresets';
 import {
   loadGuideData, loadPacks, removePack, rescanPackFolder, saveImportedBuilds, savePack, setActiveBuild, setPackEnabled,
   subscribeGuide, useGuideData, useGuideState, type LoadedPack,
@@ -57,7 +58,7 @@ export function BuildsPage() {
 
   async function addFile(text: string, fileName?: string) {
     const base = await loadGuideData();
-    const result = readPack(text, fileName, {route: base.route});
+    const result = readPack(text, fileName, {route: base.route, steps: FULL_CAMPAIGN_STEPS});
     if (!result.ok) {
       setIssues({errors: result.errors, warnings: result.warnings});
       setMessage('Not imported: fix the problems below and import again.');
@@ -107,8 +108,8 @@ export function BuildsPage() {
     const base = await loadGuideData();
     if (!base.route) return;
     // The full generic list is large; the prompt carries a small example, the zone list covers the rest.
-    await navigator.clipboard.writeText(aiPrompt(base.route, examplePack(base.route.patch)));
-    setMessage('AI prompt copied: paste it into ChatGPT / Claude, then paste the build (mobalytics page text or PoB export). Import the JSON it returns here.');
+    await navigator.clipboard.writeText(aiPrompt(base.route, examplePack(base.route.patch), undefined, FULL_CAMPAIGN_STEPS));
+    setMessage('AI prompt copied. Paste it with the build link, leveling variants or PoB export. Import the JSON it returns here.');
   }
 
   async function openFolder() {

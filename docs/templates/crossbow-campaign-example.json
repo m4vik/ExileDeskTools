@@ -1,0 +1,772 @@
+{
+  "format": "exile-desk-pack/1",
+  "id": "crossbow-campaign-example",
+  "name": "Crossbow campaign example",
+  "version": "1",
+  "patch": "1.0.0",
+  "updated": "2026-12-10",
+  "source": "https://mobalytics.gg/poe-2/builds/bigdaddys-auto-shock-witchhunter",
+  "description": "A Mercenary campaign adaptation using BigDaddy Gaming’s cold opener, the 1.0 skill names, and confirmed early pickups.",
+  "builds": [
+    {
+      "id": "crossbow-witchhunter-campaign",
+      "name": "Crossbow Witchhunter · Campaign",
+      "className": "Mercenary",
+      "ascendancy": "Witchhunter",
+      "author": "Adapted from BigDaddy Gaming",
+      "source": "https://mobalytics.gg/poe-2/builds/bigdaddys-auto-shock-witchhunter",
+      "patch": "1.0.0",
+      "updated": "2026-12-10",
+      "summary": "Freeze with Permafrost Bolts and detonate with Fragmentation Rounds. Add Galvanic Rounds for clear, then test Shockburst Shards and Stormblast Bolts as the lightning setup comes online.",
+      "acts": {
+        "act1": {
+          "summary": "Open with the freeze combo. This route takes the Grelwood and Grim Tangle support drops.",
+          "notes": [
+            "Use Permafrost Bolts until the target is frozen, then hit it with Fragmentation Rounds.",
+            "Keep an eye on Strength and Dexterity as you level the gems."
+          ]
+        },
+        "act2": {
+          "summary": "Cut Galvanic Rounds from Zarka’s reward at character level 14. Keep the cold combo for single-target damage.",
+          "notes": [
+            "At the Ardura Caravan, compare damage and reload speed before replacing the current crossbow.",
+            "Use Galvanic Rounds to clear packs. Keep Permafrost Bolts and Fragmentation Rounds linked."
+          ]
+        },
+        "act3": {
+          "summary": "Suggested lightning transition from character level 31 once you have a level 9 Uncut Skill Gem.",
+          "notes": [
+            "Apply Shock with Galvanic Rounds, then test Shockburst Shards. Keep the cold combo until the new setup works on rares and bosses."
+          ]
+        },
+        "act4": {
+          "summary": "From character level 41, add Stormblast Bolts if you have a level 11 or higher Uncut Skill Gem.",
+          "notes": [
+            "Use Galvanic Rounds to detonate Stormblast Bolts. Use Shockburst Shards against shocked targets."
+          ]
+        },
+        "act5": {
+          "summary": "Carry forward the Act 4 links. Use level and drops for progression until zone-specific pickups are confirmed."
+        },
+        "act6": {
+          "summary": "Keep the core lightning links and upgrade the gems you already use. Compare a higher damage base when you find one."
+        }
+      },
+      "zones": {
+        "The Ardura Caravan": {
+          "notes": [
+            "If you have no better weapon yet, check Shambrin when you return after Rudja or another level-up."
+          ]
+        },
+        "Kingsmarch": {
+          "notes": [
+            "Keep your current crossbow until a replacement is a damage upgrade with acceptable reload speed."
+          ]
+        }
+      },
+      "breakpoints": [
+        {
+          "text": "Use Galvanic Rounds once you can equip the level 5 gem. Keep the cold combo for bosses.",
+          "act": "act2",
+          "minLevel": 14
+        },
+        {
+          "text": "Try Shockburst Shards with a level 9+ Uncut Skill Gem. First apply Shock with Galvanic Rounds.",
+          "act": "act3",
+          "minLevel": 31
+        },
+        {
+          "text": "If you have an Uncut Skill Gem of level 11+, add Stormblast Bolts and link Multishot I first.",
+          "act": "act4",
+          "minLevel": 41
+        }
+      ],
+      "vendorChecks": [
+        {
+          "id": "tense",
+          "act": "act1",
+          "zone": "Clearfell Encampment",
+          "minLevel": 5,
+          "maxLevel": 9,
+          "title": "Tense Crossbow",
+          "detail": "At the next town visit, compare added damage and increased physical damage. Keep your current weapon if it wins."
+        },
+        {
+          "id": "sturdy",
+          "act": "act1",
+          "zone": "Clearfell Encampment",
+          "minLevel": 10,
+          "maxLevel": 15,
+          "title": "Sturdy Crossbow",
+          "detail": "Check Renly on the return with the tools and lute. Look for useful added damage or high increased physical damage."
+        },
+        {
+          "id": "varnished",
+          "act": "act2",
+          "zone": "The Ardura Caravan",
+          "minLevel": 16,
+          "maxLevel": 19,
+          "title": "Varnished Crossbow",
+          "detail": "Check Shambrin from level 16, including on the return after Rudja. Compare added damage and reload speed."
+        },
+        {
+          "id": "dyad",
+          "act": "act2",
+          "zone": "The Ardura Caravan",
+          "minLevel": 20,
+          "maxLevel": 25,
+          "title": "Dyad Crossbow",
+          "detail": "Check the next time you return to the caravan. Compare the extra bolt and the full firing/reload cycle with your Varnished Crossbow."
+        },
+        {
+          "id": "alloy",
+          "act": "act3",
+          "zone": "Ziggurat Encampment",
+          "minLevel": 26,
+          "maxLevel": 37,
+          "title": "Alloy Crossbow",
+          "detail": "Look for a damage upgrade on your next return to the encampment. Check both elemental and physical rolls."
+        },
+        {
+          "id": "construct",
+          "act": "act3",
+          "zone": "Ziggurat Encampment",
+          "minLevel": 38,
+          "maxLevel": 44,
+          "title": "Construct Crossbow",
+          "detail": "Compare the base and rolled damage. Check again on another visit if there is no upgrade."
+        },
+        {
+          "id": "blackfire",
+          "act": "act4",
+          "zone": "Kingsmarch",
+          "minLevel": 45,
+          "maxLevel": 49,
+          "title": "Blackfire Crossbow",
+          "detail": "Compare with your current base when returning from an island. Prioritise a damage upgrade over the base name."
+        },
+        {
+          "id": "piercing",
+          "act": "act4",
+          "zone": "Kingsmarch",
+          "minLevel": 50,
+          "title": "Piercing Crossbow",
+          "detail": "Compare the next time you return to Kingsmarch. Keep a strong rolled weapon if the new one is weaker."
+        }
+      ],
+      "loadouts": [
+        {
+          "label": "Act 1",
+          "act": "act1",
+          "skills": [
+            {
+              "gem": "Permafrost Bolts",
+              "supports": [
+                "Ice Bite I"
+              ],
+              "level": 1
+            },
+            {
+              "gem": "Fragmentation Rounds",
+              "supports": [
+                "Concentrated Area",
+                "Elemental Armament I"
+              ],
+              "level": 1
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Weapon",
+              "item": "Sturdy Crossbow",
+              "level": 10,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Act 2",
+          "act": "act2",
+          "skills": [
+            {
+              "gem": "Permafrost Bolts",
+              "supports": [
+                "Ice Bite I"
+              ],
+              "level": 1
+            },
+            {
+              "gem": "Fragmentation Rounds",
+              "supports": [
+                "Concentrated Area",
+                "Elemental Armament I"
+              ],
+              "level": 1
+            },
+            {
+              "gem": "Galvanic Rounds",
+              "supports": [
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              "level": 14
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Weapon",
+              "item": "Varnished Crossbow",
+              "level": 16,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            },
+            {
+              "slot": "Weapon",
+              "item": "Dyad Crossbow",
+              "level": 20,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Act 3",
+          "act": "act3",
+          "skills": [
+            {
+              "gem": "Galvanic Rounds",
+              "supports": [
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              "level": 14
+            },
+            {
+              "gem": "Shockburst Shards",
+              "supports": [
+                "Concentrated Area",
+                "Lightning Attunement"
+              ],
+              "level": 31
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Weapon",
+              "item": "Alloy Crossbow",
+              "level": 26,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            },
+            {
+              "slot": "Weapon",
+              "item": "Construct Crossbow",
+              "level": 38,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Act 4",
+          "act": "act4",
+          "skills": [
+            {
+              "gem": "Galvanic Rounds",
+              "supports": [
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              "level": 14
+            },
+            {
+              "gem": "Shockburst Shards",
+              "supports": [
+                "Concentrated Area",
+                "Lightning Attunement"
+              ],
+              "level": 31
+            },
+            {
+              "gem": "Stormblast Bolts",
+              "supports": [
+                "Multishot I",
+                "Magnified Area I"
+              ],
+              "level": 41
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Weapon",
+              "item": "Blackfire Crossbow",
+              "level": 45,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            },
+            {
+              "slot": "Weapon",
+              "item": "Piercing Crossbow",
+              "level": 50,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Act 5",
+          "act": "act5",
+          "skills": [
+            {
+              "gem": "Galvanic Rounds",
+              "supports": [
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              "level": 14
+            },
+            {
+              "gem": "Shockburst Shards",
+              "supports": [
+                "Concentrated Area",
+                "Lightning Attunement"
+              ],
+              "level": 31
+            },
+            {
+              "gem": "Stormblast Bolts",
+              "supports": [
+                "Multishot I",
+                "Magnified Area I"
+              ],
+              "level": 41
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Weapon",
+              "item": "Twin Crossbow",
+              "level": 54,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Act 6",
+          "act": "act6",
+          "skills": [
+            {
+              "gem": "Galvanic Rounds",
+              "supports": [
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              "level": 14
+            },
+            {
+              "gem": "Shockburst Shards",
+              "supports": [
+                "Concentrated Area",
+                "Lightning Attunement"
+              ],
+              "level": 31
+            },
+            {
+              "gem": "Stormblast Bolts",
+              "supports": [
+                "Multishot I",
+                "Magnified Area I"
+              ],
+              "level": 41
+            }
+          ],
+          "gear": [
+            {
+              "slot": "Weapon",
+              "item": "Dedalian Crossbow",
+              "level": 56,
+              "mods": [
+                "Added damage to attacks",
+                "Increased physical damage"
+              ]
+            }
+          ]
+        }
+      ],
+      "gemPlan": {
+        "points": [
+          {
+            "zone": "Clearfell Encampment",
+            "step": "Leave for Clearfell",
+            "actions": [
+              {
+                "source": "Renly after the Bloated Miller · Uncut Skill Gem (Lv 1)",
+                "gem": "Permafrost Bolts",
+                "kind": "Skill",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "Clearfell",
+            "step": "Reach the Grelwood",
+            "actions": [
+              {
+                "source": "Campsite · Uncut Skill Gem (Lv 1)",
+                "gem": "Fragmentation Rounds",
+                "kind": "Skill",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "The Grelwood",
+            "step": "Enter the Red Vale",
+            "actions": [
+              {
+                "source": "Areagne, the Forgotten Witch · Uncut Support Gem (Lv 1)",
+                "gem": "Ice Bite I",
+                "kind": "Support",
+                "target": "Permafrost Bolts",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "The Grim Tangle",
+            "step": "Enter the cemetery",
+            "actions": [
+              {
+                "source": "Optional Rotten Druid detour · Uncut Support Gem (Lv 1)",
+                "gem": "Concentrated Area",
+                "kind": "Support",
+                "target": "Fragmentation Rounds",
+                "level": 1
+              }
+            ]
+          },
+          {
+            "zone": "Vastiri Outskirts",
+            "step": "Board the caravan",
+            "actions": [
+              {
+                "source": "Zarka after Rathbreaker · Uncut Skill Gem (Lv 5)",
+                "gem": "Galvanic Rounds",
+                "kind": "Skill",
+                "level": 5,
+                "minLevel": 14
+              },
+              {
+                "source": "Raided Camp · save the Uncut Support Gem (Lv 2) until Galvanic Rounds is ready",
+                "gem": "Elemental Armament II",
+                "kind": "Support",
+                "target": "Galvanic Rounds",
+                "level": 2,
+                "minLevel": 14
+              }
+            ]
+          }
+        ],
+        "drops": {
+          "plans": {
+            "act1": {
+              "Skill": [
+                [
+                  3,
+                  "Frost Bomb",
+                  null,
+                  "Optional Cold Exposure for bosses if attributes allow"
+                ],
+                [
+                  0,
+                  "Permafrost Bolts",
+                  null,
+                  "Upgrade your main clear skill"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Elemental Armament I",
+                  "Fragmentation Rounds",
+                  "Add after Concentrated Area"
+                ]
+              ]
+            },
+            "act2": {
+              "Skill": [
+                [
+                  0,
+                  "Galvanic Rounds",
+                  null,
+                  "Upgrade after the Zarka reward"
+                ],
+                [
+                  0,
+                  "Fragmentation Rounds",
+                  null,
+                  "Keep the freeze payoff for bosses"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Innervate",
+                  "Galvanic Rounds",
+                  "Second support when you have a spare Uncut Support Gem"
+                ]
+              ]
+            },
+            "act3": {
+              "Skill": [
+                [
+                  9,
+                  "Shockburst Shards",
+                  null,
+                  "Try after character level 31, while keeping the cold combo until the lightning setup is reliable"
+                ],
+                [
+                  0,
+                  "Galvanic Rounds",
+                  null,
+                  "Upgrade the clear and shock applicator"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Concentrated Area",
+                  "Shockburst Shards",
+                  "Move from Fragmentation Rounds only when retiring the cold combo"
+                ],
+                [
+                  1,
+                  "Lightning Attunement",
+                  "Shockburst Shards"
+                ]
+              ]
+            },
+            "act4": {
+              "Skill": [
+                [
+                  11,
+                  "Stormblast Bolts",
+                  null,
+                  "From character level 41 if attributes allow"
+                ],
+                [
+                  0,
+                  "Galvanic Rounds",
+                  null,
+                  "Upgrade first"
+                ],
+                [
+                  0,
+                  "Shockburst Shards",
+                  null,
+                  "Upgrade the shock payoff"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Multishot I",
+                  "Stormblast Bolts"
+                ],
+                [
+                  1,
+                  "Magnified Area I",
+                  "Stormblast Bolts"
+                ]
+              ]
+            },
+            "act5": {
+              "Skill": [
+                [
+                  0,
+                  "Galvanic Rounds"
+                ],
+                [
+                  0,
+                  "Shockburst Shards"
+                ],
+                [
+                  0,
+                  "Stormblast Bolts"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Multishot I",
+                  "Stormblast Bolts",
+                  "If missing"
+                ],
+                [
+                  1,
+                  "Magnified Area I",
+                  "Stormblast Bolts",
+                  "If missing"
+                ]
+              ]
+            },
+            "act6": {
+              "Skill": [
+                [
+                  0,
+                  "Galvanic Rounds"
+                ],
+                [
+                  0,
+                  "Shockburst Shards"
+                ],
+                [
+                  0,
+                  "Stormblast Bolts"
+                ]
+              ],
+              "Support": [
+                [
+                  1,
+                  "Multishot I",
+                  "Stormblast Bolts",
+                  "If missing"
+                ],
+                [
+                  1,
+                  "Magnified Area I",
+                  "Stormblast Bolts",
+                  "If missing"
+                ]
+              ]
+            }
+          },
+          "targets": {
+            "act1": [
+              [
+                "Permafrost Bolts",
+                "Ice Bite I"
+              ],
+              [
+                "Fragmentation Rounds",
+                "Concentrated Area",
+                "Elemental Armament I"
+              ]
+            ],
+            "act2": [
+              [
+                "Permafrost Bolts",
+                "Ice Bite I"
+              ],
+              [
+                "Fragmentation Rounds",
+                "Concentrated Area",
+                "Elemental Armament I"
+              ],
+              [
+                "Galvanic Rounds",
+                "Elemental Armament II",
+                "Innervate"
+              ]
+            ],
+            "act3": [
+              [
+                "Galvanic Rounds",
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              [
+                "Shockburst Shards",
+                "Concentrated Area",
+                "Lightning Attunement"
+              ]
+            ],
+            "act4": [
+              [
+                "Galvanic Rounds",
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              [
+                "Shockburst Shards",
+                "Concentrated Area",
+                "Lightning Attunement"
+              ],
+              [
+                "Stormblast Bolts",
+                "Multishot I",
+                "Magnified Area I"
+              ]
+            ],
+            "act5": [
+              [
+                "Galvanic Rounds",
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              [
+                "Shockburst Shards",
+                "Concentrated Area",
+                "Lightning Attunement"
+              ],
+              [
+                "Stormblast Bolts",
+                "Multishot I",
+                "Magnified Area I"
+              ]
+            ],
+            "act6": [
+              [
+                "Galvanic Rounds",
+                "Elemental Armament II",
+                "Innervate"
+              ],
+              [
+                "Shockburst Shards",
+                "Concentrated Area",
+                "Lightning Attunement"
+              ],
+              [
+                "Stormblast Bolts",
+                "Multishot I",
+                "Magnified Area I"
+              ]
+            ]
+          },
+          "swaps": {
+            "act2": [
+              "Add Galvanic Rounds at Lv 14. Keep both cold skills.",
+              "At the caravan, compare Varnished at 16 and Dyad at 20."
+            ],
+            "act3": [
+              "If the lightning combo is ready, move Concentrated Area from Fragmentation Rounds to Shockburst Shards.",
+              "Compare Alloy at 26 and Construct at 38."
+            ],
+            "act4": [
+              "Add Stormblast Bolts when a level 11+ Uncut Skill Gem and attributes allow.",
+              "Check Kingsmarch at the next weapon breakpoint."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

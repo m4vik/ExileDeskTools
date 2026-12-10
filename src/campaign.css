@@ -228,6 +228,8 @@
 .settings-inline { display:flex; gap:var(--ui-space-2); }
 .settings-inline input { flex:1; }
 .settings-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0 var(--ui-space-3); }
+.sidebar-sections label { display:flex; align-items:center; gap:var(--ui-space-2); }
+.sidebar-sections input { width:auto; }
 .hotkey-list { display:grid; gap:2px; }
 .hotkey-row { display:grid; grid-template-columns:minmax(140px, 1fr) minmax(150px, 220px) auto auto; gap:var(--ui-space-2); align-items:center; padding:4px 0; border-bottom:1px solid var(--ui-line); }
 .hotkey-row:last-of-type { border-bottom:0; }

@@ -82,6 +82,7 @@ export type BuildActNotes = {summary?: string; notes?: string[]; tree?: string};
 export type Breakpoint = {text: string; act?: GuideActId; minLevel?: number; maxLevel?: number};
 
 export type BossNote = {boss: string; zone?: string; text: string};
+export type BuildVendorCheck = {id: string; act: GuideActId; zone: string; minLevel: number; maxLevel?: number; title: string; detail: string};
 
 /** One skill group: the main gem and the supports linked to it, as the planner exports them. */
 export type BuildSkill = {
@@ -169,6 +170,7 @@ export type BuildGuide = {
   acts?: Record<string, BuildActNotes>;
   breakpoints?: Breakpoint[];
   vendorRegex?: RegexEntry[];
+  vendorChecks?: BuildVendorCheck[];
   bosses?: BossNote[];
   /** Exile-UI / CobraWeed gem lists, kept for the Builds tab: level → gems. */
   gemsByLevel?: {level: number; gems: string[]}[];

@@ -62,6 +62,10 @@ function Progression({build}: {build: BuildGuide}) {
     {!!build.bosses?.length && <Fold title="Boss notes">{() => <dl className="zone-notes">{build.bosses?.map((boss, i) => <div key={i}>
       <dt>{boss.boss}{boss.zone && <small> · {displayZone(boss.zone)}</small>}</dt><dd><HintText text={boss.text}/></dd>
     </div>)}</dl>}</Fold>}
+    {!!build.vendorChecks?.length && <Fold title="Vendor checks">{() => <dl className="zone-notes">{build.vendorChecks?.map(check => <div key={check.id}>
+      <dt>{check.title}<small> · {actLabel(check.act)} · {displayZone(check.zone)} · {levelRange(check)}</small></dt>
+      <dd>{check.detail}</dd>
+    </div>)}</dl>}</Fold>}
     {!!build.vendorRegex?.length && <Fold title="Vendor regex">{() => <Patterns entries={build.vendorRegex!}/>}</Fold>}
   </div>;
 }
@@ -71,7 +75,7 @@ export function BuildGuideReader({build, active, onActivate, onRemove, onExport}
 }) {
   const hasLoadout = !!build.loadouts?.length;
   const hasProgression = !!(Object.keys(build.acts ?? {}).length || Object.keys(build.zones ?? {}).length ||
-    build.breakpoints?.length || build.bosses?.length || build.vendorRegex?.length || build.gemPlan?.points.length || build.gemsByLevel?.length);
+    build.breakpoints?.length || build.bosses?.length || build.vendorChecks?.length || build.vendorRegex?.length || build.gemPlan?.points.length || build.gemsByLevel?.length);
   const [view, setView] = useState<'loadout' | 'progression'>('loadout');
   const showLoadout = hasLoadout && (view === 'loadout' || !hasProgression);
   return <section className="build-detail" aria-label="Selected build">

@@ -21,6 +21,7 @@ import {matchesEntry} from './resolve.ts';
 import type {BuildGuide, EntityCatalog, GenericRoute, GuideAct, RewardKind, ZoneGuide, ZoneReward} from './schema.ts';
 import {BUILD_FORMAT} from './schema.ts';
 import {zoneMatches} from '../campaignZoneMatch.ts';
+import {placeGemPlan, type GemStep} from '../gemProgress.ts';
 import campaignZones from '../campaignZones.json' with {type: 'json'};
 
 export const PACK_FORMAT = 'exile-desk-pack/1';
@@ -178,7 +179,47 @@ function checkRegexList(c: Checker, value: unknown, path: string) {
 }
 
 const BUILD_KEYS = ['format', 'id', 'name', 'className', 'ascendancy', 'author', 'source', 'patch', 'updated', 'summary', 'origin', 'pack',
-  'zones', 'acts', 'breakpoints', 'vendorRegex', 'bosses', 'gemsByLevel', 'loadouts', 'gemPlan'];
+  'zones', 'acts', 'breakpoints', 'vendorRegex', 'vendorChecks', 'bosses', 'gemsByLevel', 'loadouts', 'gemPlan'];
+
+function checkDropPlan(c: Checker, raw: unknown, path: string) {
+  if (!isRecord(raw)) {c.error(path, 'must be an object {plans, targets, swaps}.'); return;}
+  c.unknownKeys(raw, ['plans', 'targets', 'swaps'], path);
+  for (const section of ['plans', 'targets', 'swaps'] as const) {
+    const entries = raw[section];
+    if (entries === undefined) continue;
+    if (!isRecord(entries)) {c.error(path + '.' + section, 'must be an object keyed by act id.'); continue;}
+    for (const [act, entry] of Object.entries(entries)) {
+      const at = path + '.' + section + key(act);
+      c.act(act, at);
+      if (section === 'swaps') {c.lines(entry, at); continue;}
+      if (section === 'targets') {
+        if (!Array.isArray(entry)) {c.error(at, 'must be an array of [skill, ...supports] rows.'); continue;}
+        entry.forEach((row, i) => {
+          const rowPath = `${at}[${i}]`;
+          if (!c.lines(row, rowPath)?.length && Array.isArray(row)) c.error(rowPath, 'must name a skill.');
+        });
+        continue;
+      }
+      if (!isRecord(entry)) {c.error(at, 'must be an object {Skill, Support}.'); continue;}
+      c.unknownKeys(entry, ['Skill', 'Support'], at);
+      for (const kind of ['Skill', 'Support'] as const) {
+        const picks = entry[kind];
+        if (picks === undefined) continue;
+        const pickPath = at + '.' + kind;
+        if (!Array.isArray(picks)) {c.error(pickPath, 'must be an array of [tier, gem, target?, note?] rows.'); continue;}
+        picks.forEach((row, i) => {
+          const rowPath = `${pickPath}[${i}]`;
+          if (!Array.isArray(row)) {c.error(rowPath, 'must be [tier, gem, target?, note?].'); return;}
+          const tier = c.num(row[0], rowPath + '[0]');
+          if (tier === undefined || !Number.isInteger(tier) || tier < 0) c.error(rowPath + '[0]', 'use a whole gem level (0 for upgrades).');
+          c.str(row[1], rowPath + '[1]', true);
+          c.str(row[2], rowPath + '[2]');
+          c.str(row[3], rowPath + '[3]');
+        });
+      }
+    }
+  }
+}
 
 /** Field-by-field check of one build; normalising is left to `fromNative`. */
 function checkBuild(c: Checker, raw: unknown, path: string) {
@@ -224,6 +265,22 @@ function checkBuild(c: Checker, raw: unknown, path: string) {
   };
   list('breakpoints', (b, at) => {c.str(b.text, at + '.text', true); if (b.act !== undefined) c.act(b.act, at + '.act'); c.num(b.minLevel, at + '.minLevel'); c.num(b.maxLevel, at + '.maxLevel');});
   checkRegexList(c, raw.vendorRegex, path + '.vendorRegex');
+  const checks = new Set<string>();
+  list('vendorChecks', (check, at) => {
+    c.unknownKeys(check, ['id', 'act', 'zone', 'minLevel', 'maxLevel', 'title', 'detail'], at);
+    const id = c.str(check.id, at + '.id', true);
+    if (id && checks.has(id)) c.error(at + '.id', 'must be unique within the build.');
+    if (id) checks.add(id);
+    if (c.str(check.act, at + '.act', true)) c.act(check.act, at + '.act');
+    const zone = c.str(check.zone, at + '.zone', true);
+    if (zone) c.zone(zone, at + '.zone');
+    const minLevel = c.num(check.minLevel, at + '.minLevel');
+    const maxLevel = c.num(check.maxLevel, at + '.maxLevel');
+    if (minLevel === undefined || !Number.isInteger(minLevel) || minLevel < 1) c.error(at + '.minLevel', 'use a positive whole character level.');
+    if (maxLevel !== undefined && (!Number.isInteger(maxLevel) || maxLevel < (minLevel ?? 1))) c.error(at + '.maxLevel', 'use a whole level at or above minLevel.');
+    c.str(check.title, at + '.title', true);
+    c.str(check.detail, at + '.detail', true);
+  });
   list('bosses', (b, at) => {c.str(b.boss, at + '.boss', true); c.str(b.text, at + '.text', true); const z = c.str(b.zone, at + '.zone'); if (z) c.zone(z, at + '.zone');});
   list('loadouts', (l, at) => {
     c.str(l.label, at + '.label', true);
@@ -257,18 +314,21 @@ function checkBuild(c: Checker, raw: unknown, path: string) {
         if (!isRecord(p)) {c.error(pp, 'must be an object {zone, step?, actions}.'); return;}
         const zone = c.str(p.zone, pp + '.zone', true);
         if (zone) c.zone(zone, pp + '.zone');
+        c.str(p.step, pp + '.step');
         if (!Array.isArray(p.actions) || !p.actions.length) {c.error(pp + '.actions', 'must be a non-empty array.'); return;}
         p.actions.forEach((a, j) => {
           const ap = `${pp}.actions[${j}]`;
           if (!isRecord(a)) {c.error(ap, 'must be an object {source, gem, …}.'); return;}
           c.str(a.gem, ap + '.gem', true);
           c.str(a.source, ap + '.source');
+          for (const field of ['target', 'from', 'replace']) c.str(a[field], ap + '.' + field);
+          if (a.kind === 'Support' && !a.target) c.warn(ap + '.target', 'name the skill this support links to so it appears in the right group.');
           if (a.kind !== undefined && !['Skill', 'Support', 'Spirit'].includes(a.kind as string)) c.error(ap + '.kind', 'must be "Skill", "Support" or "Spirit".');
           c.num(a.level, ap + '.level');
           c.num(a.minLevel, ap + '.minLevel');
         });
       });
-      if (raw.gemPlan.drops !== undefined && !isRecord(raw.gemPlan.drops)) c.error(at + '.drops', 'must be an object {plans, targets, swaps}.');
+      if (raw.gemPlan.drops !== undefined) checkDropPlan(c, raw.gemPlan.drops, at + '.drops');
     }
   }
 }
@@ -391,7 +451,7 @@ function checkRoutes(c: Checker, value: unknown): PackRoute[] | undefined {
   return routes;
 }
 
-export type ValidateOptions = {route?: GenericRoute | null};
+export type ValidateOptions = {route?: GenericRoute | null; steps?: readonly GemStep[]};
 
 /** Checks a parsed pack. On success the pack is normalised: builds go through the build importer. */
 export function validatePack(raw: unknown, options: ValidateOptions = {}): PackResult {
@@ -425,6 +485,20 @@ export function validatePack(raw: unknown, options: ValidateOptions = {}): PackR
     for (const warning of result.warnings) c.warn(`$.builds[${i}]`, warning);
     if (seen.has(result.build.id)) c.error(`$.builds[${i}].id`, `duplicate build id "${result.build.id.replace(/^import:/, '')}".`);
     seen.add(result.build.id);
+    if (options.steps && result.build.gemPlan?.points.length) {
+      const candidates = [options.steps, ...(routes ?? []).map(route => route.steps)];
+      const issues = candidates.map(steps => {
+        const warnings: PackIssue[] = [];
+        let pointIndex = 0;
+        placeGemPlan(steps, result.build.gemPlan, undefined, (point, index) => {
+          const path = `$.builds[${i}].gemPlan.points[${pointIndex++}]`;
+          if (index < 0) warnings.push({path, message: `"${point.zone}" cannot be placed in order on this timer route.`});
+          else if (point.step && point.step !== steps[index].name) warnings.push({path: path + '.step', message: `"${point.step}" does not match this zone and visit; the action falls back to "${steps[index].name}".`});
+        });
+        return warnings;
+      });
+      for (const warning of issues.reduce((best, list) => list.length < best.length ? list : best)) c.warn(warning.path, warning.message);
+    }
     builds.push({...result.build, pack: id});
   });
   if (c.errors.length) return {ok: false, errors: c.errors, warnings: c.warnings};
@@ -585,6 +659,7 @@ export const EXAMPLE_BUILD = {
   zones: {'The Riverbank': {gems: ['Uncut Skill Gem (Lv 1) → Ice Nova'], notes: ['Kill the Bloated Miller after socketing the gem.']}},
   breakpoints: [{text: 'Swap to a +1 cold wand at level 12', act: 'act1', minLevel: 12}],
   vendorRegex: [{label: 'Vendor: wands with + cold', regex: '"\\+1.*cold"', act: 'act1', maxLevel: 20}],
+  vendorChecks: [{id: 'early-wand', act: 'act1', zone: 'Clearfell Encampment', minLevel: 6, title: 'Compare cold wands', detail: 'Look for +levels to cold spell skills. Check again on the next visit if there is no upgrade.'}],
   bosses: [{boss: 'The Bloated Miller', zone: 'The Riverbank', text: 'Stay at range; kite the slam.'}],
   loadouts: [{label: 'Act 1', act: 'act1', skills: [{gem: 'Ice Nova', supports: ['Cold Attunement'], weaponSet: 1, level: 1}], gear: [{slot: 'Weapon', item: 'Withered Wand', mods: ['+1 to Level of all Cold Spell Skills']}]}],
   gemPlan: {points: [{zone: 'The Riverbank', actions: [{source: 'Bloated Miller · Uncut Skill Gem (Lv 1)', gem: 'Ice Nova', kind: 'Skill', level: 1}]}]},

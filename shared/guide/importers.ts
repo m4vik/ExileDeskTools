@@ -45,6 +45,12 @@ export function fromNative(raw: Record<string, unknown>): ImportResult {
       text: str(b.text), act: str(b.act) || undefined, minLevel: num(b.minLevel), maxLevel: num(b.maxLevel),
     })).filter(b => b.text) : undefined,
     vendorRegex: regexList(raw.vendorRegex),
+    ...(Array.isArray(raw.vendorChecks) ? {vendorChecks: raw.vendorChecks.filter(isRecord).flatMap(entry => {
+      const id = str(entry.id), act = str(entry.act), zone = str(entry.zone), title = str(entry.title), detail = str(entry.detail);
+      const minLevel = num(entry.minLevel), maxLevel = num(entry.maxLevel);
+      if (!id || !act || !zone || !title || !detail || minLevel === undefined || !Number.isInteger(minLevel) || minLevel < 1) return [];
+      return [{id, act, zone, title, detail, minLevel, maxLevel}];
+    })} : {}),
     bosses: Array.isArray(raw.bosses) ? raw.bosses.filter(isRecord).map(b => ({boss: str(b.boss), zone: str(b.zone) || undefined, text: str(b.text)})).filter(b => b.boss && b.text) : undefined,
     gemsByLevel: Array.isArray(raw.gemsByLevel) ? raw.gemsByLevel.filter(isRecord).flatMap(entry => {
       const level = num(entry.level);
@@ -104,7 +110,7 @@ function gemPlan(value: unknown): BuildGemPlan | undefined {
       const [skill, weapon] = strings(pair);
       if (skill) swaps[act] = [skill, weapon ?? ''];
     }
-    if (Object.keys(plans).length) drops = {plans, targets, swaps};
+    if ([plans, targets, swaps].some(section => Object.keys(section).length)) drops = {plans, targets, swaps};
   }
   return points.length || drops ? {points, drops} : undefined;
 }

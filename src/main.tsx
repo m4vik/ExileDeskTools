@@ -722,6 +722,14 @@ function App() {
               </Card>
 
               <Card title="Character"><CampaignLevel edit/></Card>
+              <Card title="Sidebar sections">
+                <div className="settings-grid sidebar-sections">
+                  {TABS.map(tab => <label key={tab.id}>
+                    <input type="checkbox" checked={!unpinned.includes(tab.id)} onChange={() => togglePinned(tab.id)}/>
+                    <span>{tab.id}</span>
+                  </label>)}
+                </div>
+              </Card>
               <Card title="Info bars"><Suspense fallback={null}><BandSettings/></Suspense></Card>
               <Card title="Hotkeys"><HotkeySettings bindings={bindings} onChange={setBindings}/></Card>
               <Card title="Regex hotkeys">

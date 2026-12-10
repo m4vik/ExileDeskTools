@@ -54,6 +54,17 @@ export function inLevelRange(entry: {minLevel?: number; maxLevel?: number}, leve
   return (entry.minLevel ?? 0) <= level && level <= (entry.maxLevel ?? Infinity);
 }
 
+/** Unchecked, build-specific shopping advice for the town the character is visiting. */
+export function buildVendorChecksFor(build: BuildGuide | null | undefined, zone: string, act: GuideActId, level: number | null | undefined, done: readonly string[]) {
+  if (!build) return [];
+  return (build.vendorChecks ?? [])
+    .filter(check => check.act === act && zoneMatches(check.zone, zone) &&
+      (level == null || level <= (check.maxLevel ?? Infinity)))
+    .map(check => ({...check, id: JSON.stringify([build.id, check.id]), ready: inLevelRange(check, level)}))
+    .filter(check => !done.includes(check.id))
+    .sort((a, b) => a.minLevel - b.minLevel);
+}
+
 /** Build notes recorded for a zone. Several keys may match (an id and a name); they are merged. */
 export function buildZoneNotes(build: BuildGuide | null | undefined, zone: string): BuildZoneNotes {
   const out: Required<BuildZoneNotes> = {gems: [], notes: [], regex: []};

@@ -3,8 +3,7 @@ import levels from '../shared/campaignAreaLevels.json';
 import {zoneMatches} from '../shared/campaignZoneMatch';
 import {read,write,subscribe} from './native';
 
-// Monster levels from the PoE2DB Act 1–4 area tables, checked 2026-12-04.
-export function CampaignLevel({zone,edit=false}:{zone?:string;edit?:boolean}) {
+export function useCharacterLevel() {
   const [player,setPlayer] = useState<number|null>(null);
   const [error,setError] = useState('');
   useEffect(() => {
@@ -14,6 +13,12 @@ export function CampaignLevel({zone,edit=false}:{zone?:string;edit?:boolean}) {
     void stop.then(load).catch(e=>setError(String(e)));
     return ()=>{live=false;void stop.then(fn=>fn());};
   },[]);
+  return {player, setPlayer, error, setError};
+}
+
+// Monster levels from the PoE2DB Act 1–4 area tables, checked 2026-12-04.
+export function CampaignLevel({zone,edit=false}:{zone?:string;edit?:boolean}) {
+  const {player, setPlayer, error, setError} = useCharacterLevel();
   const area=zone && Object.entries(levels).find(([name])=>zoneMatches(name,zone))?.[1];
   const delta=player && area ? player-area : null;
   return <div className="hud-next-line">

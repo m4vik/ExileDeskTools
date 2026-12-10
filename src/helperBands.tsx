@@ -26,12 +26,14 @@ import {
   isEndgameZone, isHideoutZone, recordMapZone, resolveBandMode, stageProgress,
   type BandMode, type MapSession,
 } from '../shared/endgameProgression';
-import {buildActNotes, flattenRoute, locateZone, nextZone, zoneHints, type ZoneLocation} from '../shared/guide/resolve';
+import {buildActNotes, buildVendorChecksFor, flattenRoute, locateZone, nextZone, zoneHints, type ZoneLocation} from '../shared/guide/resolve';
 import type {Hint} from '../shared/guide/schema';
+import {campaignHintTagger} from '../shared/guide/campaignHintTags';
 import {displayZone} from './actOneRoute';
 import {resolveInitialLeague} from './leagueState';
 import {GUIDE_KEYS, starterPicked, useGuideData, useGuideState, type ZonePin} from './guideStore';
 import {HintText, HintTooltipLayer} from './hintText';
+import {UiIcon} from './ui/icons';
 import {broadcast, call, clock, isTauri, read, subscribe, write, type Snapshot, type Step} from './native';
 import './helperBands.css';
 
@@ -210,6 +212,8 @@ function guideLines(zone: string, act: ActId, nextZoneName?: string): string[] {
  */
 function useCampaignView(data: BandData) {
   const guide = useGuideData();
+  const entities = guide?.entities;
+  const tagHint = useMemo(() => campaignHintTagger(entities ?? {}), [entities]);
   const {snap, zone: observed, level} = data;
   const guideState = useGuideState();
   // Only a starter picked on the Builds tab brings its tips; the route's own hints show without them.
@@ -244,11 +248,11 @@ function useCampaignView(data: BandData) {
     const gemPlan = build?.gemPlan;
     const gemRun = gemPlan && onStep && !run?.finished ? {steps, index: position!.stepIndex, plan: gemPlan, start, level} : null;
     return {
-      zone, template: isManualActTemplate(step), route, location, following, act, hints, build: guideState.active, explicitBuild: guideState.explicit,
-      settings: guideState.settings, entities: guide?.entities ?? {}, stage: buildActNotes(guideState.active, act),
+      zone, template: isManualActTemplate(step), route, location, following, act, hints, tagHint, build: guideState.active, explicitBuild: guideState.explicit,
+      settings: guideState.settings, entities: entities ?? {}, stage: buildActNotes(guideState.active, act),
       nextName: stepNext?.zone || nextName, starter, gemRun, position,
     };
-  }, [guide, zone, level, act, step, stepNext, run, guideState, starter, steps, position, onStep, start]);
+  }, [guide, zone, level, act, step, stepNext, run, guideState, starter, steps, position, onStep, start, tagHint, entities]);
 }
 type CampaignView = ReturnType<typeof useCampaignView>;
 
@@ -393,17 +397,18 @@ async function pasteRegex(regex: string) {
   await navigator.clipboard?.writeText(regex).catch(() => {});
 }
 
-function HintList({hints, empty}: {hints: Hint[]; empty: string}) {
+function HintList({hints, empty, tagHint}: {hints: Hint[]; empty: string; tagHint?: (text: string) => string}) {
   const [flash, setFlash] = useState('');
   if (!hints.length) return <p className="hb-empty">{empty}</p>;
   return <ul className="hb-hints">
-    {hints.map((hint, i) => <li key={i} className={'hb-hint hb-hint-' + hint.kind}>
+    {hints.map((hint, i) => <li key={i} className={'hb-hint hb-hint-' + hint.kind + (tagHint ? ' hb-campaign-tip' : '')}>
       {hint.kind === 'regex' && hint.regex
         ? <button type="button" className="hb-regex" title={`${hint.regex}\nClick: paste into the game's search box`}
           onClick={() => void pasteRegex(hint.regex!).then(() => setFlash(hint.regex!)).catch(e => setFlash(String(e)))}>
           <span>⌕ {hint.text}</span><code>{flash === hint.regex ? 'pasted ✓' : hint.regex}</code>
         </button>
-        : <HintText text={hint.text}/>}
+        : <>{tagHint && <UiIcon name="guide" size={13} className="hb-tip-icon"/>}
+          <HintText text={tagHint ? tagHint(hint.text) : hint.text} campaign={!!tagHint}/></>}
     </li>)}
   </ul>;
 }
@@ -415,6 +420,9 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
   const lvl = level ?? 1;
   const checks = vendorChecks(view.starter?.id);
   const {now, next} = vendorStatus(checks, lvl, act, vendorDone);
+  const buildChecks = buildVendorChecksFor(view.settings.showBuildLayer ? view.build : null, zone, view.location?.act.id ?? act, level, vendorDone);
+  const readyChecks = buildChecks.filter(check => check.ready);
+  const nextCheck = buildChecks.find(check => !check.ready);
   const actBonuses = PERMANENT_BONUSES.filter(b => BONUS_ACT[act].test(b.act) && b.category !== 'rune_well');
   const missing = actBonuses.filter(b => !bonuses.includes(b.id));
   const hereBonus = new Set(actBonuses.filter(b => zone && zoneMatches(b.zone, zone)).map(b => b.id));
@@ -441,16 +449,16 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
     <div className="hb-strip" aria-label="Campaign strip">
       <Card kicker={<>Now · {view.location?.act.name ?? ACT_META[act].shortLabel}{data.pinned ? ' · manual' : ''}</>} tone="now" className="hb-col-now">
         <h3 title={title}>{title}</h3>
-        {steps.length ? <ol className="hb-steps">{steps.slice(0, 6).map((h, i) => <li key={i}><HintText text={h.text}/></li>)}</ol>
+        {steps.length ? <ol className="hb-steps">{steps.slice(0, 6).map((h, i) => <li key={i}><HintText text={view.tagHint(h.text)} campaign/></li>)}</ol>
           : <p className="hb-empty">No route notes for this zone.</p>}
         {(zoneRewards.length > 0 || coreRewards.length > 0) && <p className="hb-here">
-          ★ {(zoneRewards.length ? zoneRewards.map(h => h.text) : coreRewards.map(r => r.reward)).slice(0, 3).join(' · ')}
+          ★ <HintText text={view.tagHint((zoneRewards.length ? zoneRewards.map(h => h.text) : coreRewards.map(r => r.reward)).slice(0, 3).join(' · '))} campaign/>
         </p>}
         {view.nextName && <small className="hb-next">Next → {displayZone(view.nextName)}</small>}
       </Card>
 
       <Card kicker="Tips · generic" className="hb-col-generic">
-        <HintList hints={genericTips} empty="Nothing tricky here: follow the route."/>
+        <HintList hints={genericTips} empty="Nothing tricky here: follow the route." tagHint={view.tagHint}/>
       </Card>
 
       <Card kicker={view.build ? <>Build · {view.build.name}</> : 'Build'} className="hb-col-build">
@@ -474,11 +482,19 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
         })}</ul> : <p>{act === 'act5' || act === 'act6' ? 'Act reward locations await verification.' : 'No permanent rewards in this part.'}</p>}
       </Card>
 
-      <Card kicker={now ? 'Vendor · now' : 'Vendor'} tone={now ? 'now' : undefined} className="hb-col-vendor">
+      <Card kicker={now || readyChecks.length ? 'Vendor · now' : 'Vendor'} tone={now || readyChecks.length ? 'now' : undefined}
+        className={'hb-col-vendor' + (buildChecks.length ? ' hb-vendor-relevant' : '')}>
+        <div className="hb-vendor-list">
+        {readyChecks.map(check => <div key={check.id}>
+          <h3>{check.title}</h3><p>{check.detail}</p>
+          <button type="button" aria-label={`Checked: ${check.title}`} onClick={() => void tickVendor(check.id)}>✓ Checked</button>
+        </div>)}
+        {nextCheck && <><h3>From lv {nextCheck.minLevel}: {nextCheck.title}</h3><p>{nextCheck.detail}</p></>}
         {now ? <>
           <h3>{now.title}</h3><p>{now.detail}</p>
           <button type="button" onClick={() => void tickVendor(now.id)}>✓ Checked</button>
-        </> : next ? <><h3>From lv {next.level}: {next.title}</h3><p>{next.detail}</p></> : <p>All checks for this stage are done.</p>}
+        </> : !buildChecks.length && (next ? <><h3>From lv {next.level}: {next.title}</h3><p>{next.detail}</p></> : <p>No vendor checks here.</p>)}
+        </div>
       </Card>
     </div>
   </HintTooltipLayer>;

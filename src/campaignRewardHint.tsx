@@ -8,8 +8,8 @@ const key = 'campaign-guide-mode';
 const event = 'campaign-guide-mode-changed';
 
 /** A plain chest, drawn in the frame's colour. */
-function ChestGlyph() {
-  return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+export function ChestGlyph({size = 20}: {size?: number}) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
     <path d="M3 10v8.5a1.5 1.5 0 0 0 1.5 1.5h15a1.5 1.5 0 0 0 1.5-1.5V10z" fill="none" stroke="currentColor" strokeWidth="1.8"/>
     <path d="M3 10V7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10" fill="none" stroke="currentColor" strokeWidth="1.8"/>
     <rect x="10" y="12.5" width="4" height="4" rx="0.6" fill="currentColor"/>

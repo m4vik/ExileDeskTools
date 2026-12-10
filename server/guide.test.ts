@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {autoTag, entityIds, parseHintText, plainHintText} from '../shared/guide/tokens.ts';
+import {campaignHintTagger} from '../shared/guide/campaignHintTags.ts';
+import type {EntityCatalog} from '../shared/guide/schema.ts';
+import entities from '../shared/guideData/entities.json' with {type:'json'};
 import {buildZoneNotes, flattenRoute, locateZone, nextZone, zoneHints} from '../shared/guide/resolve.ts';
 import {builtinBuilds} from '../shared/guide/builtinBuilds.ts';
 import {BUILD_FORMAT, type BuildGuide, type GenericRoute} from '../shared/guide/schema.ts';
@@ -19,6 +22,16 @@ test('autoTag marks known names once, longest first, whole words only', () => {
   assert.equal(autoTag('Take the Lesser Jewel from Beira', names), 'Take the [[item:lesser-jewel|Lesser Jewel]] from [[boss:beira|Beira]]');
   assert.equal(autoTag('Jewellery is not a jewel', names), 'Jewellery is not a [[item:jewel|jewel]]');
   assert.equal(autoTag('Already [[item:x]] tagged Beira', names), 'Already [[item:x]] tagged Beira');
+});
+
+test('campaign hints highlight names in mixed markup and preserve the original wording', () => {
+  const tag = campaignHintTagger(entities as unknown as EntityCatalog);
+  const text = "Kill Beira’s wolves. Then talk to Renly at [[area:clearfell|Clearfell]] and take the Blacksmith’s Chest.";
+  const tagged = tag(text);
+  assert.deepEqual(entityIds(tagged), ['boss:beira-of-the-rotten-pack', 'npc:renly', 'area:clearfell', 'obj:blacksmiths-chest']);
+  assert.equal(plainHintText(tagged), plainHintText(text));
+  assert.equal(tag('The name is Asala, never Asalas.'), 'The name is [[npc:asala|Asala]], never Asalas.');
+  assert.deepEqual(entityIds(tag("Return Una’s Lute Box to Una")), ['item:unas-lute-box', 'npc:una']);
 });
 
 const route: GenericRoute = {patch: 'test', acts: [

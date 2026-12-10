@@ -35,6 +35,11 @@
 .ht-chip.ht-gem { border-color: color-mix(in srgb, var(--ui-r-gem) 45%, transparent); }
 .ht-chip.ht-item { color: var(--ui-accent); border-color: color-mix(in srgb, var(--ui-accent) 40%, transparent); }
 .ht-chip.ht-reward { border-color: color-mix(in srgb, var(--ui-positive) 45%, transparent); }
+.ht-chip.ht-obj { color: var(--ui-accent); border-color: color-mix(in srgb, var(--ui-accent) 40%, transparent); }
+.ht-chip > svg, .ht-item-art { flex: none; }
+.ht-item-art, .ht-tag-chest { display: inline-flex; align-items: center; }
+.ht-item-art:has(img, .item-art-sprite) > svg { display: none; }
+.ht-tag-chest { gap: 3px; vertical-align: -3px; padding-left: 2px; color: var(--ui-r-unique); background: var(--ui-accent-soft); }
 .ht-chip:hover { color: var(--ui-text-strong); }
 .ht-tag-gem { display: inline-flex; align-items: center; gap: 3px; vertical-align: -3px; padding-left: 2px; background: color-mix(in srgb, var(--ui-r-gem) 14%, transparent); color: var(--ui-r-gem); font-weight: 600; }
 .ht-tag-gem .ht-art { width: 16px; height: 16px; }

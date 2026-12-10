@@ -7,6 +7,7 @@ import {gemProgress,type GemAction} from '../shared/gemProgress';
 import {actionReadiness} from '../shared/guide/position';
 import {Gem} from './gemChip';
 import {FULL_ROUTE, useCampaignPosition} from './campaignPosition';
+import {useCharacterLevel} from './campaignLevel';
 import type {Run} from './native';
 import './gemHud.css';
 
@@ -20,18 +21,19 @@ function Chain({a,level}:{a:GemAction;level?:number|null}){const needs=actionRea
  */
 function useGemProgress(run?:Run,zone?:string){
  const build=useShownBuild();
+ const {player:level}=useCharacterLevel();
  const plan=build?.gemPlan;
  const steps=run?.steps.length?run.steps:FULL_ROUTE;
- const {position,start}=useCampaignPosition({steps,run,observed:zone});
+ const {position,start}=useCampaignPosition({steps,run,observed:zone,level});
  const index=position?.stepIndex??0;
- return {progress:gemProgress(steps,index,plan,start),build,position,steps};
+ return {progress:gemProgress(steps,index,plan,start,FULL_ROUTE,level),build,position,steps};
 }
 
 export function SkillPlan({run,zone}:{run?:Run;zone?:string}) {
  const {progress:{links,active,drops},build,position}=useGemProgress(run,zone);
  const act=position?.act;
  // Without route progress to add up (no gem plan), the build's links for the act still show.
- const buildSkills=!links.size ? buildLinksFor(build,act) : null;
+ const buildSkills=!links.size && !build?.gemPlan?.points.length ? buildLinksFor(build,act) : null;
  const label=build?.gemPlan ? 'Build plan' : buildSkills ? 'Build loadout' : 'Route plan';
  return <div className="skill-board"><div className="current-links"><div className="hudtop"><b>CURRENT LINKS</b><span>{label}</span></div>
   {links.size ? <div className="drop-links">{Array.from(links,([skill,supports])=><div className="gem-link" key={skill}><Gem name={skill}/>{Array.from(supports,s=><Gem key={s} name={s}/>)}</div>)}</div>

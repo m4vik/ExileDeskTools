@@ -1471,6 +1471,16 @@
           "maxLevel": 20
         }
       ],
+      "vendorChecks": [
+        {
+          "id": "early-wand",
+          "act": "act1",
+          "zone": "Clearfell Encampment",
+          "minLevel": 6,
+          "title": "Compare cold wands",
+          "detail": "Look for +levels to cold spell skills. Check again on the next visit if there is no upgrade."
+        }
+      ],
       "bosses": [
         {
           "boss": "The Bloated Miller",

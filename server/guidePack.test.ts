@@ -9,12 +9,56 @@ import {
   applyGeneric, examplePack, exportBuild, fullTemplate, genericToPatches, makePack, PACK_FORMAT, readPack, routeZones, validatePack,
 } from '../shared/guide/pack.ts';
 import {aiPrompt} from '../shared/guide/packGuidelines.ts';
-import {buildZoneNotes, locateZone, zoneHints} from '../shared/guide/resolve.ts';
+import {buildVendorChecksFor, buildZoneNotes, locateZone, zoneHints} from '../shared/guide/resolve.ts';
+import {gemProgress} from '../shared/gemProgress.ts';
+import {actTwoRoute} from '../src/actTwoRoute.ts';
+import {FULL_CAMPAIGN_STEPS} from '../src/campaignPresets.ts';
 import type {BuildGuide, GenericRoute} from '../shared/guide/schema.ts';
 
 const route = JSON.parse(readFileSync(new URL('../shared/guideData/genericRoute.json', import.meta.url), 'utf8')) as GenericRoute;
 const buildsDir = new URL('../shared/guideData/builds/', import.meta.url);
 const pack = (extra: Record<string, unknown>) => ({format: PACK_FORMAT, id: 't', name: 'Test', ...extra});
+
+test('the crossbow example imports, carries earlier links into Act 2 and resolves vendor checks by town and level', () => {
+  const input = readFileSync(new URL('../docs/templates/crossbow-campaign-example.json', import.meta.url), 'utf8');
+  const result = readPack(input, undefined, {route, steps: FULL_CAMPAIGN_STEPS});
+  assert.ok(result.ok);
+  assert.deepEqual(result.warnings, []);
+  const build = result.pack.builds![0];
+  const progress = gemProgress(actTwoRoute, 2, build.gemPlan, undefined, FULL_CAMPAIGN_STEPS);
+  assert.deepEqual([...progress.links.get('Permafrost Bolts')!], ['Ice Bite I']);
+  assert.deepEqual([...progress.links.get('Galvanic Rounds')!], ['Elemental Armament II']);
+  const belowLevel = gemProgress(actTwoRoute, 2, build.gemPlan, undefined, FULL_CAMPAIGN_STEPS, 13);
+  assert.equal(belowLevel.links.has('Galvanic Rounds'), false);
+  assert.equal(belowLevel.links.get('Permafrost Bolts')?.has('Ice Bite I'), true);
+  assert.equal(build.gemPlan?.drops?.plans.act3.Skill[0][1], 'Shockburst Shards');
+  assert.equal(build.gemPlan?.drops?.targets.act6[2][0], 'Stormblast Bolts');
+
+  const checksAt = (zone: string, level: number, done: string[] = []) => buildVendorChecksFor(build, zone, 'act2', level, done);
+  assert.equal(checksAt('Mawdun Mine', 16).length, 0);
+  assert.equal(checksAt('The Ardura Caravan', 15)[0].ready, false);
+  const varnished = checksAt('The Ardura Caravan', 16)[0];
+  assert.equal(varnished.title, 'Varnished Crossbow');
+  assert.equal(varnished.ready, true);
+  assert.equal(checksAt('The Ardura Caravan', 16, [varnished.id])[0].title, 'Dyad Crossbow');
+  assert.equal(checksAt('The Ardura Caravan', 20)[0].ready, true);
+
+  const exported = makePack({id: result.pack.id, name: result.pack.name}, {builds: [build]});
+  const importedAgain = readPack(JSON.stringify(exported), undefined, {route, steps: FULL_CAMPAIGN_STEPS});
+  assert.ok(importedAgain.ok);
+  assert.deepEqual(importedAgain.pack.builds![0].vendorChecks, build.vendorChecks);
+  assert.deepEqual(importedAgain.pack.builds![0].gemPlan, build.gemPlan);
+});
+
+test('targets-only plans survive import and a mismatched town visit is reported', () => {
+  const result = validatePack(pack({builds: [{name: 'Targets', gemPlan: {
+    points: [{zone: 'Clearfell Encampment', step: 'Defeat Geonor', actions: [{gem: 'Permafrost Bolts'}]}],
+    drops: {targets: {act1: [['Permafrost Bolts', 'Ice Bite I']]}},
+  }}]}), {route, steps: FULL_CAMPAIGN_STEPS});
+  assert.ok(result.ok);
+  assert.deepEqual(result.pack.builds![0].gemPlan?.drops?.targets.act1, [['Permafrost Bolts', 'Ice Bite I']]);
+  assert.equal(result.warnings[0]?.path, '$.builds[0].gemPlan.points[0].step');
+});
 
 test('the full template validates and, applied as is, reproduces the built-in route', () => {
   const result = validatePack(fullTemplate(route), {route});
