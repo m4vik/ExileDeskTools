@@ -219,8 +219,11 @@ test('MCP server: lists tools, refuses an invalid pack, saves a valid one to the
   const call = (name: string, args: Record<string, unknown>) =>
     (handle({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name, arguments: args}}) as {result: {content: {text: string}[]; isError?: boolean}}).result;
   const list = handle({jsonrpc: '2.0', id: 1, method: 'tools/list'}) as {result: {tools: {name: string}[]}};
-  assert.deepEqual(list.result.tools.map(t => t.name).sort(),
-    ['add_pack', 'get_generic_hints', 'get_guidelines', 'get_pack', 'get_template', 'list_packs', 'list_zones', 'remove_pack', 'validate_pack']);
+  // The pack tools; the market tools (server/mcpTools/market.ts) are listed too and tested in mcp.test.ts.
+  const names = list.result.tools.map(t => t.name);
+  for (const name of ['add_pack', 'get_generic_hints', 'get_guidelines', 'get_pack', 'get_template', 'list_packs', 'list_zones', 'remove_pack', 'validate_pack']) {
+    assert.ok(names.includes(name), name);
+  }
   assert.equal(handle({jsonrpc: '2.0', method: 'notifications/initialized'}), null);
   assert.equal(call('add_pack', {pack: {format: PACK_FORMAT, name: 'x'}}).isError, true);
   const saved = call('add_pack', {pack: examplePack()});

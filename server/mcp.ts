@@ -1,8 +1,13 @@
 /**
- * Exile Desk MCP server: lets an AI client (Claude Desktop, Claude Code, Cursor…) write guide packs —
- * campaign hints and builds — that Exile Desk loads by itself.
+ * Exile Desk MCP server: lets an AI client (Codex, ChatGPT, Claude, Cursor…) write guide packs —
+ * campaign hints and builds — that Exile Desk loads by itself, and read the market: prices, uniques,
+ * arbitrage loops and in-game Short Arbitrage captures (server/mcpTools/market.ts, read only).
  *
- * stdio, JSON-RPC 2.0, one message per line (the MCP stdio transport); no dependencies. The rules, the
+ * Transports, no dependencies:
+ *   stdio (default): JSON-RPC 2.0, one message per line — Codex, Claude Desktop, Cursor.
+ *   --http <port> (or EXILE_DESK_MCP_PORT) with EXILE_DESK_MCP_TOKEN: Streamable HTTP on 127.0.0.1,
+ *     POST /mcp/<token>, plain JSON responses. Exile Desk's Settings start it behind a tunnel for ChatGPT.
+ * The rules, the
  * validator and the zone list are the app's own (shared/guide/pack.ts, packGuidelines.ts), so a pack this
  * server accepts is a pack the Builds tab accepts.
  *
@@ -14,16 +19,20 @@
  *      <install>\market-runtime\node.exe <install>\market-runtime\server\mcp.ts   (installed app)
  * Registration: docs/PACK-AUTHORING.md.
  */
+import {randomUUID, timingSafeEqual} from 'node:crypto';
 import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {createServer} from 'node:http';
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {createInterface} from 'node:readline';
 import {examplePack, formatIssues, fullTemplate, readPack, routeZones} from '../shared/guide/pack.ts';
 import {PACK_GUIDELINES, zoneListText} from '../shared/guide/packGuidelines.ts';
 import type {GenericRoute} from '../shared/guide/schema.ts';
+import {marketTools, type AsyncTool} from './mcpTools/market.ts';
 
 const VERSION = '1.0.0';
 const PROTOCOL = '2025-06-18';
+const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 function packsDir(): string {
   const flag = process.argv.indexOf('--packs-dir');
@@ -51,31 +60,36 @@ function packText(value: unknown): string {
 
 const safeId = (id: string) => /^[a-z0-9][a-z0-9._-]{0,63}$/.test(id);
 
-type Tool = {name: string; description: string; inputSchema: Record<string, unknown>; run: (args: Record<string, unknown>) => ToolResult};
+type Tool = {name: string; description: string; inputSchema: Record<string, unknown>; annotations?: Record<string, unknown>; run: (args: Record<string, unknown>) => ToolResult};
+const READ_ONLY = {readOnlyHint: true, openWorldHint: false};
 
 const PACK_ARG = {description: 'The pack: a JSON object in the exile-desk-pack/1 format (or its JSON text). A bare exile-desk-build/1 build is accepted and wrapped.'};
 
 const tools: Tool[] = [
   {
     name: 'get_guidelines',
+    annotations: READ_ONLY,
     description: 'Read this first. The rules for writing an Exile Desk guide pack (campaign hints + builds), the file format, and the zone list.',
     inputSchema: {type: 'object', properties: {}},
     run: () => text(`${PACK_GUIDELINES}\n## Zone list (route ${loadRoute().patch})\n${zoneListText(loadRoute())}\n`),
   },
   {
     name: 'get_template',
+    annotations: READ_ONLY,
     description: 'An example pack. kind "example" (default): small pack with generic additions and one build. kind "full": every zone of the built-in route as editable "replace" patches plus the example build (large).',
     inputSchema: {type: 'object', properties: {kind: {type: 'string', enum: ['example', 'full']}}},
     run: args => text(args.kind === 'full' ? fullTemplate(loadRoute()) : examplePack(loadRoute().patch)),
   },
   {
     name: 'list_zones',
+    annotations: READ_ONLY,
     description: 'Acts and zones of the campaign route in order: act id, English zone name as Client.txt writes it, area id, how many visits. Use these names in "zone" fields.',
     inputSchema: {type: 'object', properties: {}},
     run: () => text(routeZones(loadRoute())),
   },
   {
     name: 'get_generic_hints',
+    annotations: READ_ONLY,
     description: 'The built-in generic hints (steps, cues, rewards) for an act or a zone, so a pack does not repeat them.',
     inputSchema: {type: 'object', properties: {act: {type: 'string', description: 'act1…act6'}, zone: {type: 'string', description: 'English zone name (substring match)'}}},
     run: args => {
@@ -90,6 +104,7 @@ const tools: Tool[] = [
   },
   {
     name: 'validate_pack',
+    annotations: READ_ONLY,
     description: 'Checks a pack exactly as Exile Desk will. Returns errors (must fix: the pack is refused) and warnings (unknown zones, long lines…), each with the JSON path.',
     inputSchema: {type: 'object', properties: {pack: PACK_ARG}, required: ['pack']},
     run: args => {
@@ -128,6 +143,7 @@ const tools: Tool[] = [
   },
   {
     name: 'list_packs',
+    annotations: READ_ONLY,
     description: 'Packs in Exile Desk\'s packs folder: id, name, builds, generic zone count, and whether each file is valid.',
     inputSchema: {type: 'object', properties: {}},
     run: () => {
@@ -144,6 +160,7 @@ const tools: Tool[] = [
   },
   {
     name: 'get_pack',
+    annotations: READ_ONLY,
     description: 'The JSON of a pack in the packs folder, to edit it and save it again with add_pack (overwrite: true).',
     inputSchema: {type: 'object', properties: {id: {type: 'string'}}, required: ['id']},
     run: args => {
@@ -168,27 +185,31 @@ const tools: Tool[] = [
 ];
 
 type Request = {jsonrpc: '2.0'; id?: number | string | null; method: string; params?: Record<string, unknown>};
+const allTools: (Tool | AsyncTool)[] = [...tools, ...marketTools];
 
+/** One JSON-RPC message → its response (null for a notification). Pack tools answer at once; market tools return a promise. */
 export function handle(message: Request): unknown {
   const reply = (result: unknown) => ({jsonrpc: '2.0', id: message.id, result});
   const fail = (code: number, msg: string) => ({jsonrpc: '2.0', id: message.id ?? null, error: {code, message: msg}});
   switch (message.method) {
     case 'initialize':
       return reply({
-        protocolVersion: typeof message.params?.protocolVersion === 'string' ? message.params.protocolVersion : PROTOCOL,
+        protocolVersion: PROTOCOLS.includes(String(message.params?.protocolVersion)) ? message.params!.protocolVersion : PROTOCOL,
         capabilities: {tools: {listChanged: false}},
         serverInfo: {name: 'exile-desk', version: VERSION},
-        instructions: 'Exile Desk guide packs: call get_guidelines first, then write the pack, validate_pack, and add_pack.',
+        instructions: 'Exile Desk for Path of Exile 2. Builds and campaign hints: call get_guidelines first, then write the pack, validate_pack, and add_pack. Market: market_status, get_currency_prices, get_unique_prices, find_arbitrage_loops (hourly market data), short_arbitrage (rates the player just read in game), convert_currency, get_market_history, get_movers, get_flip_ideas, list_saved_searches. Market tools are read only.',
       });
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({tools: tools.map(({name, description, inputSchema}) => ({name, description, inputSchema}))});
+      return reply({tools: allTools.map(({name, description, inputSchema, annotations}) => ({name, description, inputSchema, ...(annotations ? {annotations} : {})}))});
     case 'tools/call': {
-      const tool = tools.find(t => t.name === message.params?.name);
+      const tool = allTools.find(t => t.name === message.params?.name);
       if (!tool) return fail(-32602, `Unknown tool: ${String(message.params?.name)}`);
+      const args = (message.params?.arguments as Record<string, unknown>) ?? {};
+      if ('runAsync' in tool) return tool.runAsync(args).then(reply, error => reply(text(`Failed: ${error instanceof Error ? error.message : String(error)}`, true)));
       try {
-        return reply(tool.run((message.params?.arguments as Record<string, unknown>) ?? {}));
+        return reply(tool.run(args));
       } catch (error) {
         return reply(text(`Failed: ${error instanceof Error ? error.message : String(error)}`, true));
       }
@@ -210,12 +231,105 @@ function serve() {
       process.stdout.write(JSON.stringify({jsonrpc: '2.0', id: null, error: {code: -32700, message: 'Parse error'}}) + '\n');
       return;
     }
-    const response = handle(message);
-    if (response) process.stdout.write(JSON.stringify(response) + '\n');
+    const done = Promise.resolve(handle(message)).then(response => {
+      if (response) process.stdout.write(JSON.stringify(response) + '\n');
+    });
+    pending.add(done);
+    void done.finally(() => pending.delete(done));
   });
-  lines.on('close', () => process.exit(0));
+  // Input closed: answer what is still running (market tools are async), then exit.
+  lines.on('close', () => void Promise.allSettled([...pending]).then(() => process.exit(0)));
   process.stderr.write(`exile-desk MCP ${VERSION}: packs folder ${packsDir()}\n`);
+}
+const pending = new Set<Promise<void>>();
+
+// ---- Streamable HTTP (for ChatGPT through the tunnel Exile Desk starts) ----------------------------
+const BODY_LIMIT = 1 << 20;
+
+/** One POST body: a message or a batch → the JSON to send back, or null when it held only notifications. */
+export async function handleBody(body: unknown): Promise<unknown> {
+  const one = async (message: unknown) => {
+    if (!message || typeof message !== 'object' || (message as Request).jsonrpc !== '2.0' || typeof (message as Request).method !== 'string') {
+      return {jsonrpc: '2.0', id: (message as Request)?.id ?? null, error: {code: -32600, message: 'Invalid Request'}};
+    }
+    return await Promise.resolve(handle(message as Request));
+  };
+  if (Array.isArray(body)) {
+    if (!body.length) return {jsonrpc: '2.0', id: null, error: {code: -32600, message: 'Invalid Request'}};
+    const out = (await Promise.all(body.map(one))).filter(Boolean);
+    return out.length ? out : null;
+  }
+  return await one(body);
+}
+
+export function serveHttp(port: number, token: string) {
+  const expected = Buffer.from(`/mcp/${token}`);
+  const server = createServer((req, res) => {
+    const path = (req.url ?? '').split('?')[0];
+    const send = (status: number, body?: unknown, headers: Record<string, string> = {}) => {
+      res.writeHead(status, body === undefined ? headers : {'Content-Type': 'application/json', ...headers});
+      res.end(body === undefined ? undefined : JSON.stringify(body));
+    };
+    if (path === '/health' && req.method === 'GET') return send(200, {ok: true});
+    const actual = Buffer.from(path);
+    // The token is the only key: any other path is "not found", never "wrong key".
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return send(404, {error: 'Not found'});
+    if (req.method !== 'POST') return send(405, {error: 'Use POST'}, {Allow: 'POST'});
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > BODY_LIMIT) {
+        send(413, {jsonrpc: '2.0', id: null, error: {code: -32600, message: 'Request too large'}});
+        req.destroy();
+      } else chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (res.headersSent) return;
+      let body: unknown;
+      try {
+        body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      } catch {
+        return send(400, {jsonrpc: '2.0', id: null, error: {code: -32700, message: 'Parse error'}});
+      }
+      // Stateless: any session id is accepted; initialize hands out a fresh one.
+      const initializing = (Array.isArray(body) ? body : [body]).some(m => (m as Request)?.method === 'initialize');
+      const session: Record<string, string> = initializing ? {'Mcp-Session-Id': randomUUID()} : {};
+      handleBody(body).then(
+        out => (out === null ? send(202, undefined, session) : send(200, out, session)),
+        error => send(500, {jsonrpc: '2.0', id: null, error: {code: -32603, message: error instanceof Error ? error.message : String(error)}}),
+      );
+    });
+  });
+  server.listen(port, '127.0.0.1', () => {
+    const address = server.address();
+    process.stdout.write(`EXILE_DESK_MCP_LISTENING ${typeof address === 'object' && address ? address.port : port}\n`);
+  });
+  return server;
+}
+
+function httpPort(): number | null {
+  const flag = process.argv.indexOf('--http');
+  const raw = flag > 0 ? process.argv[flag + 1] : process.env.EXILE_DESK_MCP_PORT;
+  if (raw === undefined) return null;
+  const port = Number(raw);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    process.stderr.write(`exile-desk MCP: bad port "${raw}"\n`);
+    process.exit(1);
+  }
+  return port;
 }
 
 // Started as a program (not imported by a test).
-if (/[\\/]mcp\.ts$/.test(process.argv[1] ?? '')) serve();
+if (/[\\/]mcp\.ts$/.test(process.argv[1] ?? '')) {
+  const port = httpPort();
+  if (port === null) serve();
+  else {
+    const token = process.env.EXILE_DESK_MCP_TOKEN ?? '';
+    if (token.length < 32 || !/^[A-Za-z0-9_-]+$/.test(token)) {
+      process.stderr.write('exile-desk MCP: EXILE_DESK_MCP_TOKEN must be at least 32 letters, digits, "-" or "_"\n');
+      process.exit(1);
+    }
+    serveHttp(port, token);
+  }
+}
