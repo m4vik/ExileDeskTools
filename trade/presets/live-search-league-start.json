@@ -1,0 +1,1533 @@
+{
+  "version": 2,
+  "exportedAt": "2026-12-10T00:00:00.000Z",
+  "tree": [
+    {
+      "id": "n_preset_21",
+      "kind": "folder",
+      "name": "01 Старт 0–24 ч · дорогие уники (снайп мисспрайсов)",
+      "open": false,
+      "children": [
+        {
+          "id": "n_preset_1",
+          "kind": "search",
+          "name": "P1 · Headhunter",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Headhunter\",\"type\":\"Heavy Belt\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_2",
+          "kind": "search",
+          "name": "P1 · Mageblood",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Mageblood\",\"type\":\"Utility Belt\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_3",
+          "kind": "search",
+          "name": "P1 · Runeseeker's Call",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Runeseeker's Call\",\"type\":\"Runic Fork\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_4",
+          "kind": "search",
+          "name": "P1 · Kalandra's Touch",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Kalandra's Touch\",\"type\":\"Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_5",
+          "kind": "search",
+          "name": "P1 · The Ordained",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Ordained\",\"type\":\"Grand Spear\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_6",
+          "kind": "search",
+          "name": "P1 · Safrin's Resolve",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Safrin's Resolve\",\"type\":\"Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_7",
+          "kind": "search",
+          "name": "P1 · Olroth's Resolve",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Olroth's Resolve\",\"type\":\"Ultimate Life Flask\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_8",
+          "kind": "search",
+          "name": "P1 · Eshtera's Path",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Eshtera's Path\",\"type\":\"Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_9",
+          "kind": "search",
+          "name": "P2 · Death Articulated",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Death Articulated\",\"type\":\"Ornate Gauntlets\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_10",
+          "kind": "search",
+          "name": "P2 · Voices",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Voices\",\"type\":\"Sapphire\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_11",
+          "kind": "search",
+          "name": "P2 · Rite of Passage",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Rite of Passage\",\"type\":\"Golden Charm\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_12",
+          "kind": "search",
+          "name": "P2 · Rathpith Globe (нерф в 1.0?)",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Rathpith Globe\",\"type\":\"Sacred Focus\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_13",
+          "kind": "search",
+          "name": "P2 · The Taming (нерф в 1.0?)",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Taming\",\"type\":\"Prismatic Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_14",
+          "kind": "search",
+          "name": "P2 · Sandstorm Visage",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Sandstorm Visage\",\"type\":\"Chain Tiara\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_15",
+          "kind": "search",
+          "name": "P2 · Zaida's Longevity",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Zaida's Longevity\",\"type\":\"Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_16",
+          "kind": "search",
+          "name": "P2 · Tabula Rasa",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Tabula Rasa\",\"type\":\"Garment\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_17",
+          "kind": "search",
+          "name": "P2 · Grand Spectrum",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Grand Spectrum\",\"type\":\"Ruby\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_18",
+          "kind": "search",
+          "name": "P3 · Against the Darkness",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Against the Darkness\",\"type\":\"Time-Lost Diamond\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_19",
+          "kind": "search",
+          "name": "P3 · Controlled Metamorphosis",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Controlled Metamorphosis\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_20",
+          "kind": "search",
+          "name": "P3 · The Adorned (нерф в 1.0?)",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Adorned\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        }
+      ]
+    },
+    {
+      "id": "n_preset_42",
+      "kind": "folder",
+      "name": "02 Старт · флип уников 1–3 div",
+      "open": false,
+      "children": [
+        {
+          "id": "n_preset_22",
+          "kind": "search",
+          "name": "P1 · Alpha's Howl",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Alpha's Howl\",\"type\":\"Armoured Cap\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_23",
+          "kind": "search",
+          "name": "P1 · Svalinn",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Svalinn\",\"type\":\"Crucible Tower Shield\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_24",
+          "kind": "search",
+          "name": "P1 · Morior Invictus",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Morior Invictus\",\"type\":\"Grand Regalia\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_25",
+          "kind": "search",
+          "name": "P1 · Astramentis",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Astramentis\",\"type\":\"Stellar Amulet\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_26",
+          "kind": "search",
+          "name": "P1 · Undying Hate",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Undying Hate\",\"type\":\"Timeless Jewel\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_27",
+          "kind": "search",
+          "name": "P1 · Guiding Palm of the Mind",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Guiding Palm of the Mind\",\"type\":\"Shrine Sceptre\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_28",
+          "kind": "search",
+          "name": "P2 · Guiding Palm of the Eye",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Guiding Palm of the Eye\",\"type\":\"Shrine Sceptre\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_29",
+          "kind": "search",
+          "name": "P2 · Guiding Palm of the Heart",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Guiding Palm of the Heart\",\"type\":\"Shrine Sceptre\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_30",
+          "kind": "search",
+          "name": "P2 · Skin of the Loyal",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Skin of the Loyal\",\"type\":\"Garment\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_31",
+          "kind": "search",
+          "name": "P2 · Periphery",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Periphery\",\"type\":\"Heartwood Shortbow\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_32",
+          "kind": "search",
+          "name": "P2 · Sine Aequo",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Sine Aequo\",\"type\":\"Grand Manchettes\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_33",
+          "kind": "search",
+          "name": "P2 · The Fall of the Axe",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Fall of the Axe\",\"type\":\"Silver Charm\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_34",
+          "kind": "search",
+          "name": "P2 · Choir of the Storm",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Choir of the Storm\",\"type\":\"Jade Amulet\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_35",
+          "kind": "search",
+          "name": "P2 · Lavianga's Spirits",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Lavianga's Spirits\",\"type\":\"Gargantuan Mana Flask\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_36",
+          "kind": "search",
+          "name": "P2 · Cadiro's Gambit (нерф в 1.0?)",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Cadiro's Gambit\",\"type\":\"Primed Quiver\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_37",
+          "kind": "search",
+          "name": "P3 · Sacred Flame (нерф в 1.0?)",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Sacred Flame\",\"type\":\"Shrine Sceptre\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_38",
+          "kind": "search",
+          "name": "P3 · Dream Fragments",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Dream Fragments\",\"type\":\"Sapphire Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_39",
+          "kind": "search",
+          "name": "P3 · Hand of Wisdom and Action",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Hand of Wisdom and Action\",\"type\":\"Furtive Wraps\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_40",
+          "kind": "search",
+          "name": "P3 · The Desperate Alliance",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Desperate Alliance\",\"type\":\"Vase Relic\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_41",
+          "kind": "search",
+          "name": "P3 · Visions of Paradise",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Visions of Paradise\",\"type\":\"Irradiated Tablet\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        }
+      ]
+    },
+    {
+      "id": "n_preset_59",
+      "kind": "folder",
+      "name": "03 Анти-бот · роллы и ноды (часы 12–96)",
+      "open": false,
+      "children": [
+        {
+          "id": "n_preset_43",
+          "kind": "search",
+          "name": "P1 · From Nothing · Chaos Inoculation",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"From Nothing\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_2422708892|56349\",\"value\":{},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_44",
+          "kind": "search",
+          "name": "P1 · From Nothing · MoM / EB / RT",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"From Nothing\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"explicit.stat_2422708892|45918\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|57513\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|44017\",\"value\":{},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_45",
+          "kind": "search",
+          "name": "P2 · From Nothing · Necro Talisman / Avatar of Fire / Giant’s Blood / Vaal Pact / Whispers",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"From Nothing\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"explicit.stat_2422708892|39935\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|18684\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|32349\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|33369\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|47759\",\"value\":{},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_46",
+          "kind": "search",
+          "name": "P3 · From Nothing · прочие кистоуны",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"From Nothing\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"explicit.stat_2422708892|55048\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|28492\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|14540\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|33979\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|46742\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|52\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2422708892|51749\",\"value\":{},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_47",
+          "kind": "search",
+          "name": "P1 · Prism of Belief · луки +3",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Prism of Belief\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"explicit.stat_448592698|156\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|61\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|44\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|48\",\"value\":{\"min\":3},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_48",
+          "kind": "search",
+          "name": "P1 · Prism of Belief · спеллы +3",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Prism of Belief\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"explicit.stat_448592698|154\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|98\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|30\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|37\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|157\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|15\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|29\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|139\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|159\",\"value\":{\"min\":3},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_49",
+          "kind": "search",
+          "name": "P2 · Prism of Belief · миньоны +3",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Prism of Belief\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"explicit.stat_448592698|97\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|78\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_448592698|145\",\"value\":{\"min\":3},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_50",
+          "kind": "search",
+          "name": "P1 · Ingenuity · 3 чарм-слота + кольца 28+",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Ingenuity\",\"type\":\"Utility Belt\",\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"implicit.stat_1416292992\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_513747733\",\"value\":{\"min\":28},\"disabled\":false},{\"id\":\"explicit.stat_3885501357\",\"value\":{\"min\":28},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_51",
+          "kind": "search",
+          "name": "P2 · Ingenuity · кольца 29+ (любые слоты)",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Ingenuity\",\"type\":\"Utility Belt\",\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_513747733\",\"value\":{\"min\":29},\"disabled\":false},{\"id\":\"explicit.stat_3885501357\",\"value\":{\"min\":29},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_52",
+          "kind": "search",
+          "name": "P1 · Ventor's Gamble · rarity 30+ / res 70+ / life 40+",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Ventor's Gamble\",\"type\":\"Gold Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_3917489142\",\"value\":{\"min\":30},\"disabled\":false},{\"id\":\"pseudo.pseudo_total_elemental_resistance\",\"value\":{\"min\":70},\"disabled\":false},{\"id\":\"pseudo.pseudo_total_life\",\"value\":{\"min\":40},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_53",
+          "kind": "search",
+          "name": "P2 · Astramentis · атрибуты 95+",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Astramentis\",\"type\":\"Stellar Amulet\",\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_1379411836\",\"value\":{\"min\":95},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_54",
+          "kind": "search",
+          "name": "P2 · Defiance of Destiny · recover 29+",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Defiance of Destiny\",\"type\":\"Jade Amulet\",\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_1990472846\",\"value\":{\"min\":29},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_55",
+          "kind": "search",
+          "name": "P1 · Rite of Passage · Wolf / Stag / Cat",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Rite of Passage\",\"type\":\"Golden Charm\",\"stats\":[{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"explicit.stat_3504441212\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_3685424517\",\"value\":{},\"disabled\":false},{\"id\":\"explicit.stat_2839557359\",\"value\":{},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_56",
+          "kind": "search",
+          "name": "P2 · Headhunter · не коррапт",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Headhunter\",\"type\":\"Heavy Belt\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_57",
+          "kind": "search",
+          "name": "P3 · Megalomaniac (добавить ноды по мете)",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Megalomaniac\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_58",
+          "kind": "search",
+          "name": "P3 · Heart of the Well (добавить статы по мете)",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Heart of the Well\",\"type\":\"Diamond\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        }
+      ]
+    },
+    {
+      "id": "n_preset_65",
+      "kind": "folder",
+      "name": "04 Холд · редкие и дорожающие (дни 1–7)",
+      "open": false,
+      "children": [
+        {
+          "id": "n_preset_60",
+          "kind": "search",
+          "name": "P1 · Temporalis",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Temporalis\",\"type\":\"Silk Robe\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_61",
+          "kind": "search",
+          "name": "P1 · The Last Flame",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Last Flame\",\"type\":\"Incense Relic\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_62",
+          "kind": "search",
+          "name": "P1 · Bursting Decay",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Bursting Decay\",\"type\":\"Unset Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_63",
+          "kind": "search",
+          "name": "P1 · The Gnashing Sash",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Gnashing Sash\",\"type\":\"Wide Belt\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_64",
+          "kind": "search",
+          "name": "P2 · The Grand Project",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Grand Project\",\"type\":\"Irradiated Tablet\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        }
+      ]
+    },
+    {
+      "id": "n_preset_84",
+      "kind": "folder",
+      "name": "05 Эндгейм · базы ilvl 82 и жёлтые (день 2+)",
+      "open": false,
+      "children": [
+        {
+          "id": "n_preset_66",
+          "kind": "search",
+          "name": "P1 · Ancestral Tiara · ilvl 82",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"type\":\"Ancestral Tiara\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_67",
+          "kind": "search",
+          "name": "P1 · Absent Amulet · ilvl 82",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"type\":\"Absent Amulet\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_68",
+          "kind": "search",
+          "name": "P1 · Refined Breach Ring · не коррапт",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"type\":\"Refined Breach Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"nonunique\"}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_69",
+          "kind": "search",
+          "name": "P2 · Breach Ring · ilvl 82",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"type\":\"Breach Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_70",
+          "kind": "search",
+          "name": "P2 · Biostatic Ring · не коррапт",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"type\":\"Biostatic Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"nonunique\"}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_71",
+          "kind": "search",
+          "name": "P1 · Нагрудники ilvl 82 · 2 сокета",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"armour.chest\"},\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"equipment_filters\":{\"filters\":{\"rune_sockets\":{\"min\":2}}},\"req_filters\":{\"filters\":{\"lvl\":{\"min\":65}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_72",
+          "kind": "search",
+          "name": "P2 · Луки ilvl 82 · 2 сокета",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"weapon.bow\"},\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"equipment_filters\":{\"filters\":{\"rune_sockets\":{\"min\":2}}},\"req_filters\":{\"filters\":{\"lvl\":{\"min\":65}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_73",
+          "kind": "search",
+          "name": "P2 · Арбалеты ilvl 82 · 2 сокета",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"weapon.crossbow\"},\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"equipment_filters\":{\"filters\":{\"rune_sockets\":{\"min\":2}}},\"req_filters\":{\"filters\":{\"lvl\":{\"min\":65}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_74",
+          "kind": "search",
+          "name": "P2 · Двуручка ilvl 82 · 2 сокета",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"weapon.twomelee\"},\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"equipment_filters\":{\"filters\":{\"rune_sockets\":{\"min\":2}}},\"req_filters\":{\"filters\":{\"lvl\":{\"min\":65}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_75",
+          "kind": "search",
+          "name": "P2 · Посохи ilvl 82 · 2 сокета",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"weapon.warstaff\"},\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"equipment_filters\":{\"filters\":{\"rune_sockets\":{\"min\":2}}},\"req_filters\":{\"filters\":{\"lvl\":{\"min\":65}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_76",
+          "kind": "search",
+          "name": "P3 · Ванды ilvl 82",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"weapon.wand\"},\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"req_filters\":{\"filters\":{\"lvl\":{\"min\":65}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_77",
+          "kind": "search",
+          "name": "P3 · Фокусы ilvl 82",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"armour.focus\"},\"rarity\":{\"option\":\"normal\"},\"ilvl\":{\"min\":82}}},\"req_filters\":{\"filters\":{\"lvl\":{\"min\":65}}},\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_78",
+          "kind": "search",
+          "name": "P1 · Жёлтые ботинки · MS 35 · res 80+ · life 60+",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"pseudo.pseudo_increased_movement_speed\",\"value\":{\"min\":35},\"disabled\":false},{\"id\":\"pseudo.pseudo_total_elemental_resistance\",\"value\":{\"min\":80},\"disabled\":false},{\"id\":\"pseudo.pseudo_total_life\",\"value\":{\"min\":60},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"armour.boots\"},\"rarity\":{\"option\":\"rare\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_79",
+          "kind": "search",
+          "name": "P2 · Жёлтые ботинки · MS 30+ · ES 60+ · res 60+",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"pseudo.pseudo_increased_movement_speed\",\"value\":{\"min\":30},\"disabled\":false},{\"id\":\"pseudo.pseudo_total_energy_shield\",\"value\":{\"min\":60},\"disabled\":false},{\"id\":\"pseudo.pseudo_total_elemental_resistance\",\"value\":{\"min\":60},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"armour.boots\"},\"rarity\":{\"option\":\"rare\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_80",
+          "kind": "search",
+          "name": "P1 · Жёлтые амулеты · +3 скиллы · life 70 / ES 40 / spirit 35",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"explicit.stat_124131830\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_1202301673\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_2162097452\",\"value\":{\"min\":3},\"disabled\":false}]},{\"type\":\"count\",\"value\":{\"min\":1},\"filters\":[{\"id\":\"pseudo.pseudo_total_life\",\"value\":{\"min\":70},\"disabled\":false},{\"id\":\"pseudo.pseudo_total_energy_shield\",\"value\":{\"min\":40},\"disabled\":false},{\"id\":\"explicit.stat_3981240776\",\"value\":{\"min\":35},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"accessory.amulet\"},\"rarity\":{\"option\":\"rare\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_81",
+          "kind": "search",
+          "name": "P2 · Жёлтые ванды · +3 спелл · cast 25+",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_124131830\",\"value\":{\"min\":3},\"disabled\":false},{\"id\":\"explicit.stat_2891184298\",\"value\":{\"min\":25},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"weapon.wand\"},\"rarity\":{\"option\":\"rare\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_82",
+          "kind": "search",
+          "name": "P2 · Жёлтые колчаны · +2 снаряды · AS 8+",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_1202301673\",\"value\":{\"min\":2},\"disabled\":false},{\"id\":\"explicit.stat_681332047\",\"value\":{\"min\":8},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"armour.quiver\"},\"rarity\":{\"option\":\"rare\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_83",
+          "kind": "search",
+          "name": "P3 · Жёлтые перчатки · AS 10+ · 2 сокета",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_681332047\",\"value\":{\"min\":10},\"disabled\":false}]}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"armour.gloves\"},\"rarity\":{\"option\":\"rare\"}}},\"equipment_filters\":{\"filters\":{\"rune_sockets\":{\"min\":2}}}}},\"sort\":{\"price\":\"asc\"}}"
+        }
+      ]
+    },
+    {
+      "id": "n_preset_93",
+      "kind": "folder",
+      "name": "06 Новые уники 1.0 · проверить в день запуска",
+      "open": false,
+      "children": [
+        {
+          "id": "n_preset_85",
+          "kind": "search",
+          "name": "NEW · Windripper",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Windripper\",\"type\":\"Greatbow\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_86",
+          "kind": "search",
+          "name": "NEW · Abyssus",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Abyssus\",\"type\":\"Goliath Greathelm\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_87",
+          "kind": "search",
+          "name": "NEW · Hand of Weeping Black",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Hand of Weeping Black\",\"type\":\"Rattling Sceptre\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_88",
+          "kind": "search",
+          "name": "NEW · The Watcher in the Dark",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Watcher in the Dark\",\"type\":\"Rotwood Oar\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_89",
+          "kind": "search",
+          "name": "NEW · Ashcaller",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Ashcaller\",\"type\":\"Searing Wand\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_90",
+          "kind": "search",
+          "name": "NEW · Gatecrasher",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Gatecrasher\",\"type\":\"Sturdy Crossbow\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_91",
+          "kind": "search",
+          "name": "NEW · The Wanderer",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"The Wanderer\",\"type\":\"Leather Vest\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        },
+        {
+          "id": "n_preset_92",
+          "kind": "search",
+          "name": "NEW · Benevolence",
+          "auto": false,
+          "type": "search",
+          "slug": null,
+          "live": false,
+          "done": false,
+          "armed": false,
+          "notify": {
+            "sound": true,
+            "orb": true,
+            "os": false
+          },
+          "q": "{\"query\":{\"status\":{\"option\":\"securable\"},\"name\":\"Benevolence\",\"type\":\"Commander Sword\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}"
+        }
+      ]
+    }
+  ]
+}
