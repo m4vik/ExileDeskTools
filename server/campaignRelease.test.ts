@@ -64,3 +64,17 @@ test('pack rewards keep source, scope and permanence through validation and gene
   const route = applyGeneric(generic as unknown as GenericRoute, result.pack.generic!.zones);
   assert.ok(zoneHints({route,zone:patch.zone}).find(h=>h.kind==='reward')?.text.includes('Example objective · Test reward · optional · permanent'));
 });
+
+test('late-act progress follows Client.txt area IDs and counts repeated zones once', async () => {
+  const {lateActProgress} = await import('../shared/campaignLateProgress.ts');
+  const act = (generic as unknown as GenericRoute).acts.find(guide => guide.id === 'act6')!;
+  const result = lateActProgress(act, [
+    {zone: 'G6_town', duration: 2000},
+    {zone: 'All That Remains', duration: 3000},
+    {zone: 'Kingsmarch', duration: 4000},
+  ], 'G6_5');
+  assert.equal(result.visited, 2);
+  assert.equal(result.rows.find(row => row.current)?.zone.zone, "Oriana's Dream");
+  assert.equal(result.rows.find(row => row.zone.areaId === 'G6_town')?.durationMs, 5000);
+  assert.equal(result.rows.find(row => row.zone.areaId === 'G6_6_2')?.visited, false);
+});

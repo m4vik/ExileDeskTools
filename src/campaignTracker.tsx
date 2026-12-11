@@ -1,4 +1,6 @@
-import {GuideStepList} from './guideSteps';
+import {LateCampaignGuide, lateActRewards} from './campaignLateGuide';
+import {CampaignArt, CampaignStepArt} from './campaignPageArt';
+import {lateActProgress} from '../shared/campaignLateProgress';
 import {HintTooltipLayer} from './hintText';
 import {CampaignStepBrief, campaignArea} from './campaignNow';
 import {GuideLegend, RewardChips, TrickList, useGuideMode} from './campaignRewardHint';
@@ -7,6 +9,7 @@ import {groupByLocation} from '../shared/campaignBlocks';
 import React, {useMemo, useState} from 'react';
 import {
   classifyStepKind,
+  isTownZone,
   summarizeActs,
   tagStepActs,
   type ActId,
@@ -23,7 +26,7 @@ import {useGuideData, starterPicked, useGuideState} from './guideStore';
 import {stripStarterHint} from '../shared/starterGate';
 import {startOf} from './campaignPosition';
 import {CurrencyIcon} from './currencyArt';
-import {StepKindIcon, StepKindLabel} from './gameIcons';
+import {StepKindLabel} from './gameIcons';
 import {HudStepHint} from './hudStepHint';
 import {DEFAULT_CAMPAIGN_BUILD, FULL_CAMPAIGN_STEPS} from './campaignPresets';
 import {
@@ -210,7 +213,6 @@ export function CampaignTracker({
   const guideState = useGuideState();
   const guideOn = starterPicked(guideState);
   const guideData = useGuideData();
-  const {settings: guideSettings} = useGuideState();
   const presets = useMemo(() => [...ROUTE_PRESETS, ...(guideData?.timerRoutes ?? []).map(route => ({
     id: 'pack:' + route.key, label: route.name, subtitle: route.pack, build: route.pack + ' · ' + route.name,
     icon: 'waystone', steps: route.steps,
@@ -262,13 +264,29 @@ export function CampaignTracker({
     const last = fullActEnds[act.id];
     return record && last && sameRoute([sourceSteps[act.endIndex]], [last]) ? record : undefined;
   };
-  const lateGuides = guideData?.route?.acts.filter(act => act.id === 'act5' || act.id === 'act6') ?? [];
+  const zones = run?.steps.length ? locationTotals(run, liveElapsed || run.elapsed) : [];
+  const observedZone = snap?.zone || (active ? run?.locationEntry?.zone : undefined);
+  const lateGuides = (guideData?.route?.acts ?? []).flatMap(guide => {
+    const id = guide.id === 'act5' ? 'act5' : guide.id === 'act6' ? 'act6' : null;
+    return id ? [{id, ...lateActProgress(guide, zones, observedZone)} as const] : [];
+  });
   const visibleActs = acts.filter(act => act.id !== 'interlude');
-  const missingLateGuides = lateGuides.filter(guide => !acts.some(act => act.id === guide.id));
-  const shownAct: ActId | 'all' = selectedAct && (selectedAct === 'all' || visibleActs.some(a => a.id === selectedAct) || lateGuides.some(a => a.id === selectedAct))
-    ? selectedAct : acts.length > 1 && activeAct && activeAct.id !== 'interlude' ? activeAct.id : 'all';
+  const lateGuideByAct = new Map<string, (typeof lateGuides)[number]>(lateGuides.map(progress => [progress.id, progress]));
+  const knownLateAct = lateGuides.find(guide => guide.current)?.id;
+  const actTabs = [...new Set([...visibleActs.map(a => a.id), ...lateGuides.map(a => a.id)])];
+  const shownAct: ActId | 'all' = selectedAct && (selectedAct === 'all' || actTabs.includes(selectedAct))
+    ? selectedAct : knownLateAct ?? (activeAct && activeAct.id !== 'interlude'
+      && (acts.length > 1 || lateGuideByAct.has(activeAct.id)) ? activeAct.id : 'all');
   const detailActs = shownAct === 'all' ? visibleActs : visibleActs.filter(a => a.id === shownAct);
-  const lateGuide = lateGuides.find(guide => guide.id === shownAct);
+  const lateGuide = lateGuideByAct.get(shownAct);
+  const actProgress = (id: ActId) => {
+    const act = visibleActs.find(item => item.id === id);
+    const late = lateGuideByAct.get(id);
+    const total = late?.rows.length ?? act?.totalSteps ?? 0;
+    const count = late?.visited ?? act?.completedSteps ?? 0;
+    return {act, late, total, count, status: late?.current ? 'active' : act?.status ?? 'upcoming',
+      label: act?.shortLabel ?? late?.guide.name, percent: total ? Math.round(count / total * 100) + '%' : '0%'};
+  };
   // Rewards and build lines follow the area a step is played in; a partial route finds its start on the full one.
   const routeStart = startOf(sourceSteps);
   const stepRewards = useMemo(() => rewardsBySteps(sourceSteps, routeStart), [sourceSteps, routeStart]);
@@ -305,7 +323,6 @@ export function CampaignTracker({
   const currentKind = current ? classifyStepKind(current) : 'zone';
   const status = run?.finished ? 'Finished' : active ? (run?.running ? 'Running' : 'Paused') : 'Not started';
   const logState = snap?.logError ? 'error' : snap?.log ? 'on' : 'off';
-  const zones = run?.steps.length ? locationTotals(run, liveElapsed || run.elapsed) : [];
 
   return (
     <div className="campaign-shell">
@@ -359,7 +376,7 @@ export function CampaignTracker({
             <div className="exile-current-card">
               <div className="exile-obj-header">
                 <span className="exile-obj-type">
-                  <StepKindIcon kind={currentKind} size={18} />
+                  <CampaignStepArt step={current} size={18}/>
                   <span>{active ? `Now · ${StepKindLabel(currentKind)}` : run?.finished ? 'Done' : 'First step'}</span>
                 </span>
                 {current?.zone && !(run?.finished && !active) && <span className="mono exile-zone-code">{displayZone(current.zone)}</span>}
@@ -376,7 +393,7 @@ export function CampaignTracker({
             </div>
             {nextStep && !run?.finished && (
               <div className="exile-next-card">
-                <span className="exile-next-label"><StepKindIcon kind={classifyStepKind(nextStep)} size={15} /><span>Next</span></span>
+                <span className="exile-next-label"><CampaignStepArt step={nextStep} size={15}/><span>Next</span></span>
                 <strong>{nextStep.name}</strong>
                 {nextStep.zone && <small className="mono">{displayZone(nextStep.zone)}</small>}
               </div>
@@ -385,10 +402,13 @@ export function CampaignTracker({
         </div>
 
         <div className="run-acts-bar" aria-label={`Completed ${completedCount} of ${sourceSteps.length} steps`}>
-          {visibleActs.map(act => <span key={act.id} style={{flexGrow: act.totalSteps}} data-status={act.status} title={act.label}>
-            <i style={{width: `${Math.round(act.completedSteps / act.totalSteps * 100)}%`}}/>
-            <small>{act.shortLabel}</small>
-          </span>)}
+          {actTabs.map(id => {
+            const {act, late, total, count, status, label, percent} = actProgress(id);
+            return <span key={id} style={{flexGrow: total}} data-status={status}
+              title={late ? label + ' · ' + count + '/' + total + ' zones visited' : act?.label}>
+              <i style={{width: percent}}/><small>{label}</small>
+            </span>;
+          })}
         </div>
 
         <div className="actions run-actions">
@@ -422,39 +442,36 @@ export function CampaignTracker({
         </div>}
       </section>
 
-      {(acts.length > 1 || missingLateGuides.length > 0) && <div className="act-strip" role="tablist" aria-label="Acts">
+      {actTabs.length > 1 && <div className="act-strip" role="tablist" aria-label="Acts">
         <button type="button" role="tab" aria-selected={shownAct === 'all'} className="act-tile act-tile-all" onClick={() => setSelectedAct('all')}>
           <span className="act-tile-head"><strong>All acts</strong><small>{completedCount}/{sourceSteps.length}</small></span>
           <span className="act-tile-time mono">{liveElapsed ? short(liveElapsed) : '—'}</span>
           <span className="act-tile-cmp">{comparison ? <>{short(comparison.run.elapsed)} <Delta ms={pace}/></> : 'whole route'}</span>
         </button>
-        {visibleActs.map(act => {
-          const p = actPace(act, times, liveElapsed, active, target);
-          const record = wrFor(act);
-          return <button key={act.id} type="button" role="tab" aria-selected={shownAct === act.id}
-            className="act-tile" data-status={act.status} onClick={() => setSelectedAct(act.id)}>
-            <span className="act-tile-head"><strong>{act.shortLabel}</strong>
-              <small>{act.status === 'done' ? '✓ done' : act.status === 'active' ? (active ? 'now' : `${act.completedSteps}/${act.totalSteps}`) : `${act.totalSteps} steps`}</small></span>
-            <span className="act-tile-time mono" data-live={p.live}>{p.durationMs !== null ? short(p.durationMs) : '—'}</span>
+        {actTabs.map(id => {
+          const {act, late, total, count, status, label, percent} = actProgress(id);
+          const p = act ? actPace(act, times, liveElapsed, active, target) : undefined;
+          const record = act && wrFor(act);
+          const progressLabel = late ? count + '/' + total + ' zones' : act?.status === 'done' ? '✓ done'
+            : act?.status === 'active' ? (active ? 'now' : count + '/' + total) : total + ' steps';
+          return <button key={id} type="button" role="tab" aria-selected={shownAct === id}
+            className="act-tile" data-status={status} onClick={() => setSelectedAct(id)}>
+            <span className="act-tile-head"><strong>{label}</strong><small>{progressLabel}</small></span>
+            <span className="act-tile-time mono" data-live={p?.live}>{p?.durationMs != null ? short(p.durationMs) : '—'}</span>
             <span className="act-tile-cmp">
-              {p.targetDurationMs !== null ? <>{short(p.targetDurationMs)} <Delta ms={p.deltaMs}/></> : comparison ? 'no data' : ' '}
+              {p?.targetDurationMs != null ? <>{short(p.targetDurationMs)} <Delta ms={p.deltaMs}/></> : comparison ? 'no data' : ' '}
             </span>
-            {record && <span className="act-tile-wr" title={`World record ${record.label}: ${record.runner}, version ${record.version}`}>WR {short(record.ms)}</span>}
-            <span className="act-bar"><span style={{width: `${Math.round(act.completedSteps / act.totalSteps * 100)}%`}}/></span>
+            {record && <span className="act-tile-wr" title={'World record ' + record.label + ': ' + record.runner + ', version ' + record.version}>WR {short(record.ms)}</span>}
+            <span className="act-bar"><span style={{width: percent}}/></span>
           </button>;
         })}
-        {missingLateGuides.map(guide => <button key={guide.id} type="button" role="tab"
-          aria-selected={shownAct === guide.id} className="act-tile" onClick={() => setSelectedAct(guide.id as ActId)}>
-          <span className="act-tile-head"><strong>{guide.name}</strong><small>Guide</small></span>
-          <span className="act-tile-cmp">{guide.zones.length} zones</span>
-        </button>)}
       </div>}
 
       <section className="act-detail">
         <div className="act-detail-head">
           <div>
-            <h2>{shownAct === 'all' ? 'Whole route' : acts.find(a => a.id === shownAct)?.label ?? lateGuide?.name ?? 'Route'}</h2>
-            <small>{lateGuide ? 'Zone objectives and quest rewards' : comparison ? `Comparing: ${comparison.label.toLowerCase()} · ${short(comparison.run.elapsed)}` : 'Step times record automatically'}</small>
+            <h2>{shownAct === 'all' ? 'Whole route' : acts.find(a => a.id === shownAct)?.label ?? lateGuide?.guide.name ?? 'Route'}</h2>
+            <small>{lateGuide ? 'Zone visits tracked from Client.txt · Act splits remain manual' : comparison ? `Comparing: ${comparison.label.toLowerCase()} · ${short(comparison.run.elapsed)}` : 'Step times record automatically'}</small>
           </div>
           <div className="act-detail-controls">
             <div className="ctl-group">
@@ -473,10 +490,12 @@ export function CampaignTracker({
         </div>
         {guideMode === 'speed' && <GuideLegend/>}
         {guideMode !== 'off' && detailView === 'steps' && (() => {
-          const core = detailActs.flatMap(act => stepRewards.slice(act.startIndex, act.endIndex + 1).flat()).filter(item => item.pick === 'core');
+          const actRewards = lateGuide ? lateActRewards(lateGuide)
+            : detailActs.flatMap(act => stepRewards.slice(act.startIndex, act.endIndex + 1).flat());
+          const core = actRewards.filter(item => item.pick === 'core' || (lateGuide && (item.kind === 'weapon-set' || item.kind === 'spirit')));
           return core.length > 0 && <div className="act-core">
             <small>Permanent bonuses in this {shownAct === 'all' ? 'route' : 'act'}</small>
-            <RewardChips items={core} mode="full"/>
+            <RewardChips items={core} mode="full" pageArt/>
           </div>;
         })()}
 
@@ -492,14 +511,12 @@ export function CampaignTracker({
           </div>;
         })}
 
-        {lateGuide && <HintTooltipLayer entities={guideData?.entities ?? {}} modifier={guideState.settings.previewModifier}>
-          <div className="pace-table">
-            {lateGuide.zones.map(zone => <details key={zone.zone} open>
-              <summary className="pace-group loc-head"><strong>{zone.zone}</strong></summary>
-              <GuideStepList steps={zone.steps}/>
-            </details>)}
-          </div>
+        {lateGuide && detailView === 'steps' && <HintTooltipLayer entities={guideData?.entities ?? {}} modifier={guideState.settings.previewModifier}>
+          <LateCampaignGuide progress={lateGuide} mode={guideMode} toggled={toggledBlocks} onToggle={toggleBlock} formatTime={short}/>
         </HintTooltipLayer>}
+        {lateGuide && detailView === 'zones' && <LocationList
+          zones={lateGuide.rows.flatMap(row => row.durationMs === null ? [] : [{zone: row.zone.zone, duration: row.durationMs}])}
+          target={comparison?.run.locationTimes} currentZone={lateGuide.rows.find(row => row.current)?.zone.zone} hasComparison={!!comparison}/>}
         {!lateGuide && detailView === 'steps' && active && (() => {
           const nowIndex = paces.findIndex(row => row.status === 'current');
           if (nowIndex < 0) return null;
@@ -528,7 +545,7 @@ export function CampaignTracker({
               return <React.Fragment key={key}>
                 <div className="pace-group loc-head" role="row" data-state={state}>
                   <button type="button" className="loc-toggle" aria-expanded={open} onClick={() => toggleBlock(key)}>
-                    <b>{block.title}</b>
+                    <CampaignArt name={isTownZone(block.title) ? 'town' : 'waypoint'}/><b>{block.title}</b>
                     <small>{block.steps.filter(index => paces[index].status === 'done').length}/{block.steps.length} steps</small>
                     {state === 'done' && lastEnd !== null && <small className="mono">{short(lastEnd)}</small>}
                     <span aria-hidden="true">{open ? '▾' : '▸'}</span>
@@ -541,12 +558,12 @@ export function CampaignTracker({
               return <div key={index} role="row" className="pace-row" data-status={row.status}>
                 <span role="cell" className="pace-step">
                   <span className="pace-index">{row.status === 'done' ? '✓' : index + 1}</span>
-                  <StepKindIcon kind={classifyStepKind(step)} size={16}/>
+                  <CampaignStepArt step={step}/>
                   <span className="pace-name" title={!isCurrent && step.hint ? (guideOn ? step.hint : stripStarterHint(step.hint)) : undefined}>
                     <strong>{step.name}</strong>
                     {step.zone && <small>{displayZone(step.zone)}</small>}
                     {isCurrent && step.hint && <HudStepHint at={{steps: sourceSteps, index}}/>}
-                    <RewardChips items={stepRewards[index] ?? []} mode={guideMode} detailed={isCurrent || (guideMode === 'full' && !active)}/>
+                    <RewardChips items={stepRewards[index] ?? []} mode={guideMode} pageArt detailed={isCurrent || (guideMode === 'full' && !active)}/>
                     <TrickList items={stepTricks[index] ?? []} mode={guideMode} detailed={isCurrent || !active}/>
                   </span>
                 </span>

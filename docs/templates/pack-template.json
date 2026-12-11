@@ -1580,6 +1580,7 @@
       {
         "act": "act5",
         "zone": "Oriath Harbour",
+        "areaId": "G5_1",
         "mode": "replace",
         "steps": [
           "Kill [[boss:odyg-the-watch-sergeant|Odyg, the Watch Sergeant]].",
@@ -1589,6 +1590,7 @@
       {
         "act": "act5",
         "zone": "The Hideaway",
+        "areaId": "G5_town",
         "town": true,
         "mode": "replace",
         "steps": [
@@ -1609,6 +1611,7 @@
       {
         "act": "act5",
         "zone": "Slums of Theopolis",
+        "areaId": "G5_2",
         "mode": "replace",
         "steps": [
           "Follow The Siege of Oriath toward the Cisterns."
@@ -1617,6 +1620,7 @@
       {
         "act": "act5",
         "zone": "The Cisterns",
+        "areaId": "G5_3_1",
         "mode": "replace",
         "steps": [
           "(Optional) For Restoring the Supply, clear the nests by the waterwheel and return to Elwynian {Mysterious Vial}."
@@ -1625,6 +1629,7 @@
       {
         "act": "act5",
         "zone": "Plaza of Patrons",
+        "areaId": "G5_5",
         "mode": "replace",
         "steps": [
           "(Optional) Look for the entrance to The Grand Arena for Dear Veronica."
@@ -1633,6 +1638,7 @@
       {
         "act": "act5",
         "zone": "The Grand Arena",
+        "areaId": "G5_6",
         "mode": "replace",
         "steps": [
           "(Optional) Kill [[boss:thrax-cyclops-of-trarthus|Thrax, Cyclops of Trarthus]] and recover Veronica {Book of Specialisation}."
@@ -1640,7 +1646,17 @@
       },
       {
         "act": "act5",
+        "zone": "Eternal Pantheon",
+        "areaId": "G5_7",
+        "mode": "replace",
+        "steps": [
+          "Kill Phanos, Last Disciple of Auria if the main quest leads you to the Pantheon."
+        ]
+      },
+      {
+        "act": "act5",
         "zone": "The Hallowed Tombs",
+        "areaId": "G5_8_1",
         "mode": "replace",
         "steps": [
           "Follow the story quest through the tombs."
@@ -1648,7 +1664,18 @@
       },
       {
         "act": "act5",
+        "zone": "Gardens of Cecilia",
+        "areaId": "G5_9",
+        "mode": "replace",
+        "steps": [
+          "Continue through the gardens toward the estates.",
+          "(Optional) Check the quest marker for Anatolia, the Dawn Artist."
+        ]
+      },
+      {
+        "act": "act5",
         "zone": "Fallen Estates",
+        "areaId": "G5_10",
         "mode": "replace",
         "steps": [
           "Optional: Look for the entrance to the Den of Pleasure for Pleasure and Pain."
@@ -1656,7 +1683,17 @@
       },
       {
         "act": "act5",
+        "zone": "Estate of the High Templar",
+        "areaId": "G5_11",
+        "mode": "replace",
+        "steps": [
+          "Follow the story through the estate."
+        ]
+      },
+      {
+        "act": "act5",
         "zone": "Den of Pleasure",
+        "areaId": "G5_4",
         "mode": "replace",
         "steps": [
           "Optional: Defeat Armando, the Showman and collect the Pleasure and Pain reward."
@@ -1674,6 +1711,7 @@
       {
         "act": "act5",
         "zone": "Blighted Crypt",
+        "areaId": "G5_8_2",
         "mode": "replace",
         "steps": [
           "(Optional) Summon [[npc:elwynian|Elwynian]] and destroy the Heart of the Blight for The Blighted {Skill Gem Lv14}.",
@@ -1683,6 +1721,7 @@
       {
         "act": "act5",
         "zone": "The Undercroft",
+        "areaId": "G5_12",
         "mode": "replace",
         "steps": [
           "(Optional) Check the quest log for The Rat Eater or the path to the Den of Pleasure."
@@ -1691,6 +1730,7 @@
       {
         "act": "act5",
         "zone": "Cradle of the Nine",
+        "areaId": "G5_13",
         "mode": "replace",
         "steps": [
           "Follow the Twilight Order storyline."
@@ -1699,6 +1739,7 @@
       {
         "act": "act5",
         "zone": "The Procession Hall",
+        "areaId": "G5_14",
         "mode": "replace",
         "steps": [
           "Kill [[boss:nero-pontifex-of-utopia|Nero, Pontifex of Utopia]] when the story leads to his arena."
@@ -1706,15 +1747,62 @@
       },
       {
         "act": "act5",
+        "zone": "Noble Terraces",
+        "areaId": "G5_15",
+        "mode": "replace",
+        "steps": [
+          "Follow the main quest toward the Square of the Saviour."
+        ]
+      },
+      {
+        "act": "act5",
         "zone": "Square of the Saviour",
+        "areaId": "G5_16",
         "mode": "replace",
         "steps": [
           "Follow the story to [[boss:lumerius-the-saviour|Lumerius, the Saviour]]."
         ]
       },
       {
+        "act": "act5",
+        "zone": "Enslavement Quarry",
+        "areaId": "Conquerors_QuarryCamp",
+        "mode": "replace",
+        "steps": [
+          "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "Garrisoned Estate",
+        "areaId": "Conquerors_EstateSiege",
+        "mode": "replace",
+        "steps": [
+          "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "Twilight Watchtower",
+        "areaId": "Conquerors_Lighthouse",
+        "mode": "replace",
+        "steps": [
+          "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "Heretical Temple",
+        "areaId": "Conquerors_Temples",
+        "mode": "replace",
+        "steps": [
+          "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+        ]
+      },
+      {
         "act": "act6",
         "zone": "All That Remains",
+        "areaId": "G6_town",
         "town": true,
         "mode": "replace",
         "steps": [
@@ -1724,6 +1812,7 @@
       {
         "act": "act6",
         "zone": "Corrupted Expanse",
+        "areaId": "G6_1",
         "mode": "replace",
         "steps": [
           "Check the entrances to the dreams. Complete the three rescue quests before continuing the main story."
@@ -1732,6 +1821,7 @@
       {
         "act": "act6",
         "zone": "Asala's Dream",
+        "areaId": "G6_2",
         "mode": "replace",
         "steps": [
           "Kill [[boss:asala-the-divine-sekhema|Asala, the Divine Sekhema]].",
@@ -1741,6 +1831,7 @@
       {
         "act": "act6",
         "zone": "Doryani's Dream",
+        "areaId": "G6_3",
         "mode": "replace",
         "steps": [
           "Kill [[boss:doryani-the-prodigium|Doryani, the Prodigium]].",
@@ -1750,6 +1841,7 @@
       {
         "act": "act6",
         "zone": "Tavakai's Dream",
+        "areaId": "G6_4",
         "mode": "replace",
         "steps": [
           "Kill [[boss:tavakai-the-ngakuramakoi|Tavakai, the Ngakuramakoi]].",
@@ -1759,6 +1851,7 @@
       {
         "act": "act6",
         "zone": "Oriana's Dream",
+        "areaId": "G6_5",
         "mode": "replace",
         "steps": [
           "Kill [[boss:oriana-the-fractured|Oriana, the Fractured]].",
@@ -1768,6 +1861,7 @@
       {
         "act": "act6",
         "zone": "Domain of the Beast",
+        "areaId": "G6_6_1",
         "mode": "replace",
         "steps": [
           "Follow The Edge of Oblivion to the Nexus of Nightmare."
@@ -1776,6 +1870,7 @@
       {
         "act": "act6",
         "zone": "Nexus of Nightmare",
+        "areaId": "G6_6_2",
         "mode": "replace",
         "steps": [
           "Kill [[boss:the-beast|The Beast]].",
@@ -1785,6 +1880,7 @@
       {
         "act": "act6",
         "zone": "The Ziggurat Refuge",
+        "areaId": "G_Endgame_Town",
         "town": true,
         "mode": "replace",
         "steps": [

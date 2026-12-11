@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {dropIconOf, kindLabels, pickLabels, rewardsAt, tricksAt, type CampaignReward, type CampaignTrick} from '../shared/campaignGuide';
+import {CampaignArt} from './campaignPageArt';
 import {ItemIcon} from './ui/components';
 import './campaignGuide.css';
 import {broadcast, read, subscribe, write} from './native';
@@ -19,12 +20,15 @@ export function ChestGlyph({size = 20}: {size?: number}) {
 
 /** The reward's picture: a gem's own icon, the base type or currency it drops, or a plain chest. Items
  *  without a picture show only their kind label. */
-function rewardPicture(item:CampaignReward) {
+function rewardPicture(item: CampaignReward, pageArt = false) {
   const gem = item.reward.match(/Uncut (Support|Skill|Spirit) Gem/);
   if (gem) return <img alt="" width="22" height="22" src={"/icons/uncut-"+gem[1]+".png"}/>;
+  if (pageArt && (item.kind === 'weapon-set' || item.kind === 'passive' || item.kind === 'life' || item.kind === 'spirit')) {
+    return <CampaignArt name="quest" size={22}/>;
+  }
   if (item.kind !== 'chest' && item.kind !== 'item') return null;
   const drop = dropIconOf(item.reward);
-  if (drop.type === 'chest') return item.kind === 'chest' ? <ChestGlyph/> : null;
+  if (drop.type === 'chest') return item.kind === 'chest' ? (pageArt ? <CampaignArt name="campaign-chest" size={22}/> : <ChestGlyph/>) : null;
   return <ItemIcon id={drop.name} size={22} link={false}/>;
 }
 
@@ -50,12 +54,12 @@ export function useGuideMode() {
   return [mode, change] as const;
 }
 
-export function RewardChips({items, mode, detailed = false}: {items: CampaignReward[]; mode: GuideMode; detailed?: boolean}) {
+export function RewardChips({items, mode, detailed = false, pageArt = false}: {items: CampaignReward[]; mode: GuideMode; detailed?: boolean; pageArt?: boolean}) {
   if (mode === 'off' || !items.length) return null;
   return <ul className="reward-list" data-mode={mode} data-detailed={detailed}>
     {items.map(item => <li key={item.zone + item.reward} className="reward" data-pick={item.pick} data-kind={item.kind}
       title={`${item.task}${item.note ? ' · ' + item.note : ''}`}>
-      {rewardPicture(item) && <span className="reward-icon" aria-hidden="true" data-rarity={rarityOf(item) ?? undefined}>{rewardPicture(item)}</span>}
+      {rewardPicture(item, pageArt) && <span className="reward-icon" aria-hidden="true" data-rarity={rarityOf(item) ?? undefined}>{rewardPicture(item, pageArt)}</span>}
       <span className="reward-body">
         <span className="reward-main">
           <span className="reward-tag">{kindLabels[item.kind]}</span>

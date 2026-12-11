@@ -475,6 +475,23 @@ fn trade_autostart(app: tauri::AppHandle, enabled: Option<bool>) -> Result<bool,
  if let Some(on)=enabled{put(&engine.db,"trade-autostart",if on{"1"}else{"0"})?;}
  Ok(get(&engine.db,"trade-autostart")?.map_or(true,|value|value!="0"))
 }
+async fn stop_local_market(app: &tauri::AppHandle) -> Result<(), String> {
+    app.state::<market_process::LocalMarket>().stop()?;
+    // The server may have been started outside the app (Start-ExileDesk.ps1, dev checkout,
+    // `npm run market`); the app holds no handle to it then, so ask it to exit over HTTP.
+    let connection = {
+        let state = app.state::<Shared>();
+        let engine = state.lock().map_err(err)?;
+        get(&engine.db, "connection")?.and_then(|value| serde_json::from_str::<serde_json::Value>(&value).ok())
+    };
+    let host = connection.as_ref().and_then(|value| value["host"].as_str()).unwrap_or("http://127.0.0.1:4178").to_owned();
+    let token = connection.as_ref().and_then(|value| value["token"].as_str()).unwrap_or("").to_owned();
+    tauri::async_runtime::spawn_blocking(move || market_process::request_local_shutdown(&host, &token))
+        .await
+        .map_err(err)??;
+    Ok(())
+}
+
 #[tauri::command]
 async fn quit_desktop(window: tauri::WebviewWindow, stop_server: bool) -> Result<(), String> {
     if window.label() != "main" {
@@ -486,19 +503,7 @@ async fn quit_desktop(window: tauri::WebviewWindow, stop_server: bool) -> Result
         state.lock().map_err(err)?.save()?;
     }
     if stop_server {
-        app.state::<market_process::LocalMarket>().stop()?;
-        // The server may have been started outside the app (Start-ExileDesk.ps1, dev checkout,
-        // `npm run market`); the app holds no handle to it then, so ask it to exit over HTTP.
-        let connection = {
-            let state = app.state::<Shared>();
-            let engine = state.lock().map_err(err)?;
-            get(&engine.db, "connection")?.and_then(|value| serde_json::from_str::<serde_json::Value>(&value).ok())
-        };
-        let host = connection.as_ref().and_then(|value| value["host"].as_str()).unwrap_or("http://127.0.0.1:4178").to_owned();
-        let token = connection.as_ref().and_then(|value| value["token"].as_str()).unwrap_or("").to_owned();
-        tauri::async_runtime::spawn_blocking(move || market_process::request_local_shutdown(&host, &token))
-            .await
-            .map_err(err)??;
+        stop_local_market(&app).await?;
     }
     // A docked ExileDesk Trade is handed back before our window goes (see trade_app.rs).
     app.state::<trade_app::TradeApp>().shutdown();

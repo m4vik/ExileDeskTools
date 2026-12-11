@@ -179,7 +179,7 @@ test('generic add appends once, replace swaps, visit picks one town visit, a new
     {zone: 'The Grelwood', steps: ['My tip'], mode: 'add'},
     {zone: 'The Riverbank', steps: ['Only this'], mode: 'replace'},
     {zone: 'Clearfell Encampment', visit: 2, steps: ['Second visit only']},
-    {act: 'act5', zone: 'Brand New Zone', areaId: 'G5_1', steps: ['Do the thing']},
+    {act: 'act5', zone: 'Brand New Zone', areaId: 'G5_test_new', steps: ['Do the thing']},
     {zone: 'Nowhere', steps: ['ignored']},
   ]);
   const grelwood = merged.acts[0].zones.filter(z => z.zone === 'The Grelwood');
@@ -189,7 +189,7 @@ test('generic add appends once, replace swaps, visit picks one town visit, a new
   assert.deepEqual(towns.map(t => t.steps.includes('Second visit only')), towns.map((_, i) => i === 1));
   const act5 = merged.acts.find(a => a.id === 'act5');
   assert.equal(act5?.name, 'Act 5');
-  assert.equal(locateZone(merged, 'G5_1')?.zone.zone, 'Brand New Zone');
+  assert.equal(locateZone(merged, 'G5_test_new')?.zone.zone, 'Brand New Zone');
   assert.ok(!JSON.stringify(merged).includes('ignored'));
   // The built-in route object is untouched.
   assert.ok(!route.acts[0].zones.some(z => z.steps.includes('My tip')));

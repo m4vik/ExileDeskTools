@@ -199,3 +199,7 @@
 .loc-now b { color: var(--ui-text-strong); font-weight: 600; }
 
 
+
+/* Campaign uses the game art in the existing step and reward layouts. */
+.campaign-page-icon { flex: 0 0 auto; object-fit: contain; }
+.campaign-zone-guide .pace-name .campaign-optional { font-weight: 500; }

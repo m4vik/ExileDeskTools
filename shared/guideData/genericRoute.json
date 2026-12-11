@@ -1560,7 +1560,8 @@
       "Kill [[boss:odyg-the-watch-sergeant|Odyg, the Watch Sergeant]].",
       "Reach The Hideaway."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_1"
     },
     {
      "zone": "The Hideaway",
@@ -1579,48 +1580,80 @@
        "quest": "Dear Veronica",
        "source": "https://poe2db.tw/us/Act_5"
       }
-     ]
+     ],
+     "areaId": "G5_town"
     },
     {
      "zone": "Slums of Theopolis",
      "steps": [
       "Follow The Siege of Oriath toward the Cisterns."
-     ]
+     ],
+     "areaId": "G5_2"
     },
     {
      "zone": "The Cisterns",
      "steps": [
       "(Optional) For Restoring the Supply, clear the nests by the waterwheel and return to Elwynian {Mysterious Vial}."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_3_1"
     },
     {
      "zone": "Plaza of Patrons",
      "steps": [
       "(Optional) Look for the entrance to The Grand Arena for Dear Veronica."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_5"
     },
     {
      "zone": "The Grand Arena",
      "steps": [
       "(Optional) Kill [[boss:thrax-cyclops-of-trarthus|Thrax, Cyclops of Trarthus]] and recover Veronica {Book of Specialisation}."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_6"
+    },
+    {
+     "zone": "Eternal Pantheon",
+     "waypoint": true,
+     "steps": [
+      "Kill Phanos, Last Disciple of Auria if the main quest leads you to the Pantheon."
+     ],
+     "areaId": "G5_7"
     },
     {
      "zone": "The Hallowed Tombs",
      "steps": [
       "Follow the story quest through the tombs."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_8_1"
+    },
+    {
+     "zone": "Gardens of Cecilia",
+     "waypoint": true,
+     "steps": [
+      "Continue through the gardens toward the estates.",
+      "(Optional) Check the quest marker for Anatolia, the Dawn Artist."
+     ],
+     "areaId": "G5_9"
     },
     {
      "zone": "Fallen Estates",
      "waypoint": true,
      "steps": [
       "Optional: Look for the entrance to the Den of Pleasure for Pleasure and Pain."
-     ]
+     ],
+     "areaId": "G5_10"
+    },
+    {
+     "zone": "Estate of the High Templar",
+     "waypoint": true,
+     "steps": [
+      "Follow the story through the estate."
+     ],
+     "areaId": "G5_11"
     },
     {
      "zone": "Den of Pleasure",
@@ -1635,7 +1668,8 @@
        "scope": "optional",
        "source": "https://poe2db.tw/us/Pleasure_and_Pain"
       }
-     ]
+     ],
+     "areaId": "G5_4"
     },
     {
      "zone": "Blighted Crypt",
@@ -1643,35 +1677,76 @@
       "(Optional) Summon [[npc:elwynian|Elwynian]] and destroy the Heart of the Blight for The Blighted {Skill Gem Lv14}.",
       "Tip: Check for Gemcrust Skull {+40 Spirit}. The drop source is provisional."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_8_2"
     },
     {
      "zone": "The Undercroft",
      "steps": [
       "(Optional) Check the quest log for The Rat Eater or the path to the Den of Pleasure."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_12"
     },
     {
      "zone": "Cradle of the Nine",
      "steps": [
       "Follow the Twilight Order storyline."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_13"
     },
     {
      "zone": "The Procession Hall",
      "steps": [
       "Kill [[boss:nero-pontifex-of-utopia|Nero, Pontifex of Utopia]] when the story leads to his arena."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_14"
+    },
+    {
+     "zone": "Noble Terraces",
+     "waypoint": true,
+     "steps": [
+      "Follow the main quest toward the Square of the Saviour."
+     ],
+     "areaId": "G5_15"
     },
     {
      "zone": "Square of the Saviour",
      "steps": [
       "Follow the story to [[boss:lumerius-the-saviour|Lumerius, the Saviour]]."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G5_16"
+    },
+    {
+     "zone": "Enslavement Quarry",
+     "areaId": "Conquerors_QuarryCamp",
+     "steps": [
+      "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+     ]
+    },
+    {
+     "zone": "Garrisoned Estate",
+     "areaId": "Conquerors_EstateSiege",
+     "steps": [
+      "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+     ]
+    },
+    {
+     "zone": "Twilight Watchtower",
+     "areaId": "Conquerors_Lighthouse",
+     "steps": [
+      "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+     ]
+    },
+    {
+     "zone": "Heretical Temple",
+     "areaId": "Conquerors_Temples",
+     "steps": [
+      "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+     ]
     }
    ]
   },
@@ -1685,14 +1760,16 @@
       "Follow The Edge of Oblivion into the Corrupted Expanse."
      ],
      "town": true,
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G6_town"
     },
     {
      "zone": "Corrupted Expanse",
      "steps": [
       "Check the entrances to the dreams. Complete the three rescue quests before continuing the main story."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G6_1"
     },
     {
      "zone": "Asala's Dream",
@@ -1700,7 +1777,8 @@
       "Kill [[boss:asala-the-divine-sekhema|Asala, the Divine Sekhema]].",
       "Open the cocoon and speak to Asala."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G6_2"
     },
     {
      "zone": "Doryani's Dream",
@@ -1708,7 +1786,8 @@
       "Kill [[boss:doryani-the-prodigium|Doryani, the Prodigium]].",
       "Open the cocoon and speak to Doryani."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G6_3"
     },
     {
      "zone": "Tavakai's Dream",
@@ -1716,7 +1795,8 @@
       "Kill [[boss:tavakai-the-ngakuramakoi|Tavakai, the Ngakuramakoi]].",
       "Open the cocoon and speak to Tavakai."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G6_4"
     },
     {
      "zone": "Oriana's Dream",
@@ -1724,14 +1804,16 @@
       "Kill [[boss:oriana-the-fractured|Oriana, the Fractured]].",
       "Tip: Check for {Book of Specialisation}. The item is listed in the Act 6 files."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G6_5"
     },
     {
      "zone": "Domain of the Beast",
      "steps": [
       "Follow The Edge of Oblivion to the Nexus of Nightmare."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G6_6_1"
     },
     {
      "zone": "Nexus of Nightmare",
@@ -1739,7 +1821,8 @@
       "Kill [[boss:the-beast|The Beast]].",
       "Tip: Check for {Book of Specialisation}. The item is listed in the Act 6 files."
      ],
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G6_6_2"
     },
     {
      "zone": "The Ziggurat Refuge",
@@ -1747,7 +1830,8 @@
       "Speak to [[npc:doryani|Doryani]] to start the endgame."
      ],
      "town": true,
-     "waypoint": true
+     "waypoint": true,
+     "areaId": "G_Endgame_Town"
     }
    ]
   }

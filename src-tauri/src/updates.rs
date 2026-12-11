@@ -77,12 +77,16 @@ pub async fn update_install(app: AppHandle, pending: State<'_, PendingUpdate>) -
     // The installer replaces Trade, the market runtime and the MCP files: stop them first.
     {
         let state = app.state::<crate::Shared>();
-        let saved = state.lock().map(|engine| engine.save());
-        drop(saved);
+        state.lock().map_err(|error| error.to_string())?.save()?;
     }
-    let _ = app.state::<crate::market_process::LocalMarket>().stop();
+    crate::stop_local_market(&app).await.map_err(|error| {
+        format!("Could not stop the local market server before installing the update: {error}")
+    })?;
     app.state::<crate::trade_app::TradeApp>().shutdown();
     app.state::<crate::mcp_bridge::McpBridge>().stop();
     update.install(bytes).map_err(friendly)?;
+    #[cfg(not(windows))]
     app.restart();
+    #[cfg(windows)]
+    Ok(())
 }

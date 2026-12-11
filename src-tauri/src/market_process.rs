@@ -132,11 +132,15 @@ mod windows {
 
         pub fn stop(&self) -> Result<(), String> {
             let mut process = self.process.lock().map_err(|error| error.to_string())?;
+            let receipt = self.data_dir.join("market-process.json");
+            if process.is_none() {
+                *process = open_recorded_process(&receipt).map(|(_, process)| process);
+            }
             if let Some(active) = process.as_mut() {
                 active.stop().map_err(|error| error.to_string())?;
             }
             process.take();
-            let _ = fs::remove_file(self.data_dir.join("market-process.json"));
+            let _ = fs::remove_file(receipt);
             Ok(())
         }
     }
@@ -149,10 +153,7 @@ mod windows {
         Ok((u64::from(start.dwHighDateTime) << 32) | u64::from(start.dwLowDateTime))
     }
 
-    /// Reattaches to the server from an earlier session. A server left running by an earlier install
-    /// (the user chose "Keep server running") is stopped instead when its build id differs, so the
-    /// market never answers with old code after an update.
-    fn reconnect(receipt_path: &Path, build: &str) -> Option<Process> {
+    fn open_recorded_process(receipt_path: &Path) -> Option<(Receipt, Process)> {
         let receipt: Receipt = serde_json::from_slice(&fs::read(receipt_path).ok()?).ok()?;
         let handle = unsafe {
             OpenProcess(
@@ -167,18 +168,20 @@ mod windows {
         let process = unsafe { OwnedHandle::from_raw_handle(handle) };
         let same_process = started(handle).ok() == Some(receipt.started)
             && unsafe { WaitForSingleObject(handle, 0) } != WAIT_OBJECT_0;
-        if !same_process {
-            return None;
+        same_process.then_some((receipt, Process::Existing(process)))
+    }
+
+    /// Reuse an earlier server only when it belongs to the current installed runtime.
+    fn reconnect(receipt_path: &Path, build: &str) -> Option<Process> {
+        let (receipt, mut process) = open_recorded_process(receipt_path)?;
+        if receipt.build == build {
+            return Some(process);
         }
-        if receipt.build != build {
-            let mut outdated = Process::Existing(process);
-            if let Err(error) = outdated.stop() {
-                eprintln!("Could not stop the outdated market server: {error}");
-            }
-            let _ = fs::remove_file(receipt_path);
-            return None;
+        match process.stop() {
+            Ok(()) => { let _ = fs::remove_file(receipt_path); }
+            Err(error) => eprintln!("Could not stop the outdated market server: {error}"),
         }
-        Some(Process::Existing(process))
+        None
     }
 
     fn launch(resource_dir: &Path, data_dir: &Path, host: &str) -> io::Result<Option<Process>> {
@@ -265,6 +268,43 @@ mod windows {
         fs::remove_file(path).unwrap();
         assert!(stale_rejected);
     }
+
+    #[test]
+    fn stop_recovers_a_detached_server_without_a_live_handle() {
+        let system = std::env::var_os("SystemRoot").unwrap();
+        let mut child = Command::new(Path::new(&system).join("System32/ping.exe"))
+            .args(["-t", "127.0.0.1"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .unwrap();
+        let data = std::env::temp_dir().join(format!("exile-market-stop-{}-{}", std::process::id(), child.id()));
+        fs::create_dir(&data).unwrap();
+        let receipt = data.join("market-process.json");
+        fs::write(&receipt, serde_json::to_vec(&Receipt {
+            pid: child.id(),
+            started: started(child.as_raw_handle()).unwrap(),
+            build: "detached".into(),
+        }).unwrap()).unwrap();
+        let market = LocalMarket {
+            process: Mutex::new(None),
+            resource_dir: data.clone(),
+            data_dir: data.clone(),
+            host: "http://127.0.0.1:4178".into(),
+        };
+        let result = market.stop();
+        let stopped = child.try_wait().unwrap().is_some();
+        if !stopped {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        result.unwrap();
+        assert!(stopped);
+        assert!(!receipt.exists());
+        fs::remove_dir(data).unwrap();
+    }
+
 
     #[test]
     fn a_server_from_another_build_is_stopped_and_not_reused() {
