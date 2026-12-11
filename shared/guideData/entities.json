@@ -3488,5 +3488,95 @@
   "image": null,
   "source": "genericRoute Act 4 town visits",
   "verified": false
+ },
+ "boss:odyg-the-watch-sergeant": {
+  "id": "boss:odyg-the-watch-sergeant",
+  "kind": "boss",
+  "name": "Odyg, the Watch Sergeant",
+  "summary": "Campaign boss in Oriath Harbour.",
+  "where": [
+   "Oriath Harbour"
+  ]
+ },
+ "npc:elwynian": {
+  "id": "npc:elwynian",
+  "kind": "npc",
+  "name": "Elwynian",
+  "summary": "Quest contact in The Hideaway.",
+  "where": [
+   "The Hideaway"
+  ]
+ },
+ "boss:thrax-cyclops-of-trarthus": {
+  "id": "boss:thrax-cyclops-of-trarthus",
+  "kind": "boss",
+  "name": "Thrax, Cyclops of Trarthus",
+  "summary": "Campaign boss in The Grand Arena.",
+  "where": [
+   "The Grand Arena"
+  ]
+ },
+ "boss:nero-pontifex-of-utopia": {
+  "id": "boss:nero-pontifex-of-utopia",
+  "kind": "boss",
+  "name": "Nero, Pontifex of Utopia",
+  "summary": "Campaign boss in The Procession Hall.",
+  "where": [
+   "The Procession Hall"
+  ]
+ },
+ "boss:lumerius-the-saviour": {
+  "id": "boss:lumerius-the-saviour",
+  "kind": "boss",
+  "name": "Lumerius, the Saviour",
+  "summary": "Campaign boss in Square of the Saviour.",
+  "where": [
+   "Square of the Saviour"
+  ]
+ },
+ "boss:asala-the-divine-sekhema": {
+  "id": "boss:asala-the-divine-sekhema",
+  "kind": "boss",
+  "name": "Asala, the Divine Sekhema",
+  "summary": "Campaign boss in Asala's Dream.",
+  "where": [
+   "Asala's Dream"
+  ]
+ },
+ "boss:doryani-the-prodigium": {
+  "id": "boss:doryani-the-prodigium",
+  "kind": "boss",
+  "name": "Doryani, the Prodigium",
+  "summary": "Campaign boss in Doryani's Dream.",
+  "where": [
+   "Doryani's Dream"
+  ]
+ },
+ "boss:tavakai-the-ngakuramakoi": {
+  "id": "boss:tavakai-the-ngakuramakoi",
+  "kind": "boss",
+  "name": "Tavakai, the Ngakuramakoi",
+  "summary": "Campaign boss in Tavakai's Dream.",
+  "where": [
+   "Tavakai's Dream"
+  ]
+ },
+ "boss:oriana-the-fractured": {
+  "id": "boss:oriana-the-fractured",
+  "kind": "boss",
+  "name": "Oriana, the Fractured",
+  "summary": "Campaign boss in Oriana's Dream.",
+  "where": [
+   "Oriana's Dream"
+  ]
+ },
+ "boss:the-beast": {
+  "id": "boss:the-beast",
+  "kind": "boss",
+  "name": "The Beast",
+  "summary": "Campaign boss in Nexus of Nightmare.",
+  "where": [
+   "Nexus of Nightmare"
+  ]
  }
 }

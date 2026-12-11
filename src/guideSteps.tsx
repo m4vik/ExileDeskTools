@@ -44,7 +44,7 @@ function stepIcon(step: string): string | null {
 /** Currency and gem art for reward tags, by the words they use. */
 const REWARD_ART: [RegExp, string][] = [
   [/\bskill gem\b/i, 'skill'], [/\bsupport gem\b/i, 'support'], [/\bspirit gem\b/i, 'spirit'],
-  [/conquerors supplies/i, 'quest_2'], [/artificer/i, 'artificer'], [/jeweller/i, 'jeweller'], [/regal/i, 'regal'], [/augment/i, 'aug'], [/transmut/i, 'trans'],
+  [/book of specialisation|mysterious vial/i, 'quest'], [/conquerors supplies/i, 'quest_2'], [/artificer/i, 'artificer'], [/jeweller/i, 'jeweller'], [/regal/i, 'regal'], [/augment/i, 'aug'], [/transmut/i, 'trans'],
   [/alchemy/i, 'alch'], [/exalt/i, 'exa'], [/gemcutter/i, 'gcp'], [/\bring\b/i, 'ring'], [/\brune\b/i, 'rune'], [/flask/i, 'flasks'],
 ];
 /** Rewards that stay with the character: drawn solid, like domistae's "Permanent" tag. */

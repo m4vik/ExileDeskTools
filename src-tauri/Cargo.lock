@@ -825,7 +825,7 @@ dependencies = [
 
 [[package]]
 name = "exile-desk"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "png",
  "roxmltree",

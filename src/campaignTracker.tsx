@@ -1,3 +1,5 @@
+import {GuideStepList} from './guideSteps';
+import {HintTooltipLayer} from './hintText';
 import {CampaignStepBrief, campaignArea} from './campaignNow';
 import {GuideLegend, RewardChips, TrickList, useGuideMode} from './campaignRewardHint';
 import {rewardsBySteps, stepLocations, tricksBySteps} from '../shared/campaignGuide';
@@ -205,8 +207,10 @@ export function CampaignTracker({
   const [comparisonId, setComparisonId] = useState<Comparison['id']>();
   const [detailView, setDetailView] = useState<'steps' | 'zones'>('steps');
   // Starter tips in a step's tooltip only when a starter build is picked on the Builds tab.
-  const guideOn = starterPicked(useGuideState());
+  const guideState = useGuideState();
+  const guideOn = starterPicked(guideState);
   const guideData = useGuideData();
+  const {settings: guideSettings} = useGuideState();
   const presets = useMemo(() => [...ROUTE_PRESETS, ...(guideData?.timerRoutes ?? []).map(route => ({
     id: 'pack:' + route.key, label: route.name, subtitle: route.pack, build: route.pack + ' · ' + route.name,
     icon: 'waystone', steps: route.steps,
@@ -258,9 +262,13 @@ export function CampaignTracker({
     const last = fullActEnds[act.id];
     return record && last && sameRoute([sourceSteps[act.endIndex]], [last]) ? record : undefined;
   };
-  const shownAct: ActId | 'all' = selectedAct && (selectedAct === 'all' || acts.some(a => a.id === selectedAct))
-    ? selectedAct : acts.length > 1 && activeAct ? activeAct.id : 'all';
-  const detailActs = shownAct === 'all' ? acts : acts.filter(a => a.id === shownAct);
+  const lateGuides = guideData?.route?.acts.filter(act => act.id === 'act5' || act.id === 'act6') ?? [];
+  const visibleActs = acts.filter(act => act.id !== 'interlude');
+  const missingLateGuides = lateGuides.filter(guide => !acts.some(act => act.id === guide.id));
+  const shownAct: ActId | 'all' = selectedAct && (selectedAct === 'all' || visibleActs.some(a => a.id === selectedAct) || lateGuides.some(a => a.id === selectedAct))
+    ? selectedAct : acts.length > 1 && activeAct && activeAct.id !== 'interlude' ? activeAct.id : 'all';
+  const detailActs = shownAct === 'all' ? visibleActs : visibleActs.filter(a => a.id === shownAct);
+  const lateGuide = lateGuides.find(guide => guide.id === shownAct);
   // Rewards and build lines follow the area a step is played in; a partial route finds its start on the full one.
   const routeStart = startOf(sourceSteps);
   const stepRewards = useMemo(() => rewardsBySteps(sourceSteps, routeStart), [sourceSteps, routeStart]);
@@ -377,7 +385,7 @@ export function CampaignTracker({
         </div>
 
         <div className="run-acts-bar" aria-label={`Completed ${completedCount} of ${sourceSteps.length} steps`}>
-          {acts.map(act => <span key={act.id} style={{flexGrow: act.totalSteps}} data-status={act.status} title={act.label}>
+          {visibleActs.map(act => <span key={act.id} style={{flexGrow: act.totalSteps}} data-status={act.status} title={act.label}>
             <i style={{width: `${Math.round(act.completedSteps / act.totalSteps * 100)}%`}}/>
             <small>{act.shortLabel}</small>
           </span>)}
@@ -414,13 +422,13 @@ export function CampaignTracker({
         </div>}
       </section>
 
-      {acts.length > 1 && <div className="act-strip" role="tablist" aria-label="Acts">
+      {(acts.length > 1 || missingLateGuides.length > 0) && <div className="act-strip" role="tablist" aria-label="Acts">
         <button type="button" role="tab" aria-selected={shownAct === 'all'} className="act-tile act-tile-all" onClick={() => setSelectedAct('all')}>
           <span className="act-tile-head"><strong>All acts</strong><small>{completedCount}/{sourceSteps.length}</small></span>
           <span className="act-tile-time mono">{liveElapsed ? short(liveElapsed) : '—'}</span>
           <span className="act-tile-cmp">{comparison ? <>{short(comparison.run.elapsed)} <Delta ms={pace}/></> : 'whole route'}</span>
         </button>
-        {acts.map(act => {
+        {visibleActs.map(act => {
           const p = actPace(act, times, liveElapsed, active, target);
           const record = wrFor(act);
           return <button key={act.id} type="button" role="tab" aria-selected={shownAct === act.id}
@@ -435,13 +443,18 @@ export function CampaignTracker({
             <span className="act-bar"><span style={{width: `${Math.round(act.completedSteps / act.totalSteps * 100)}%`}}/></span>
           </button>;
         })}
+        {missingLateGuides.map(guide => <button key={guide.id} type="button" role="tab"
+          aria-selected={shownAct === guide.id} className="act-tile" onClick={() => setSelectedAct(guide.id as ActId)}>
+          <span className="act-tile-head"><strong>{guide.name}</strong><small>Guide</small></span>
+          <span className="act-tile-cmp">{guide.zones.length} zones</span>
+        </button>)}
       </div>}
 
       <section className="act-detail">
         <div className="act-detail-head">
           <div>
-            <h2>{shownAct === 'all' ? 'Whole route' : acts.find(a => a.id === shownAct)?.label ?? 'Route'}</h2>
-            <small>{comparison ? `Comparing: ${comparison.label.toLowerCase()} · ${short(comparison.run.elapsed)}` : 'Step times record automatically'}</small>
+            <h2>{shownAct === 'all' ? 'Whole route' : acts.find(a => a.id === shownAct)?.label ?? lateGuide?.name ?? 'Route'}</h2>
+            <small>{lateGuide ? 'Zone objectives and quest rewards' : comparison ? `Comparing: ${comparison.label.toLowerCase()} · ${short(comparison.run.elapsed)}` : 'Step times record automatically'}</small>
           </div>
           <div className="act-detail-controls">
             <div className="ctl-group">
@@ -479,7 +492,15 @@ export function CampaignTracker({
           </div>;
         })}
 
-        {detailView === 'steps' && active && (() => {
+        {lateGuide && <HintTooltipLayer entities={guideData?.entities ?? {}} modifier={guideState.settings.previewModifier}>
+          <div className="pace-table">
+            {lateGuide.zones.map(zone => <details key={zone.zone} open>
+              <summary className="pace-group loc-head"><strong>{zone.zone}</strong></summary>
+              <GuideStepList steps={zone.steps}/>
+            </details>)}
+          </div>
+        </HintTooltipLayer>}
+        {!lateGuide && detailView === 'steps' && active && (() => {
           const nowIndex = paces.findIndex(row => row.status === 'current');
           if (nowIndex < 0) return null;
           const here = sourceSteps[nowIndex];
@@ -490,7 +511,7 @@ export function CampaignTracker({
           </p>;
         })()}
 
-        {detailView === 'steps' ? <div className="pace-table" role="table" aria-label="Steps and times">
+        {!lateGuide && (detailView === 'steps' ? <div className="pace-table" role="table" aria-label="Steps and times">
           <div className="pace-row pace-row-head" role="row">
             <span role="columnheader">Step</span>
             <span role="columnheader">Step time</span>
@@ -543,7 +564,7 @@ export function CampaignTracker({
             })}
           </React.Fragment>)}
         </div> : <LocationList zones={zones} target={comparison?.run.locationTimes} currentZone={run?.running ? run.locationEntry?.zone : undefined}
-          acts={shownAct === 'all' ? undefined : shownAct} hasComparison={!!comparison}/>}
+          acts={shownAct === 'all' ? undefined : shownAct} hasComparison={!!comparison}/>)}
       </section>
 
       {!active && (

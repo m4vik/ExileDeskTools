@@ -33,7 +33,7 @@ import type {GenericRoute} from '../shared/guide/schema.ts';
 import {marketTools, type AsyncTool} from './mcpTools/market.ts';
 import {searchImportTools} from './mcpTools/searchImport.ts';
 
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const PROTOCOL = '2025-06-18';
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
