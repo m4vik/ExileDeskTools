@@ -1,5 +1,5 @@
 {
-  "name": "exile-desk", "version": "1.0.5", "private": true, "type": "module",
+  "name": "exile-desk", "version": "1.0.6", "private": true, "type": "module",
   "scripts": {
     "dev": "vite --port 3000 --strictPort", "build": "tsc --noEmit && vite build",
     "lint": "tsc --noEmit",

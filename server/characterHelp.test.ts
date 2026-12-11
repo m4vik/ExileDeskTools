@@ -25,10 +25,12 @@ test('verdict separates met, near and far targets, including zero targets', () =
   assert.equal(verdict(undefined, 10), 'unknown');
 });
 
-test('experience has no penalty inside the safe range', () => {
-  assert.equal(experience(16, 13).percent, 100);
-  const over = experience(20, 10);
-  assert.ok(over.percent < 100 && over.delta === 10);
+test('the PoE 2 XP estimate keeps the safe range for higher-level zones only', () => {
+  assert.equal(experience(16, 16).percent, 100);
+  assert.equal(experience(16, 20).percent, 100);
+  assert.equal(experience(16, 21).percent, 94);
+  assert.deepEqual(experience(16, 15), {delta: 1, safe: 0, percent: 94});
+  assert.equal(experience(20, 1).percent, 1);
 });
 
 test('monk route gets quarterstaff checks; ticked checks move on to the next', () => {

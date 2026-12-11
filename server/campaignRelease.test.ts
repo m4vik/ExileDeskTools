@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FULL_CAMPAIGN_STEPS, campaignDraft, isCampaignDraft} from '../src/campaignPresets.ts';
+import {actOneRoute} from '../src/actOneRoute.ts';
 import {actFiveTemplate, actSixTemplate, emptyLateActTemplate} from '../src/actFiveSixRoute.ts';
 import {interludeRoute} from '../src/interludeRoute.ts';
 import {stepHere} from '../shared/guide/position.ts';
@@ -37,6 +38,16 @@ test('migrates only unmodified legacy presets; a custom or edited route survives
     ...FULL_CAMPAIGN_STEPS.slice(0, -2), ...emptyLateActTemplate(5), ...emptyLateActTemplate(6),
   ]};
   assert.deepEqual(campaignDraft(oldFull), campaignDraft(null));
+  const beforeUnaUpdate = structuredClone(campaignDraft(null));
+  const grimTangle = beforeUnaUpdate.steps.find(step => step.zone === 'The Grim Tangle')!;
+  grimTangle.mini = 'Use spikes at the Tree of Souls';
+  grimTangle.hint = 'Follow the glowing roots to the Tree of Souls and use the spikes. Orange mushrooms help find the path.';
+  assert.deepEqual(campaignDraft(beforeUnaUpdate), campaignDraft(null));
+  const standalone = {build: 'Act 1 · full route', steps: beforeUnaUpdate.steps.slice(0, actOneRoute.length)};
+  assert.deepEqual(campaignDraft(standalone).steps, actOneRoute);
+  grimTangle.hint += ' My custom tip.';
+  assert.equal(campaignDraft(beforeUnaUpdate), beforeUnaUpdate);
+  assert.equal(campaignDraft(standalone), standalone);
   assert.match(actFiveTemplate[0].hint, /Dear Veronica.*Skill Gem Lv14/);
   assert.match(actSixTemplate[0].hint, /Oriana, the Fractured and The Beast/);
   assert.ok(isCampaignDraft(custom));

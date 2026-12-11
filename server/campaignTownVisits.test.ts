@@ -27,6 +27,32 @@ function visitAt(steps: typeof FULL_CAMPAIGN_STEPS, i: number) {
   return locateVisit(route, here[i], {next: steps[i].zone, history: here.slice(0, i)});
 }
 
+test('Grelwood checkpoint hints follow both visits without routing through Una in town', () => {
+  const steps = FULL_CAMPAIGN_STEPS;
+  const first = visitAt(steps, steps.findIndex(step => step.zone === 'The Red Vale'))!;
+  const second = visitAt(steps, steps.findIndex(step => step.zone === 'The Grim Tangle'))!;
+  assert.equal(first.zone.zone, 'The Grelwood');
+  assert.equal(first.zone.next, 'The Red Vale');
+  assert.ok(first.zone.steps.some(step => /mushrooms.*checkpoint/.test(step)));
+  assert.equal(second.zone.visit, 'return');
+  assert.equal(second.zone.next, 'The Grim Tangle');
+  assert.ok(second.zone.steps.some(step => /checkpoint travel/.test(step)));
+  assert.equal(flat[indexOf(second) + 1].zone.zone, 'The Grim Tangle');
+  assert.ok(flat[indexOf(second) + 1].zone.steps.some(step => /Summon.*Una/.test(step)));
+});
+
+test('Plunder’s Point is an optional detour after Hinekora, with Arastas as the next campaign split', () => {
+  const steps = FULL_CAMPAIGN_STEPS;
+  const arastas = steps.findIndex(step => step.zone === 'Arastas');
+  const departure = visitAt(steps, arastas)!;
+  assert.equal(departure.zone.next, 'Arastas');
+  assert.ok(departure.zone.steps.some(step => /^\(Optional\).*Hinekora.*4 Torn Maps.*Plunder/.test(step)));
+  const area = flat.findIndex(entry => entry.zone.zone === "Plunder's Point");
+  assert.ok(area > flat.findIndex(entry => entry.zone.zone === 'Trial of the Ancestors'));
+  assert.ok(area < flat.findIndex(entry => entry.zone.zone === 'Arastas'));
+  assert.ok(!steps.some(step => step.zone === "Plunder's Point"));
+});
+
 test('Act 2 caravan: after the Buried Shrines the bars show the Valley of the Titans visit, not the first one', () => {
   const steps = actTwoRoute;
   const i = steps.findIndex(s => s.zone === 'Valley of the Titans');

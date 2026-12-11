@@ -72,12 +72,14 @@ export function verdict(value: number | undefined, target: number): Verdict {
   return value >= target - Math.max(10, target * 0.15) ? 'close' : 'low';
 }
 
-/** Experience multiplier from the area level, same curve as PoE: no penalty inside 3 + level/16. */
+/** Area-level XP estimate based on the PoE 2 curve used by Exile-UI. */
 export function experience(player: number, area: number) {
-  const safe = Math.floor(3 + player / 16);
-  const over = Math.max(Math.abs(player - area) - safe, 0);
-  const factor = over ? Math.pow((safe + 5) / (safe + 5 + Math.pow(over, 2.5)), 1.5) : 1;
-  return {delta: player - area, safe, percent: Math.max(1, Math.round(factor * 100))};
+  const delta = player - area;
+  const safe = delta > 0 ? 0 : Math.floor(3 + player / 16);
+  const difference = Math.max(Math.abs(delta) - safe, 0);
+  const base = player + 5;
+  const factor = Math.pow(base / (base + Math.pow(difference, 2.5)), 1.3);
+  return {delta, safe, percent: Math.max(1, Math.round(factor * 100))};
 }
 
 export type StarterInfo = {id: string; title: string; defence: Defence};

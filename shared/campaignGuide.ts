@@ -50,7 +50,7 @@ const t = (zone: string, title: string, how: string, extra: Partial<CampaignTric
 const G = 'https://github.com/Lailloken/Exile-UI/blob/main/data/english/%5Bleveltracker%5D%20default%20guide%202.json';
 export const campaignTricks: CampaignTrick[] = [
   // Skips: Exile-UI racing guide (updated 2026-12-03 for 1.0) plus player reports.
-  s('The Grim Tangle', 'Pass the roots with Una', 'Summon Una at the roots. Step away, and when she starts singing, come back: the roots let you through. If it fails, touch the checkpoint — it takes you past the roots.', {risk: 'Song timing is from player reports; the guide confirms the checkpoint version', source: G}),
+  s('The Grim Tangle', 'Una and the roots checkpoint', 'After freeing the Hooded One, travel straight from the Grelwood. Summon Una inside the Grim Tangle or touch the checkpoint to get past the roots.', {source: 'https://github.com/Lailloken/Exile-UI/commit/e3b69ae8f0'}),
   s('Cemetery of the Eternals', "Lachlann's gate: respawn", 'Checkpoint back to the waypoint, open the gate, and as soon as it starts opening press Esc → “Resurrect” — no waiting for the cutscene.', {source: G}),
   s('The Ardura Caravan', 'End of Act 2: relog', 'Wait for the “Talk to Asala…” quest step, then Esc → character select and log back in — no walking to Asala.', {risk: 'Leave too early and the quest won’t update', source: G}),
   s('Temple of Kopec', 'Portal on “wait”', 'After Ketzuli, as soon as Alva says “wait”, open a portal to town — skip the rest of her line.', {source: G}),

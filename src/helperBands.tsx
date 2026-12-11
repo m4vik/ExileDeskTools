@@ -340,7 +340,7 @@ function CharacterRow({data, view}: {data: BandData; view: CampaignView}) {
         <b>{level ? `Lv ${level}` : 'Lv —'}</b>
         <span>{who ? `${who.name}${who.class ? ` · ${who.class}` : ''}` : view.starter?.title ?? 'Character'}</span>
         <small>{zone ? displayZone(zone) : 'Zone from Client.txt'}{area ? ` · area ${area}` : ''}{data.pinned ? ' · manual' : ''}</small>
-        {xp && <small className={xp.percent < 100 ? 'hb-warn' : ''}>XP {xp.percent}%{xp.percent < 100 ? (xp.delta > 0 ? ' · overleveled, move on' : ' · underleveled, kill some packs') : ''}</small>}
+        {xp && <small title="Estimated XP from the character and area levels" className={xp.percent < 100 ? 'hb-warn' : ''}>XP {xp.percent}%{xp.percent < 100 ? (xp.delta > 0 ? ' · overleveled, move on' : ' · underleveled, kill some packs') : ''}</small>}
       </div>
       {mode === 'campaign' && <ZoneSwitcher data={data} view={view}/>}
       {mode === 'campaign' && <RouteStrip data={data} view={view}/>}

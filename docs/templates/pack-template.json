@@ -96,10 +96,8 @@
         "visit": 1,
         "mode": "replace",
         "steps": [
-          "Find/summon/talk [[npc:una|Una]]",
-          "Take [[obj:waypoint|waypoint]]",
-          "Enter [[area:grim-tangle|Grim Tangle]] → take WP → return",
-          "Enter [[area:the-red-vale|The Red Vale]] → take WP → return",
+          "Follow the glowing roots to the [[obj:waypoint|waypoint]]",
+          "Tip: Follow the mushrooms to activate the checkpoint at the [[area:grim-tangle|Grim Tangle]] entrance",
           "(Optional) Kill [[boss:gerung-the-brambleghast|Gerung, the Brambleghast]] {Skill Gem Lv2}",
           "(Optional) Hut with Cauldron (medium life + mana flasks) → [[boss:areagne|Areagne]] {Support Gem Lv1}",
           "Tip: Areagne is the hardest early fight — frost bomb chills her, makes it manageable",
@@ -107,7 +105,7 @@
           "(Optional) League mechanic (0.5.5 reference) {Orb of Transmutation}"
         ],
         "cues": [
-          "Glowing roots. Magical roots with a subtle glow thread through the Grelwood and all lead the same way — toward the Tree of Souls. Separately, follow the river upstream and it always brings you to the Red Vale entrance."
+          "Glowing roots lead to the waypoint. Mushrooms lead to the Grim Tangle entrance checkpoint. Follow the river upstream to find The Red Vale."
         ]
       },
       {
@@ -140,24 +138,12 @@
         "act": "act1",
         "zone": "The Grelwood",
         "areaId": "G1_4",
+        "next": "The Grim Tangle",
         "visit": 2,
         "mode": "replace",
         "steps": [
           "Activate 3 [[obj:runic-seals|Runic Seals]]",
-          "Talk to [[npc:una|Una]]",
-          "TP back to town"
-        ]
-      },
-      {
-        "act": "act1",
-        "zone": "Clearfell Encampment",
-        "areaId": "G1_town",
-        "next": "The Grim Tangle",
-        "visit": 3,
-        "mode": "replace",
-        "steps": [
-          "Talk to [[npc:una|Una]]",
-          "TP to [[area:grim-tangle|Grim Tangle]]"
+          "Use checkpoint travel to enter [[area:grim-tangle|The Grim Tangle]]"
         ]
       },
       {
@@ -168,6 +154,7 @@
         "next": "Cemetery of the Eternals",
         "mode": "replace",
         "steps": [
+          "Summon [[npc:una|Una]] at the roots or touch the checkpoint to get past them",
           "(Optional) Kill [[boss:ervig-the-rotted-druid|Ervig, the Rotted Druid]] {Support Gem}",
           "Enter [[area:cemetery-of-the-eternals|Cemetery of the Eternals]]",
           "(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv3}"
@@ -187,9 +174,9 @@
           "Talk to [[npc:lachlann-the-lost|Lachlann the Lost]]",
           "(Optional) [[item:ancient-ruins|Ancient Ruins]] (sarcophagus near checkpoint) {Iron or Lazuli Ring}",
           "[[area:mausoleum-of-the-praetor|Mausoleum of the Praetor]] → [[boss:draven|Draven]] → [[item:dravens-memorial-key-piece|Draven's Memorial Key Piece]], TP back",
-          "(Optional) [[area:mausoleum-of-the-praetor|Mausoleum of the Praetor]] — [[item:forgotten-riches|Forgotten Riches]] hidden cache {Support Gem 1} {Loot} {Gold}",
+          "(Optional) [[area:mausoleum-of-the-praetor|Mausoleum of the Praetor]] — [[item:forgotten-riches|Forgotten Riches]] hidden cache at the checkpoint near the zone edge {Support Gem 1} {Loot} {Gold}",
           "[[area:tomb-of-the-consort|Tomb of the Consort]] → [[boss:asinia|Asinia]] → [[item:asinias-memorial-key-piece|Asinia's Memorial Key Piece]], TP back",
-          "(Optional) [[item:haunted-treasure|Haunted Treasure]] secret {Support Gem Lv1}",
+          "(Optional) [[item:haunted-treasure|Haunted Treasure]] at the checkpoint near Asinia’s arena {Support Gem Lv1}",
           "Open [[obj:memorial-gate|Memorial Gate]] next to Lachlann",
           "Kill [[boss:lachlann|Lachlann]], loot Ring {Skill Gem Lv3}",
           "Exit to [[area:hunting-grounds|Hunting Grounds]] — take [[obj:waypoint|Waypoint]] {WP}",
@@ -197,14 +184,14 @@
           "(Optional) League mechanic (0.5.5 reference) {Regal Orb}"
         ],
         "cues": [
-          "Lit pillar switch. The Forgotten Riches cache sits behind a large sarcophagus near a checkpoint. The hidden switch is on a nearby pillar and lights up as you approach it — that glow is the tell. Pure loot (gold + rare chests, no guaranteed item), and it is repeatable by resetting the zone from the waypoint."
+          "The Forgotten Riches cache is behind a large sarcophagus by the checkpoint. Look for the lit switch on a nearby pillar. Exile-UI lists an optional Support Gem here."
         ]
       },
       {
         "act": "act1",
         "zone": "Clearfell Encampment",
         "areaId": "G1_town",
-        "visit": 4,
+        "visit": 3,
         "mode": "replace",
         "steps": [
           "Talk to [[npc:finn|Finn]], [[npc:una|Una]], [[npc:the-hooded-one|The Hooded One]]",
@@ -315,7 +302,7 @@
         "zone": "Clearfell Encampment",
         "areaId": "G1_town",
         "next": "Ogham Village",
-        "visit": 5,
+        "visit": 4,
         "mode": "replace",
         "steps": [
           "Give [[item:unas-lute|Una's Lute]] to [[npc:una|Una]] for her reward",
@@ -364,7 +351,7 @@
         "act": "act1",
         "zone": "Clearfell Encampment",
         "areaId": "G1_town",
-        "visit": 6,
+        "visit": 5,
         "mode": "replace",
         "steps": [
           "Talk to all NPCs",
@@ -594,7 +581,7 @@
         "visit": 1,
         "mode": "replace",
         "steps": [
-          "(Optional) Guarded sarcophagus {Support Gem ([[item:lesser-jewellers-orb|Lesser Jeweller's Orb]])}",
+          "(Optional) Guarded sarcophagus by the checkpoint {Support Gem ([[item:lesser-jewellers-orb|Lesser Jeweller's Orb]])}",
           "(Optional) Choose Offering (fire/water/lightning) {Resist Ring}",
           "Enter [[area:the-heart-of-keth|The Heart of Keth]]",
           "(Optional) League mechanic (0.5.5 reference) {Lesser Jeweller's Orb}"
@@ -652,7 +639,7 @@
         "areaLevel": "25–26",
         "mode": "replace",
         "steps": [
-          "Kill [[boss:zalmarath-the-colossus|Zalmarath, the Colossus]] → loot [[item:flame-ruby|Flame Ruby]]",
+          "Kill [[boss:zalmarath-the-colossus|Zalmarath, the Colossus]] at the checkpoint → loot [[item:flame-ruby|Flame Ruby]]",
           "TP back to town",
           "(Optional) League mechanic (0.5.5 reference) {Chance Shard}"
         ]
@@ -1067,7 +1054,7 @@
         "areaLevel": "36",
         "mode": "replace",
         "steps": [
-          "(1st char) Kill [[boss:mektul-the-forgemaster|Mektul, the Forgemaster]] {Reforging Bench} {Uncut Skill Gem Lv10} {[[item:artificers-orb|Artificer's Orb]]}",
+          "(1st char) Kill [[boss:mektul-the-forgemaster|Mektul, the Forgemaster]] {Forgemaster's Bench} {Uncut Skill Gem Lv10} {[[item:artificers-orb|Artificer's Orb]]}",
           "Tip: Return Hammer of Kamasa to Oswald in town to unlock the bench. Skip on alt characters",
           "Warning: Mektul has a ~4-minute molten-flood timer — overlevel and bring Fire Res.",
           "Tip: (Opt) Frost Cores → Stone Altars clear the Molten Flow blockages → Gold Chests.",
@@ -1494,7 +1481,7 @@
         "mode": "replace",
         "steps": [
           "Talk to [[npc:tujen|Tujen]] for the Omniphobia reward if you have not yet",
-          "With all 4 Torn Maps: give them to [[npc:makoru|Makoru]] to open Plunder's Point",
+          "(Optional) After the Hinekora turn-in, give all 4 Torn Maps to [[npc:makoru|Makoru]] and visit Plunder's Point before Arastas",
           "Talk to [[npc:makoru|Makoru]] on the ship → sail to [[area:arastas|Arastas]]"
         ]
       },
@@ -1505,8 +1492,9 @@
         "next": "Deserted Post",
         "mode": "replace",
         "steps": [
-          "Early Access · Runes of Aldur (1.0 placement unconfirmed): Warning: This is the Runekeeper / Runeseeker quest and the most-skipped leg of the chain. The Plunder's Point expedition opens the Deserted Post → summon Farrow → Runesmithing of Knowledge. This is what unlocks the Verisium Anvil — skip it and you lose access to Runeforging entirely.",
-          "Early Access · Runes of Aldur (1.0 placement unconfirmed): Give 4 maps to [[npc:makoru|Makoru]] → sail → [[npc:dannig|Dannig]] → Expedition → [[area:deserted-post|Deserted Post]] → summon [[npc:farrow|Farrow]]"
+          "(Optional) Visit after turning in the Trial of the Ancestors and gathering all 4 Torn Maps",
+          "Talk to [[npc:makoru|Makoru]] in Kingsmarch to sail → talk to [[npc:dannig|Dannig]] → clear the Expedition or enter the [[area:deserted-post|Deserted Post]]",
+          "Early Access · Runes of Aldur (1.0 placement unconfirmed): At the Deserted Post, summon [[npc:farrow|Farrow]] for the Runeseeker quest and the Verisium Anvil"
         ]
       },
       {

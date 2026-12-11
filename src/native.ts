@@ -492,12 +492,12 @@ export const route: Step[] = [
 export const forestDrill: Step[] = [
   {name: 'Town → Clearfell', zone: 'Clearfell', hint: 'Before leaving, check boots for movement speed and your weapon if it is time for a new base. Finish shopping in one visit.'},
   {name: 'Clearfell → The Grelwood', zone: 'The Grelwood', hint: 'Grab the forest waypoint. The target of this drill is the Red Vale.'},
-  {name: 'The Grelwood → The Red Vale', zone: 'The Red Vale', hint: 'Find the river and follow it to the Red Vale exit.'},
+  {name: 'The Grelwood → The Red Vale', zone: 'The Red Vale', hint: 'Activate the Grim Tangle entrance checkpoint by following the mushrooms. Then follow the river upstream to the Red Vale.'},
   {name: 'Activate three altars', zone: '', hint: 'Loop the zone. Check the middle if the edges only had two altars. Split after the third.'},
   {name: 'Return to town', zone: 'Clearfell Encampment', hint: 'Go back to Renly for the quest spikes. Combine the turn-in with checking for the base you need.'},
   {name: 'Return to The Grelwood', zone: 'The Grelwood', hint: 'After turning in, use the waypoint back to the forest.'},
-  {name: 'Tree of Souls', zone: '', hint: 'Follow the glowing roots to the tree. Split after using the spikes.'},
-  {name: 'Enter The Grim Tangle', zone: 'The Grim Tangle', hint: 'Look for clusters of orange mushrooms on the way to the Grim Tangle.'},
+  {name: 'Tree of Souls', zone: '', hint: 'Break all three Runic Seals with Renly’s spikes, then split.'},
+  {name: 'Enter The Grim Tangle', zone: 'The Grim Tangle', hint: 'Use checkpoint travel to enter the Grim Tangle.'},
 ];
 
 /** In the in-game overlay window, resizes the window to the popup so no invisible area blocks the game. */
