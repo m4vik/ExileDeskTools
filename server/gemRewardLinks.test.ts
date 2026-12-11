@@ -40,3 +40,13 @@ test('random-drop picks ("When it drops") never take a guaranteed reward', () =>
   const plan: BuildGemPlan = {points: [{zone: 'Z', actions: [{source: 'When it drops', gem: 'Unleash', kind: 'Support'}, {source: 'Areagne', gem: 'Controlled Destruction', level: 1, kind: 'Support'}]}]};
   assert.equal(linkGemRewards('Z', ['{Support Gem Lv1}'], plan)[0][0]?.gem, 'Controlled Destruction');
 });
+
+test('a provisional league gem does not consume the build link for a confirmed reward', () => {
+  const plan: BuildGemPlan = {points: [{zone: 'Z', actions: [{source: 'Quest', gem: 'Spark', level: 2, kind: 'Skill'}]}]};
+  const links = linkGemRewards('Z', [
+    '(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv2}',
+    'Turn in the quest {Skill Gem Lv2}',
+  ], plan);
+  assert.deepEqual(links[0], [undefined]);
+  assert.equal(links[1][0]?.gem, 'Spark');
+});

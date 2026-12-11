@@ -44,7 +44,7 @@ function stepIcon(step: string): string | null {
 /** Currency and gem art for reward tags, by the words they use. */
 const REWARD_ART: [RegExp, string][] = [
   [/\bskill gem\b/i, 'skill'], [/\bsupport gem\b/i, 'support'], [/\bspirit gem\b/i, 'spirit'],
-  [/artificer/i, 'artificer'], [/jeweller/i, 'jeweller'], [/regal/i, 'regal'], [/augment/i, 'aug'], [/transmut/i, 'trans'],
+  [/conquerors supplies/i, 'quest_2'], [/artificer/i, 'artificer'], [/jeweller/i, 'jeweller'], [/regal/i, 'regal'], [/augment/i, 'aug'], [/transmut/i, 'trans'],
   [/alchemy/i, 'alch'], [/exalt/i, 'exa'], [/gemcutter/i, 'gcp'], [/\bring\b/i, 'ring'], [/\brune\b/i, 'rune'], [/flask/i, 'flasks'],
 ];
 /** Rewards that stay with the character: drawn solid, like domistae's "Permanent" tag. */
@@ -70,9 +70,10 @@ function Rich({text, k}: {text: string; k: string}) {
 
 function RewardTag({text, k}: {text: string; k: string}) {
   const plain = text.replace(/\[\[[a-z]+:[^\]|]+\|?([^\]]*)\]\]/g, '$1');
+  const currency = /chaos orb/i.test(plain) ? '/icons/chaos.png' : /vaal orb/i.test(plain) ? '/icons/vaal.png' : /greater jeweller/i.test(plain) ? '/icons/greater-jeweller.png' : undefined;
   const art = REWARD_ART.find(([re]) => re.test(plain))?.[1];
   const kind = /\bgem\b/i.test(plain) ? 'gem' : PERMANENT.test(plain) ? 'perm' : 'loot';
-  return <span className="gs-reward" data-kind={kind}>{art && <img alt="" src={ICON(art)}/>}<Rich text={text} k={k}/></span>;
+  return <span className="gs-reward" data-kind={kind}>{(currency || art) && <img alt="" src={currency ?? ICON(art!)}/>}<Rich text={text} k={k}/></span>;
 }
 
 /** What the build cuts this uncut gem into: an arrow, the gem's picture and name, where it goes. */
@@ -98,7 +99,7 @@ function LineText({text, cuts}: {text: string; cuts?: readonly (BuildGemAction |
 /** One step to do; `cuts` (one per reward tag) adds what the build makes from a gem reward. */
 export function GuideStep({step, cuts}: {step: string; cuts?: readonly (BuildGemAction | undefined)[]}) {
   const optional = isOptional(step);
-  const icon = stepIcon(step);
+  const icon = /^\(Optional\) League mechanic\b/i.test(step) ? 'quest_2' : stepIcon(step);
   const text = step.replace(/^\((?:Optional|Opt)\)\s*/i, '');
   return <span className="gs" data-optional={optional || undefined}>
     <span className="gs-icon">{icon ? <img alt="" src={ICON(icon)}/> : <i className="gs-dot"/>}</span>

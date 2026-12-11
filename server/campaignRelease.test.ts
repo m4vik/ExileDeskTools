@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FULL_CAMPAIGN_STEPS, campaignDraft, isCampaignDraft} from '../src/campaignPresets.ts';
-import {actFiveTemplate, actSixTemplate} from '../src/actFiveSixRoute.ts';
+import {actFiveTemplate, actSixTemplate, emptyLateActTemplate} from '../src/actFiveSixRoute.ts';
 import {interludeRoute} from '../src/interludeRoute.ts';
 import {stepHere} from '../shared/guide/position.ts';
 import {resolveZoneAdvance, tagStepActs} from '../shared/campaignTracker.ts';
@@ -19,7 +19,8 @@ test('six act timer and guide agree; manual milestones do not split on unrelated
     assert.equal(resolveZoneAdvance(FULL_CAMPAIGN_STEPS, FULL_CAMPAIGN_STEPS.indexOf(step), 'Kingsmarch'), null);
   }
   assert.deepEqual(stepHere(FULL_CAMPAIGN_STEPS).slice(-2), ['', '']);
-  for (const id of ['act5', 'act6']) assert.deepEqual(route.acts.find(a => a.id === id)?.zones, []);
+  const act5 = route.acts.find(a => a.id === 'act5')!;
+  assert.ok(act5.zones.some(zone => zone.rewards?.some(reward => reward.quest === 'Pleasure and Pain')));
 });
 
 test('migrates only unmodified legacy presets; a custom or edited route survives', () => {
@@ -30,6 +31,14 @@ test('migrates only unmodified legacy presets; a custom or edited route survives
   assert.equal(campaignDraft(custom), custom);
   const oldLate = {build: 'Interludes · Tavakai → Atlas · 0.5.5', steps: interludeRoute};
   assert.deepEqual(campaignDraft(oldLate).steps, actFiveTemplate);
+  const emptyAct5 = {build: 'Act 5 · 1.0 template', steps: emptyLateActTemplate(5)};
+  assert.deepEqual(campaignDraft(emptyAct5).steps, actFiveTemplate);
+  const oldFull = {...campaignDraft(null), steps: [
+    ...FULL_CAMPAIGN_STEPS.slice(0, -2), ...emptyLateActTemplate(5), ...emptyLateActTemplate(6),
+  ]};
+  assert.deepEqual(campaignDraft(oldFull), campaignDraft(null));
+  assert.match(actFiveTemplate[0].hint, /Dear Veronica.*Skill Gem Lv14/);
+  assert.match(actSixTemplate[0].hint, /Oriana, the Fractured and The Beast/);
   assert.ok(isCampaignDraft(custom));
   assert.ok(!isCampaignDraft({build: 'Saved', steps: [null]}));
 });

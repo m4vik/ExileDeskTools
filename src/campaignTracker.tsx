@@ -61,7 +61,7 @@ const ROUTE_PRESETS: Array<{
   {
     id: 'full',
     label: 'Full campaign',
-    subtitle: 'Acts 1–4 · Acts 5–6 manual templates',
+    subtitle: 'Acts 1–6 · Manual splits for Acts 5–6',
     build: DEFAULT_CAMPAIGN_BUILD,
     icon: 'waystone',
     steps: FULL_CAMPAIGN_STEPS,
@@ -99,11 +99,11 @@ const ROUTE_PRESETS: Array<{
     steps: actFourRoute,
   },
   {
-    id: 'act5', label: 'Act 5', subtitle: 'Manual template',
+    id: 'act5', label: 'Act 5', subtitle: 'Quest rewards · Manual split',
     build: 'Act 5 · 1.0 template', icon: 'divine', steps: actFiveTemplate,
   },
   {
-    id: 'act6', label: 'Act 6', subtitle: 'Manual template',
+    id: 'act6', label: 'Act 6', subtitle: 'Quest rewards · Manual split',
     build: 'Act 6 · 1.0 template', icon: 'chaos', steps: actSixTemplate,
   },
   {

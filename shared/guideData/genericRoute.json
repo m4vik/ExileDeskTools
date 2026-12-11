@@ -1,7 +1,7 @@
 {
  "patch": "1.0.0",
  "generatedAt": "2026-12-07",
- "status": "1.0 route preparation. Acts 1–4 use the 0.5.5 route with documented quest changes. Acts 5 and 6 have manual placeholders until zone and reward data are confirmed.",
+ "status": "1.0 campaign route. Acts 5 and 6 have manual splits with provisional quest notes.",
  "patchNotes": {
   "1.0.0": [
    "Interludes removed (quests Recruit the Ezomytes/Maraketh/Vaal, Clearing the Way, Howling Winds, The Siege of Oriath retired)",
@@ -30,6 +30,12 @@
    "url": "https://github.com/Lailloken/Exile-UI/tree/9fe2da26020e78b037664b89aa0c32963ebaa95a/data/english",
    "license": "MIT",
    "use": "area IDs for the trials and Plunder's Point"
+  },
+  {
+   "name": "GuyThatDies · League Mechanic Reward Cheat Sheet",
+   "url": "https://mobalytics.gg/poe-2/guides/league-mechanic-campaign-reward-cheat-sheet",
+   "patch": "0.5.5",
+   "use": "Optional reward reference. Exact drops in 1.0 require verification."
   }
  ],
  "tokenGrammar": "[[kind:slug|Display]] where kind is item|boss|obj|npc|area; {...} = reward tag; \"(Optional)\" prefix = optional step; \"Tip:\"/\"Warning:\" = guide notes; zone.cues = visual layout cues; zone.notes05 = 0.5 change notes",
@@ -73,7 +79,9 @@
       "Tip: A waypoint sits right next to Mud Burrow; the bridge onward leads to The Grelwood",
       "Tip: After the kill, talk to Renly in town for a Support Gem Lv1",
       "(Optional) [[obj:abandoned-stash|Abandoned Stash]] (inside the [[area:mysterious-campsite|Mysterious Campsite]]) {Skill Gem Lv1}",
-      "Enter [[area:the-grelwood|The Grelwood]]"
+      "Enter [[area:the-grelwood|The Grelwood]]",
+      "(Optional) League mechanic (0.5.5 reference) {Orb of Transmutation}",
+      "(Optional) League mechanic: defeat the cache guards and bring the supplies back to Varric {Conquerors supplies}"
      ],
      "rewards": [
       {
@@ -109,7 +117,8 @@
       "(Optional) Kill [[boss:gerung-the-brambleghast|Gerung, the Brambleghast]] {Skill Gem Lv2}",
       "(Optional) Hut with Cauldron (medium life + mana flasks) → [[boss:areagne|Areagne]] {Support Gem Lv1}",
       "Tip: Areagne is the hardest early fight — frost bomb chills her, makes it manageable",
-      "Enter [[area:the-red-vale|The Red Vale]]"
+      "Enter [[area:the-red-vale|The Red Vale]]",
+      "(Optional) League mechanic (0.5.5 reference) {Orb of Transmutation}"
      ],
      "rewards": [],
      "cues": [
@@ -126,7 +135,8 @@
       "Find 3 [[obj:obelisks-of-rust|Obelisks of Rust]], loot Runed Girdle each",
       "[[boss:the-rust-king|The Rust King]] spawns on last obelisk {Skill Gem Lv3}",
       "Tip: Kite mobs under his feet for AoE damage uptime",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv2}"
      ],
      "rewards": []
     },
@@ -168,7 +178,8 @@
      "waypoint": true,
      "steps": [
       "(Optional) Kill [[boss:ervig-the-rotted-druid|Ervig, the Rotted Druid]] {Support Gem}",
-      "Enter [[area:cemetery-of-the-eternals|Cemetery of the Eternals]]"
+      "Enter [[area:cemetery-of-the-eternals|Cemetery of the Eternals]]",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv3}"
      ],
      "rewards": [],
      "cues": [
@@ -190,7 +201,8 @@
       "Open [[obj:memorial-gate|Memorial Gate]] next to Lachlann",
       "Kill [[boss:lachlann|Lachlann]], loot Ring {Skill Gem Lv3}",
       "Exit to [[area:hunting-grounds|Hunting Grounds]] — take [[obj:waypoint|Waypoint]] {WP}",
-      "TP to town"
+      "TP to town",
+      "(Optional) League mechanic (0.5.5 reference) {Regal Orb}"
      ],
      "rewards": [],
      "cues": [
@@ -220,7 +232,8 @@
       "Enter [[area:freythorn|Freythorn]] → take WP → return",
       "Enter [[area:ogham-farmlands|Ogham Farmlands]] → take WP → return",
       "Small ritual event (not near the start of the zone) — do this one, it spawns the locust trail {Support Gem Lv1}",
-      "TP to [[area:freythorn|Freythorn]]"
+      "TP to [[area:freythorn|Freythorn]]",
+      "(Optional) League mechanic (0.5.5 reference) {Exalted Orb}"
      ],
      "rewards": [
       {
@@ -245,7 +258,8 @@
       "Tip: Aoife spawns in this fight (Druid class only?) and drops a spirit gem",
       "Warning: Phase 2: dodge totem summons + curses (stand still vs keep moving differ)",
       "(Optional) [[obj:ominous-altars|Ominous Altars]] → cleanse, then claim a Charm from [[npc:finn|Finn]] in town {Ruby/Sapphire/Topaz Charm}",
-      "TP to [[area:ogham-farmlands|Ogham Farmlands]]"
+      "TP to [[area:ogham-farmlands|Ogham Farmlands]]",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Support Gem}"
      ],
      "rewards": [
       {
@@ -270,7 +284,8 @@
       "[[item:unas-lute-box|Una's Lute Box]] in house near checkpoint → [[item:unas-lute|Una's Lute]] {+2 Skill Points}",
       "Tip: Deliver to Una in town for the reward",
       "(Optional) Rare dogs in crop circle {Skill Gem Lv4}",
-      "Enter [[area:ogham-village|Ogham Village]]"
+      "Enter [[area:ogham-village|Ogham Village]]",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv4}"
      ],
      "rewards": [
       {
@@ -290,7 +305,8 @@
       "Kill [[boss:the-executioner|The Executioner]] {Support Gem Lv1}",
       "Tip: Fight is mostly in the north of the village",
       "Upstairs → Lever → talk to [[npc:leitis|Leitis]]",
-      "Enter [[area:the-manor-ramparts|The Manor Ramparts]]"
+      "Enter [[area:the-manor-ramparts|The Manor Ramparts]]",
+      "(Optional) League mechanic (0.5.5 reference) {Artificer's Orb}"
      ],
      "rewards": [],
      "cues": [
@@ -317,7 +333,8 @@
      "steps": [
       "(Optional) [[item:gallows|Gallows]] secret (rope on hanging man, near checkpoint) {Support Gem Lv1}",
       "Tip: Confirm Lvl 10 flask + Lvl 11 chest piece before entering Manor — much safer",
-      "Enter [[area:ogham-manor|Ogham Manor]]"
+      "Enter [[area:ogham-manor|Ogham Manor]]",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv5}"
      ],
      "rewards": [],
      "next": "Ogham Manor"
@@ -332,7 +349,8 @@
       "Downstairs → kill [[boss:geonor|Geonor]] (Act Boss)",
       "Tip: Manor descent: take each floor heading the opposite direction from the floor above — retrace how you crossed the walkway",
       "Warning: Phase 2: dodge roll under his sword. Frost bomb at start of Phase 2 chills him",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Orb of Alchemy}"
      ],
      "rewards": [
       {
@@ -369,7 +387,8 @@
       "Kill [[boss:rathbreaker|Rathbreaker]]",
       "TP back to start of zone",
       "Talk to [[npc:zarka|Zarka]] {Uncut Skill Gem Lv5}",
-      "Enter [[area:the-ardura-caravan|The Ardura Caravan]]"
+      "Enter [[area:the-ardura-caravan|The Ardura Caravan]]",
+      "(Optional) League mechanic (0.5.5 reference) {Exalted Orb}"
      ],
      "rewards": [],
      "next": "The Ardura Caravan"
@@ -394,7 +413,8 @@
      "areaLevel": "15",
      "steps": [
       "(Optional) [[obj:faridun-war-cache|Faridun War Cache]] near checkpoint {[[item:artificers-orb|Artificer's Orb]]}",
-      "Enter [[area:mawdun-mine|Mawdun Mine]] (follow checkpoints)"
+      "Enter [[area:mawdun-mine|Mawdun Mine]] (follow checkpoints)",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Spirit Gem Lv5}"
      ],
      "rewards": [],
      "next": "Mawdun Mine"
@@ -406,7 +426,8 @@
      "steps": [
       "Kill [[boss:rudja|Rudja]] {Uncut Skill Gem Lv6}",
       "Talk to [[npc:risu|Risu]] in cage",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Support Gem Lv2}"
      ],
      "rewards": [],
      "cues": [
@@ -432,7 +453,8 @@
       "(Optional) Kill [[boss:balbala-the-traitor|Balbala, the Traitor]] {Djinn Barya} {Uncut Skill Gem Lv6}",
       "Tip: Most builds skip — get backup Barya from Deshar vultures (less mobile fight, better XP at Lvl 28)",
       "(Optional) [[obj:bell-chest|Bell Chest]] in dead end {Random loot}",
-      "Enter [[area:the-halani-gates|The Halani Gates]] (stairs up)"
+      "Enter [[area:the-halani-gates|The Halani Gates]] (stairs up)",
+      "(Optional) League mechanic (0.5.5 reference) {Artificer's Orb}"
      ],
      "rewards": [
       {
@@ -455,7 +477,8 @@
       "Tip: Push forward to the command tents for loot before opening the gates",
       "Kill [[boss:jamanra|Jamanra]] (first encounter)",
       "Stairs down, search checkpoint",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Exalted Orb}"
      ],
      "rewards": []
     },
@@ -482,7 +505,8 @@
      "steps": [
       "Tip: Run this BEFORE Keth — pushes Keth's level up so Kabala drops Lvl 7 gem",
       "(Optional) [[obj:shrine-of-bones|Shrine of Bones]] (Effigy) near checkpoint {Support Gem Lv2}",
-      "Enter [[area:the-bone-pits|The Bone Pits]]"
+      "Enter [[area:the-bone-pits|The Bone Pits]]",
+      "(Optional) League mechanic (0.5.5 reference) {Regal Orb}"
      ],
      "rewards": [],
      "cues": [
@@ -500,7 +524,8 @@
       "Tip: Tall hyenas (Goliaths) have higher drop chance. Save for Valley of the Titans altar",
       "Kill [[boss:iktab-ekbab|Iktab & Ekbab]] → loot [[item:mastodon-tusks|Mastodon Tusks]]",
       "Tip: Preserved Witness (Abyss objective): a target you survive/escort through a gauntlet for high-tier loot. Tends to spawn in the Lightless Passage / Well of Souls alongside mini-bosses like the Desiccated Lich — optional, build-dependent",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Exalted Orb}"
      ],
      "rewards": []
     },
@@ -523,7 +548,8 @@
       "(Optional) [[item:abandoned-prayer|Abandoned Prayer]] (down the stairs) {Magic Amulet}",
       "Kill [[boss:kabala-constrictor-queen|Kabala, Constrictor Queen]] (the [[area:venom-pit|Venom Pit]]) {+2 Skill Points}",
       "Tip: Drops Lvl 7 skill gem because Mastodon was done first — useful for all classes",
-      "Enter [[area:the-lost-city|The Lost City]]"
+      "Enter [[area:the-lost-city|The Lost City]]",
+      "(Optional) League mechanic (0.5.5 reference) {Gemcutter's Prism}"
      ],
      "rewards": [
       {
@@ -540,7 +566,8 @@
      "steps": [
       "(Optional) Kill [[boss:ninth-treasure-of-keth|Ninth Treasure of Keth]] (the [[area:galleria|Galleria]]) {Jewel}",
       "(Optional) [[item:golden-tomb|Golden Tomb]] {Spirit Gem Lv7}",
-      "Enter [[area:buried-shrines|Buried Shrines]]"
+      "Enter [[area:buried-shrines|Buried Shrines]]",
+      "(Optional) League mechanic (0.5.5 reference) {Orb of Alchemy}"
      ],
      "rewards": [],
      "next": "Buried Shrines"
@@ -552,7 +579,8 @@
      "steps": [
       "(Optional) Guarded sarcophagus {Support Gem ([[item:lesser-jewellers-orb|Lesser Jeweller's Orb]])}",
       "(Optional) Choose Offering (fire/water/lightning) {Resist Ring}",
-      "Enter [[area:the-heart-of-keth|The Heart of Keth]]"
+      "Enter [[area:the-heart-of-keth|The Heart of Keth]]",
+      "(Optional) League mechanic (0.5.5 reference) {Lesser Jeweller's Orb}"
      ],
      "rewards": [],
      "next": "The Heart of Keth"
@@ -589,7 +617,8 @@
       "Find [[item:medallion|Medallion]] (Relic Altar), place both relics {+1 Charm Slot + choose buff}",
       "Tip: The Relic Altar sits on a side path off one of the routes to the Ancient Seals",
       "Tip: Grants +1 Charm Slot plus your choice of 30% increased Charm Charges gained OR 30% increased Charm Effect Duration (changeable later)",
-      "Enter [[area:the-titan-grotto|The Titan Grotto]]"
+      "Enter [[area:the-titan-grotto|The Titan Grotto]]",
+      "(Optional) League mechanic (0.5.5 reference) {Unique}"
      ],
      "rewards": [],
      "cues": [
@@ -603,7 +632,8 @@
      "areaLevel": "25–26",
      "steps": [
       "Kill [[boss:zalmarath-the-colossus|Zalmarath, the Colossus]] → loot [[item:flame-ruby|Flame Ruby]]",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Chance Shard}"
      ],
      "rewards": []
     },
@@ -629,7 +659,8 @@
       "Tip: Letter from Lihl Lima → deliver to Shambrin in town",
       "Kill 2 [[boss:vultures|Vultures]] on side area {Backup Djinn Barya (Lvl 28)}",
       "(Optional) [[item:the-unremembered|The Unremembered]] (skeleton) near checkpoint {[[item:artificers-orb|Artificer's Orb]]}",
-      "Enter [[area:path-of-mourning|Path of Mourning]]"
+      "Enter [[area:path-of-mourning|Path of Mourning]]",
+      "(Optional) League mechanic (0.5.5 reference) {Lesser Rune}"
      ],
      "rewards": [
       {
@@ -666,7 +697,8 @@
       "Interact with [[item:sisters-of-garukhan|Sisters of Garukhan]] shrine {+10% Lightning Res}",
       "Kill [[boss:tor-gul|Tor Gul]]",
       "Warning: One of the hardest fights in Act II — cap lightning res, watch defiler attacks",
-      "TP back to town → speak with [[npc:sekhema-asala|Sekhema Asala]] (×2)"
+      "TP back to town → speak with [[npc:sekhema-asala|Sekhema Asala]] (×2)",
+      "(Optional) League mechanic (0.5.5 reference) {Gemcutter's Prism}"
      ],
      "rewards": [
       {
@@ -750,7 +782,8 @@
       "(Optional) Kill [[boss:rootdredge|Rootdredge]] {Skill Gem Lv9}",
       "(Optional) [[item:basket|Basket]] at Orok Campsite {[[item:lesser-jewellers-orb|Lesser Jeweller's Orb]]}",
       "(Optional) Hanging tree corpse {Magic Ring} {Skill Gem Lv9}",
-      "Enter [[area:ziggurat-encampment|Ziggurat Encampment]]"
+      "Enter [[area:ziggurat-encampment|Ziggurat Encampment]]",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Support Gem Lv3}"
      ],
      "rewards": [],
      "next": "Ziggurat Encampment"
@@ -777,7 +810,8 @@
       "Warning: Dodge slam SIDEWAYS (not backwards) — wave travels in attack direction",
       "Jungle Grave (ravaged corpse) → [[npc:servi|Servi]] gives {Rare Belt (choice)}",
       "(Optional) Troubled Camp ([[npc:gwendolyn-albright|Gwendolyn Albright]]) {Guaranteed Rare Gloves}",
-      "Find WP near [[area:venom-crypts|Venom Crypts]] → Enter [[area:the-venom-crypts|The Venom Crypts]]"
+      "Find WP near [[area:venom-crypts|Venom Crypts]] → Enter [[area:the-venom-crypts|The Venom Crypts]]",
+      "(Optional) League mechanic (0.5.5 reference) {Orb of Alchemy}"
      ],
      "rewards": [
       {
@@ -800,7 +834,8 @@
      "steps": [
       "(Optional) Sarcophagus event {Guaranteed Lv3 Support}",
       "Find corpse → loot [[item:orok-poison|Orok Poison]] → head to the safe zone [[area:a-reprieve|A Reprieve]]",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Magic Ring}"
      ],
      "rewards": [],
      "notes05": [
@@ -832,7 +867,8 @@
      "steps": [
       "Find/talk [[npc:alva|Alva]], take WP near her",
       "(Optional) Troubled Camp ([[npc:sebastian-carroway|Sebastian Carroway]]) {Guaranteed Rare Boots}",
-      "Enter [[area:chimeral-wetlands|Chimeral Wetlands]]"
+      "Enter [[area:chimeral-wetlands|Chimeral Wetlands]]",
+      "(Optional) League mechanic (0.5.5 reference) {Exalted Orb}"
      ],
      "rewards": [],
      "notes05": [
@@ -852,7 +888,8 @@
       "(Optional) League mech {Skill Gem Lv9}",
       "Enter [[area:temple-of-chaos|Temple of Chaos]] → take WP → return {2nd Ascendancy}",
       "Kill [[boss:xyclucian-the-chimera|Xyclucian, the Chimera]] → loot [[item:inscribed-ultimatum|Inscribed Ultimatum]]",
-      "Enter [[area:jiquanis-machinarium|Jiquani's Machinarium]] behind boss"
+      "Enter [[area:jiquanis-machinarium|Jiquani's Machinarium]] behind boss",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv9}"
      ],
      "rewards": [
       {
@@ -892,7 +929,8 @@
       "Loot [[item:small-soul-core|Small Soul Core]] → use on Stone Altar next to Alva",
       "Loot the remaining [[item:small-soul-cores|Small Soul Cores]] (4 total) — 1 opens Jiquani's Sanctum, 2 for the optional Blackjaw door or a secret loot room",
       "Open the Blackjaw door → kill [[boss:blackjaw-the-remnant|Blackjaw, the Remnant]] → use [[item:flame-core|Flame Core]] {+10% Fire Res}",
-      "Open another door → enter [[area:jiquanis-sanctum|Jiquani's Sanctum]]"
+      "Open another door → enter [[area:jiquanis-sanctum|Jiquani's Sanctum]]",
+      "(Optional) League mechanic (0.5.5 reference) {Artificer's Orb}"
      ],
      "rewards": [
       {
@@ -914,7 +952,8 @@
       "Loot 2 [[item:medium-soul-cores|Medium Soul Cores]], place in Generators",
       "Back to start → click [[item:large-soul-core|Large Soul Core]] → kill [[boss:zicoatl-warden-of-the-core|Zicoatl, Warden of the Core]] → loot core",
       "Tip: Paquate's Mechanism (corruption altar) sits in the Sanctum — Vaal-orb-style item corruption while you clear.",
-      "TP to the [[area:jungle-ruins|Jungle Ruins]]"
+      "TP to the [[area:jungle-ruins|Jungle Ruins]]",
+      "(Optional) League mechanic (0.5.5 reference) {Exalted Orb}"
      ],
      "rewards": [],
      "notes05": [
@@ -946,7 +985,8 @@
       "Proceed to end of zone — final section is now pre-drained",
       "(Optional) [[item:ravaged-corpse|Ravaged Corpse]] at the Azak Bog entrance → summon [[npc:servi|Servi]] {Unidentified Rare Belt}",
       "Tip: Servi appears here at the entrance only — she is not inside Azak Bog.",
-      "Take the [[area:azak-bog|Azak Bog]] side entrance (off the Waterways)"
+      "Take the [[area:azak-bog|Azak Bog]] side entrance (off the Waterways)",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Spirit Gem Lv10}"
      ],
      "rewards": [],
      "notes05": [
@@ -965,7 +1005,8 @@
       "Tip: Boss arena always top-right; rotation depends on entrance side. Reset farm magic packs around fire shrine for XP",
       "Kill [[boss:ignagduk-the-bog-witch|Ignagduk, the Bog Witch]] → use [[item:gemrot-skull|Gemrot Skull]] {+30 Spirit} {Uncut Spirit Gem Lv10}",
       "Return [[item:ignagduks-ghastly-spear|Ignagduk's Ghastly Spear]] to [[npc:servi|Servi]] in town {Charm (choice of 3)}",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Rune}"
      ],
      "rewards": [
       {
@@ -1001,7 +1042,8 @@
       "Find [[area:the-molten-vault|The Molten Vault]] → take WP → return",
       "(Optional) [[area:drowned-quarters|Drowned Quarters]] — hidden rooms/doors with rare monsters, gold & chests {Rune drops}",
       "Warning: A Crawler swarm ambushes a chokepoint just after a bridge-with-checkpoint — has loot. Drowning orbs (teal) cut vision and kill if you linger; keep moving.",
-      "TP to [[area:the-molten-vault|The Molten Vault]] (1st char) or town"
+      "TP to [[area:the-molten-vault|The Molten Vault]] (1st char) or town",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Support Gem Lv3}"
      ],
      "rewards": [],
      "next": "The Molten Vault"
@@ -1016,7 +1058,8 @@
       "Tip: Return Hammer of Kamasa to Oswald in town to unlock the bench. Skip on alt characters",
       "Warning: Mektul has a ~4-minute molten-flood timer — overlevel and bring Fire Res.",
       "Tip: (Opt) Frost Cores → Stone Altars clear the Molten Flow blockages → Gold Chests.",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Unique}"
      ],
      "rewards": []
     },
@@ -1040,7 +1083,8 @@
       "Tip: Pass through bottleneck-with-checkpoint, then check the back corners. The Cauldron Keeper is also a secret vendor — caster gear + jewellery.",
       "Kill [[boss:queen-of-filth|Queen of Filth]] → loot [[obj:temple-door-idol|Temple Door Idol]]",
       "Warning: Stay close to her — moving away triggers ultimate rolling slam",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Vaal Orb}"
      ],
      "rewards": []
     },
@@ -1062,7 +1106,8 @@
       "Tip: Each floor is a triangle — far corner has 50% chance of being correct. Always check it first",
       "Kill [[boss:ketzuli-high-priest-of-the-sun|Ketzuli, High Priest of the Sun]] (upstairs)",
       "Warning: Indoors the sunlight stacks a burning debuff — stay in the shade between packs.",
-      "Talk [[npc:alva|Alva]], wait for lore"
+      "Talk [[npc:alva|Alva]], wait for lore",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Spirit Gem Lv11}"
      ],
      "rewards": []
     },
@@ -1088,7 +1133,8 @@
       "Tip: (Opt) A Chaos Statue here grants an Inscribed Ultimatum usable in the Temple of Chaos.",
       "Kill [[boss:viper-napuatzi|Viper Napuatzi]]",
       "Warning: Highly mobile + evasive — bait first attack cycle from consistent position to predict her",
-      "Enter [[area:aggorat|Aggorat]]"
+      "Enter [[area:aggorat|Aggorat]]",
+      "(Optional) League mechanic (0.5.5 reference) {Random Jewel}"
      ],
      "rewards": [],
      "next": "Aggorat"
@@ -1102,7 +1148,8 @@
       "Find [[obj:sacrificial-altar|Sacrificial Altar]] (top right of map)",
       "Place [[item:sacrificial-heart|Sacrificial Heart]] → stab with Dagger {+2 Skill Points}",
       "(Optional) League mech (Crag Tooth) {Vaal Orb}",
-      "Enter [[area:the-black-chambers|The Black Chambers]] (top left of map)"
+      "Enter [[area:the-black-chambers|The Black Chambers]] (top left of map)",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv11}"
      ],
      "rewards": [
       {
@@ -1120,7 +1167,8 @@
       "Kill [[boss:doryani-royal-thaumaturge|Doryani, Royal Thaumaturge]] (Act Boss)",
       "Warning: Three phases: caster → Doryani's Triumph mech below 50% (rage → fortifying buff before engaging) → airborne phase.",
       "Wait for loot (~30s)",
-      "TP back to town"
+      "TP back to town",
+      "(Optional) League mechanic (0.5.5 reference) {Vaal Orb}"
      ],
      "rewards": []
     },
@@ -1172,7 +1220,8 @@
       "(Optional) Shark Pit: [[boss:great-white-one|Great White One]] {Shark Fin}",
       "Tip: Hand the Shark Fin to Kaimana to complete Tribal Medicine — at Ngakanu early, or on the docks after defeating Tavakai if the islands are already corrupted. Reward: choice of Uncut Gem Lv11 (Skill / Spirit / Support) + a permanent Tukuama stat blessing.",
       "(Optional) Crabshell Cavern: [[boss:clawcrunch|Clawcrunch]] {Support Gem 4}",
-      "Enter [[area:singing-caverns|Singing Caverns]]"
+      "Enter [[area:singing-caverns|Singing Caverns]]",
+      "(Optional) League mechanic (0.5.5 reference) {Artificer's Orb}"
      ],
      "rewards": [],
      "next": "Singing Caverns"
@@ -1184,7 +1233,8 @@
      "steps": [
       "(Optional) [[item:beckoning-clam|Beckoning Clam]] → [[item:humming-pearl|Humming Pearl]] (give to Rog)",
       "Kill [[boss:diamora-song-of-death|Diamora, Song of Death]] {Fragment?}",
-      "Talk to [[npc:hooded-one|Hooded One]], TP to town"
+      "Talk to [[npc:hooded-one|Hooded One]], TP to town",
+      "(Optional) League mechanic (0.5.5 reference) {Magic Charm}"
      ],
      "rewards": []
     },
@@ -1210,7 +1260,8 @@
      "steps": [
       "[[item:corpse-nest|Corpse Nest]] (Impaled Karui) {Torn Map (4 in total)}",
       "Kill [[boss:scourge-of-the-skies|Scourge of the Skies]] {Fragment?}",
-      "Talk to [[npc:hooded-one|Hooded One]], TP, sail next"
+      "Talk to [[npc:hooded-one|Hooded One]], TP, sail next",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Support Gem Lv4}"
      ],
      "rewards": []
     },
@@ -1233,7 +1284,8 @@
       "Kill mobs until [[item:chapel-key|Chapel Key]] drops",
       "(Optional) Side areas: [[area:armoury|Armoury]] (kill the elite for a Jewel + Blackstone) & [[area:forgotten-cells|Forgotten Cells]] (loot)",
       "Open Chapel, kill [[boss:forael|Forael]], use [[item:goddess-of-justice|Goddess of Justice]] {Flask choice}",
-      "Enter [[area:solitary-confinement|Solitary Confinement]]"
+      "Enter [[area:solitary-confinement|Solitary Confinement]]",
+      "(Optional) League mechanic (0.5.5 reference) {Exalted Orb}"
      ],
      "rewards": [],
      "next": "Solitary Confinement"
@@ -1243,7 +1295,8 @@
      "areaId": "G4_5_2",
      "steps": [
       "Kill [[boss:the-prisoner|The Prisoner]] {Fragment?}",
-      "Talk to [[npc:hooded-one|Hooded One]], sail to [[area:isle-of-kin|Isle of Kin]]"
+      "Talk to [[npc:hooded-one|Hooded One]], sail to [[area:isle-of-kin|Isle of Kin]]",
+      "(Optional) League mechanic (0.5.5 reference) {Rune}"
      ],
      "rewards": [],
      "next": "Isle of Kin"
@@ -1267,7 +1320,8 @@
       "(Optional) Beast Pen {Skill + Support Gem}",
       "Kill [[boss:mimok-the-enslaved|Mimok the Enslaved]] (Beast Pen boss) {Tier 4 Support Gem}",
       "(Optional) Primal Arena: [[boss:blind-beast|Blind Beast]] {Greater Blank Rune}",
-      "Enter [[area:volcanic-warrens|Volcanic Warrens]]"
+      "Enter [[area:volcanic-warrens|Volcanic Warrens]]",
+      "(Optional) League mechanic (0.5.5 reference) {Gemcutter's Prism}"
      ],
      "rewards": [],
      "next": "Volcanic Warrens"
@@ -1280,7 +1334,8 @@
      "steps": [
       "(Optional) Volcanic Nest: [[boss:magma-twins|Magma Twins]] — kill order matters: Lightning first → Ruby Ring · Fire first → Topaz Ring {Ruby / Topaz Ring}",
       "Kill [[boss:krutog-lord-of-kin|Krutog, Lord of Kin]] ([[area:the-tyrant-throne|The Tyrant Throne]])",
-      "TP to [[area:kingsmarch|Kingsmarch]]"
+      "TP to [[area:kingsmarch|Kingsmarch]]",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Support Gem Lv4}"
      ],
      "rewards": [],
      "next": "Kingsmarch"
@@ -1305,7 +1360,8 @@
       "(Optional) Chest behind waterfall {Spirit Gem 12}",
       "Complete 3 Tests: [[item:fire|Fire]], [[item:nature|Nature]], [[item:cold|Cold]]",
       "[[area:silent-hall|Silent Hall]] altar (Pay Respects), talk to [[npc:navali|Navali]] {+5% Max Mana}",
-      "Enter [[area:halls-of-the-dead|Halls of the Dead]]"
+      "Enter [[area:halls-of-the-dead|Halls of the Dead]]",
+      "(Optional) League mechanic (0.5.5 reference) {Chaos Orb}"
      ],
      "rewards": [
       {
@@ -1367,7 +1423,8 @@
       "(Optional) [[area:abandoned-ship|Abandoned Ship]] (loot)",
       "(Optional) [[area:tidal-cay|Tidal Cay]] with [[boss:tombgrowl|Tombgrowl]] (loot)",
       "(Optional) [[boss:doran-the-deft|Doran, the Deft]] — challenging, highly mobile Rogue Exile near the entrance (loot)",
-      "Enter [[area:journeys-end|Journey's End]]"
+      "Enter [[area:journeys-end|Journey's End]]",
+      "(Optional) League mechanic (0.5.5 reference) {Exalted Orb}"
      ],
      "rewards": [],
      "next": "Journey's End"
@@ -1384,7 +1441,8 @@
       "Town → [[npc:dannig|Dannig]] → [[item:verisium-spikes|Verisium Spikes]]",
       "Back to Journey's End → [[npc:freya|Freya]]",
       "Totem → kill [[boss:omniphobia|Omniphobia]]",
-      "Talk to [[npc:tujen|Tujen]] in town for reward {+2 Skill Points}"
+      "Talk to [[npc:tujen|Tujen]] in town for reward {+2 Skill Points}",
+      "(Optional) League mechanic (0.5.5 reference) {Orb of Alchemy}"
      ],
      "rewards": [
       {
@@ -1426,7 +1484,8 @@
       "[[npc:missionari-lorandis|Missionari Lorandis]] → follow → destroy shield",
       "(Optional) [[item:evening-morning-bells|Evening / Morning Bells]] {Evening → 3 Exalted · Morning → 3 Regal}",
       "Kill [[boss:torvian|Torvian]] → enter [[area:excavation|Excavation]]",
-      "Tip: Let Torvian throw stones at the 2 priests above to break the fight open."
+      "Tip: Let Torvian throw stones at the 2 priests above to break the fight open.",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Skill Gem Lv12}"
      ],
      "rewards": [],
      "next": "The Excavation"
@@ -1438,7 +1497,8 @@
      "steps": [
       "Kill [[boss:benedictus|Benedictus]] ([[area:precursor-forge|Precursor Forge]]), talk to [[npc:hooded-one|Hooded One]]",
       "(Optional) [[area:excavated-cache|Excavated Cache]] at the checkpoint (loot)",
-      "TP to [[area:kingsmarch|Kingsmarch]] → sail to [[area:ngakanu|Ngakanu]]"
+      "TP to [[area:kingsmarch|Kingsmarch]] → sail to [[area:ngakanu|Ngakanu]]",
+      "(Optional) League mechanic (0.5.5 reference) {Rare Amulet}"
      ],
      "rewards": [],
      "next": "Ngakanu"
@@ -1460,7 +1520,8 @@
      "steps": [
       "(Optional) [[area:abyss|Abyss]] → [[area:abyssal-depths|Abyssal Depths]] (loot)",
       "(Optional) [[boss:mad-butcher|Mad Butcher]] in the large hut (loot)",
-      "Enter [[area:heart-of-the-tribe|Heart of the Tribe]]"
+      "Enter [[area:heart-of-the-tribe|Heart of the Tribe]]",
+      "(Optional) League mechanic (0.5.5 reference) {Greater Jeweller's Orb}"
      ],
      "rewards": [],
      "next": "Heart of the Tribe"
@@ -1472,7 +1533,8 @@
      "steps": [
       "(Optional) [[area:meeting-house|Meeting House]] in the Heart of the Tribe has chests (loot)",
       "Kill [[boss:tavakai|Tavakai]] (Final Act 4 Boss), talk to him",
-      "Return, talk to [[npc:hooded-one|Hooded One]]"
+      "Return, talk to [[npc:hooded-one|Hooded One]]",
+      "(Optional) League mechanic (0.5.5 reference) {Uncut Spirit Gem Lv12}"
      ],
      "rewards": []
     }
@@ -1481,8 +1543,30 @@
   {
    "id": "act5",
    "name": "Act 5",
-   "status": "template",
-   "zones": []
+   "zones": [
+    {
+     "zone": "Fallen Estates",
+     "waypoint": true,
+     "steps": [
+      "Optional: Look for the entrance to the Den of Pleasure for Pleasure and Pain."
+     ]
+    },
+    {
+     "zone": "Den of Pleasure",
+     "steps": [
+      "Optional: Defeat Armando, the Showman and collect the Pleasure and Pain reward."
+     ],
+     "rewards": [
+      {
+       "kind": "other",
+       "text": "5 × Rogue’s Marker",
+       "quest": "Pleasure and Pain",
+       "scope": "optional",
+       "source": "https://poe2db.tw/us/Pleasure_and_Pain"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "act6",

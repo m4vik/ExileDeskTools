@@ -11,7 +11,7 @@
 import {zoneMatches} from '../campaignZoneMatch.ts';
 import {gemInPiece} from './campaignGemSources.ts';
 import type {BuildGemAction, BuildGemPlan} from './schema.ts';
-import {plainHintText} from './tokens.ts';
+import {isLeagueRewardHint, plainHintText} from './tokens.ts';
 
 /** Actions that wait for a random drop ("When it drops") are not a route reward. */
 const RANDOM = /\b(?:when|if) it drops\b|\brandom\b/i;
@@ -28,6 +28,7 @@ export function linkGemRewards(zone: string, steps: readonly string[], plan: Bui
     .filter(action => action.kind && !action.remove && !action.from && !RANDOM.test(action.source) && zoneMatches(action.rewardZone ?? point.zone, zone))
     .map(action => ({action, used: false})));
   return steps.map(step => rewardTags(step).map(tag => {
+    if (isLeagueRewardHint(step)) return undefined;
     const gem = gemInPiece(plainHintText(tag.slice(1, -1)));
     if (!gem || !pool.length) return undefined;
     const hit = pool.find(({action, used}) => !used

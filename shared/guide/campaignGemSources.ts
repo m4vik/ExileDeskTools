@@ -7,7 +7,7 @@
 import areaLevels from '../campaignAreaLevels.json' with {type: 'json'};
 import {gemLevelRequirement} from './position.ts';
 import type {GenericRoute} from './schema.ts';
-import {plainHintText} from './tokens.ts';
+import {isLeagueRewardHint, plainHintText} from './tokens.ts';
 
 export type GemSourceKind = 'Skill' | 'Support' | 'Spirit' | 'Any';
 
@@ -57,7 +57,7 @@ function gemsInLine(line: string): {kind: GemSourceKind; level?: number}[] {
     // "Skill + Support Gem" names two gems; "4 rares + Support Gem Lv2" names one.
     const pieces = /^\s*(skill|support|spirit)\s*\+/i.test(part) ? part.split('+').map((p, i, all) => i < all.length - 1 ? p + ' Gem' : p) : part.split('+');
     for (const piece of pieces) {
-      const gem = gemInPiece(piece);
+    const gem = gemInPiece(piece);
       if (gem) out.push(gem);
     }
   }
@@ -72,6 +72,7 @@ export function campaignGemSources(route: GenericRoute): CampaignGemSource[] {
   const out: CampaignGemSource[] = [];
   for (const act of route.acts) for (const zone of act.zones) {
     for (const line of zone.steps) {
+      if (isLeagueRewardHint(line)) continue;
       const tip = /^\s*tip:/i.test(line);
       if (!/\bgems?\b/i.test(line) || (tip && !TIP_SOURCE.test(line.trim()))) continue;
       for (const gem of gemsInLine(line)) {

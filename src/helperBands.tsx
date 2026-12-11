@@ -563,9 +563,9 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
     await write(BONUS_KEY, list);
     await broadcast('character-stats-changed');
   }
-  const title = view.template ? 'Manual route template' : zone ? displayZone(zone) : 'Waiting for a zone entry';
+  const title = view.template ? 'Act checklist · Manual split' : zone ? displayZone(zone) : 'Waiting for a zone entry';
   // On a route step the Route card starts with the Campaign page's step (same step, same instruction).
-  const brief = !view.template && view.stepIndex >= 0 && !!view.step;
+  const brief = view.stepIndex >= 0 && !!view.step;
   const routeItems = routeLines(view, brief);
   // The zone's guide entry (genericRoute.json) for this visit: its steps, tips and visual cues.
   const entry = !view.template && view.location?.zone.steps?.length ? view.location.zone : null;

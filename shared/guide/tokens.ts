@@ -68,3 +68,6 @@ export function autoTag(input: string, names: readonly {id: string; name: string
   for (const part of parts) text = text.slice(0, part.at) + part.replacement + text.slice(part.end);
   return text;
 }
+
+/** Historical league reward hints are excluded from guaranteed campaign gem sources. */
+export const isLeagueRewardHint = (line: string) => /^\(Optional\) League mechanic \(0\.5\.5 reference\)/i.test(line);
