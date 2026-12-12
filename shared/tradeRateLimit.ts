@@ -1,3 +1,5 @@
+import defaultLeagues from './trade2Leagues.json' with {type: 'json'};
+
 export type RateWindow = {max: number; windowSec: number; penaltySec: number};
 export type RateState = {current: number; windowSec: number; activePenaltySec: number};
 
@@ -35,6 +37,12 @@ export function pickActiveLeague(leagues: readonly string[], fallback = 'Standar
   if (nonPermanent) return nonPermanent;
   const standard = clean.find(name => /^standard$/i.test(name));
   return standard ?? clean[0];
+}
+
+export function withLeagueFallback(leagues: readonly string[]): string[] {
+  // A launch-day cache can contain only the permanent realms. Any live seasonal list supersedes the snapshot.
+  const permanentOnly = leagues.every(name => /^(?:Standard|Hardcore)$/i.test(name.trim()));
+  return permanentOnly ? [...new Set([...defaultLeagues.leagues, ...leagues])] : [...leagues];
 }
 
 export function parseRateTuples(header: string | null | undefined): [number, number, number][] {

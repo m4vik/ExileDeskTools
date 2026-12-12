@@ -1,3 +1,4 @@
+import { withLeagueFallback } from '../../../shared/tradeRateLimit.ts'
 import { ignoredError } from './lib/ignoredError.js'
 import { sleep } from './lib/retry.js'
 import React, { Suspense, lazy, useEffect, useEffectEvent, useRef, useState } from 'react'
@@ -70,7 +71,9 @@ export default function App() {
   const pairUnit = stashUnit(capital?.total_ref, capital?.reference || 'exalted', status?.wealth_prices, settings?.stash_unit)   // one scale for both
   const refreshHeader = useStatus(s => s.refresh)
   const { raw: currencies } = useCurrencies()
-  const [leagues, setLeagues] = useState([])
+  const [liveLeagues, setLeagues] = useState([])
+  const leagues = withLeagueFallback(liveLeagues.map(row => row.id)).map(id =>
+    liveLeagues.find(row => row.id === id) ?? { id, text: id })
   const [toasts, setToasts] = useState([])
   const [connecting, setConnecting] = useState(false)
   const [appVersion, setAppVersion] = useState(null)

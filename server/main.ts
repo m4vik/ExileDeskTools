@@ -1,7 +1,6 @@
 import {plannerFeed} from '../shared/exchangePlanner.ts';
 import {investmentQuotes} from '../shared/investments.ts';
-import defaultLeagues from '../shared/trade2Leagues.json' with {type: 'json'};
-import {pickActiveLeague, summarizeTradeListings, TradeRateLimiter, type TradeListing} from '../shared/tradeRateLimit.ts';
+import {pickActiveLeague,withLeagueFallback, summarizeTradeListings, TradeRateLimiter, type TradeListing} from '../shared/tradeRateLimit.ts';
 import Fastify from 'fastify';
 import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -90,39 +89,24 @@ async function resolveLiveLeagues(){
     const [rows,status]=await Promise.all([tradeGet<unknown>('/api/leagues'),tradeGet<{league?:string}>('/api/status')]);
     const leagues=leagueIds(rows);
     const active=String(status.league??'').trim()||pickActiveLeague(leagues,'Standard');
-    if(leagues.length)return {active,leagues:[...new Set([active,...leagues])],source:'ExileDesk Trade',received:Date.now()};
+    if(leagues.length)return {active,leagues:[...new Set([active,...withLeagueFallback(leagues)])],source:'ExileDesk Trade',received:Date.now()};
   }catch{
     // Trade not running yet: fall back to the public lists below
   }
-  const merged:string[]=[];
+  let leagues=withLeagueFallback([]);
   let source='archive';
   let received=Date.now();
   try{
-    const scout=await cachedJson('https://api.poe2scout.com/api/leagues',1800_000,'poe2scout');
-    const items=Array.isArray(scout.data)?scout.data:Array.isArray((scout.data as {leagues?:unknown[]})?.leagues)?(scout.data as {leagues:unknown[]}).leagues:[];
-    for(const row of items){
-      const val=typeof row==='string'?row:String((row as {value?:string;id?:string;name?:string})?.value??(row as {id?:string})?.id??(row as {name?:string})?.name??'').trim();
-      if(val)merged.push(val);
+    const ggg=await cachedJson('https://www.pathofexile.com/api/trade2/data/leagues',1800_000,'GGG trade2');
+    const ids=leagueIds((ggg.data as {result?:unknown})?.result);
+    if(ids.length){
+      leagues=withLeagueFallback(ids);
+      source=ggg.source;
+      received=ggg.received;
     }
-    if(merged.length){source=scout.source;received=scout.received;}
   }catch{
-    // Fall back to GGG trade2 leagues or local archive
+    // Use the bundled league snapshot until the official trade API is reachable.
   }
-  if(!merged.length){
-    try{
-      const ggg=await cachedJson('https://www.pathofexile.com/api/trade2/data/leagues',1800_000,'GGG trade2');
-      const rows=Array.isArray((ggg.data as {result?:unknown[]})?.result)?(ggg.data as {result:unknown[]}).result:[];
-      for(const row of rows){
-        const r=row as {id?:string;realm?:string};
-        if(r.id&&(!r.realm||r.realm==='poe2'))merged.push(r.id.trim());
-      }
-      if(merged.length){source=ggg.source;received=ggg.received;}
-    }catch{
-      // Fall back to archive/defaults below
-    }
-  }
-  if(!merged.length)merged.push(...defaultLeagues.leagues);
-  const leagues=[...new Set(merged.filter(Boolean))];
   const active=pickActiveLeague(leagues,'Standard');
   return {active,leagues,source,received};
 }

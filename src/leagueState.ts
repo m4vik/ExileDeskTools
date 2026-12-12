@@ -1,5 +1,4 @@
-import defaultLeagues from '../shared/trade2Leagues.json';
-import {pickActiveLeague} from '../shared/tradeRateLimit';
+import {pickActiveLeague, withLeagueFallback} from '../shared/tradeRateLimit';
 import {read, write} from './native';
 
 const LEAGUE_KEY = 'league';
@@ -49,8 +48,8 @@ export async function resolveInitialLeague(host: string, token: string): Promise
   // here was already handed to it (setManualLeague), so the two apps always show the same league.
   const fromTrade = source === 'ExileDesk Trade' && !!serverActive;
   const cached = serverLeagues.length ? serverLeagues : await read<string[]>('leagues:' + host, []);
-  const leagues = cached.length ? cached : defaultLeagues.leagues;
-  const detectedActive = serverActive || pickActiveLeague(leagues, 'Standard');
+  const leagues = withLeagueFallback(cached);
+  const detectedActive = pickActiveLeague(leagues, 'Standard');
   const active = fromTrade ? serverActive : manual && saved ? saved : detectedActive;
 
   if (active && active !== saved) {
