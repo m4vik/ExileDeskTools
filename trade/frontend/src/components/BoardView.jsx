@@ -68,6 +68,7 @@ const Tile = React.forwardRef(function Tile({ r, num, factor, prices, numOptions
       <Spark points={trend} />
       {/* one caption: when the price last moved; which source gave it stays in the backend (styleguide §0.1) */}
       <div className="pt-foot muted">{r.age_s != null ? <>{r.source === 'scout' ? 'updated' : 'traded'} {fmt.age(r.age_s)} ago</> : ' '}{mid != null && <ConfidenceBadge conf={r.confidence} />}</div>
+      {!onNum && <div className="pt-num-row">priced in <Cur id={num} size={13} />{QUOTES[num]}</div>}
       {onNum && numOptions.length > 0 && (
         <div className="pt-num-row">priced in{' '}
           <select value={num} onChange={e => onNum(r.id, e.target.value)} title="Currency this card is priced in (defaults to its highest-volume market)">
@@ -78,6 +79,16 @@ const Tile = React.forwardRef(function Tile({ r, num, factor, prices, numOptions
     </motion.div>
   )
 })
+
+const QUOTES = { auto: 'Per card', exalted: 'Exalted', chaos: 'Chaos', divine: 'Divine' }
+const QUOTE_KEY = 'board.quote.v1'
+function savedQuote() {
+  try {
+    const id = localStorage.getItem(QUOTE_KEY)
+    if (Object.hasOwn(QUOTES, id)) return id
+  } catch { ignoredError('read board quote') }
+  return 'auto'
+}
 
 const EMPTY_ROWS = []
 const EMPTY_PRICES = {}
@@ -101,6 +112,15 @@ export default function BoardView() {
   const [watchlist, setWatchlist] = useState(null)   // desktop-only board customization
   const { list: opts, nameOf } = useCurrencies()      // all currencies (names for pickers)
   const [openId, setOpenId] = useState(null)         // card expanded into detail view
+  const [quote, setQuote] = useState(savedQuote)
+  const fixed = quote !== 'auto'
+  const chooseQuote = id => {
+    if (quote === id) return
+    setQuote(id)
+    setData(null)
+    setErr(null)
+    try { localStorage.setItem(QUOTE_KEY, id) } catch { ignoredError('store board quote') }
+  }
   const [numById, setNumById] = useState(() => {     // per-card numeraire overrides (persisted)
     try { return JSON.parse(localStorage.getItem('board.num.v1') || '{}') } catch { return {} }
   })
@@ -111,7 +131,7 @@ export default function BoardView() {
   }
 
   // The picks ride along so each card's trend is the history of the market it is shown in.
-  const numsParam = useMemo(() => Object.entries(numById).map(([c, n]) => `${c}:${n}`).join(','), [numById])
+  const numsParam = useMemo(() => fixed ? "*:" + quote : Object.entries(numById).map(([c, n]) => `${c}:${n}`).join(','), [numById, fixed, quote])
   const boardKey = `${winH}|${numsParam}`
   const boardKeyRef = useRef(boardKey)
   const pulseKeyRef = useRef(winH)
@@ -215,8 +235,10 @@ export default function BoardView() {
   useEffect(() => { if (tick > 0) refreshFromTick() }, [tick])
 
   const ref = data?.reference ?? 'ref'
-  const rows = data?.rows ?? EMPTY_ROWS
   const prices = data?.prices ?? EMPTY_PRICES
+  const unavailable = data && fixed && !(prices[quote] > 0)
+  const rows = unavailable ? EMPTY_ROWS : data?.rows ?? EMPTY_ROWS
+  const base = fixed ? quote : ref
   // Currencies a card can be priced in = those with a known reference price, richest first.
   const numOptions = useMemo(() => Object.keys(prices)
     .sort((a, b) => (prices[b] || 0) - (prices[a] || 0))
@@ -224,6 +246,7 @@ export default function BoardView() {
   // Effective numeraire for a card: user override → backend's highest-volume default → reference.
   // Never price a currency against itself (a 1:1 is useless) — fall back to divine/ref.
   const numFor = (r) => {
+    if (fixed) return quote
     let pick = numById[r.id] || r.pref_num || ref
     if (pick === r.id) pick = (r.id !== 'divine' && prices.divine != null) ? 'divine' : ref
     return prices[pick] != null ? pick : ref
@@ -316,10 +339,25 @@ export default function BoardView() {
       )}
       <div className="board-bar">
         <h2 style={{ margin: 0 }}>Price board <span className="muted" style={{ fontWeight: 400 }}>· {rangeLabel(winH)}</span></h2>
+        <div className="board-quote">
+          <span className="muted">Priced in</span>
+          <div className="seg" role="group" aria-label="Board pricing currency">
+            {Object.entries(QUOTES).map(([id, label]) => (
+              <button type="button" key={id} aria-pressed={quote === id} onClick={() => chooseQuote(id)}
+                aria-label={label} className={'seg-btn' + (quote === id ? ' on' : '')}
+                title={id === 'auto' ? 'Use the currency chosen on each card' : 'Price all cards in ' + label + ' and hide its own 1:1 card'}>
+                {id !== 'auto' && <Cur id={id} size={16} />}{label}
+              </button>
+            ))}
+          </div>
+        </div>
         <span className="spacer" />
         {isDesktop && watchlist && (
-          <CurrencyPicker value="" placeholder="Add a currency…" onChange={addById} cmd="board-add"
-            options={opts.filter(o => !watchlist.includes(o.id))} />
+          <div className="board-add">
+            <label htmlFor="board-add">+ Add currency</label>
+            <CurrencyPicker inputId="board-add" value="" placeholder="Search currencies…" onChange={addById} cmd="board-add"
+              options={opts.filter(o => o.id !== base && !watchlist.includes(o.id))} />
+          </div>
         )}
       </div>
       {err && <div className="notice error">{err}</div>}
@@ -332,14 +370,16 @@ export default function BoardView() {
           ))}
         </div>
       )}
-      {data && rows.length === 0 && !err && <div className="empty">{isDesktop && watchlist ? 'Nothing on the board yet.' : 'No watched currencies yet — add some to the watchlist in Settings.'}</div>}
+      {fixed && watchlist?.includes(quote) && <p className="muted">{QUOTES[quote]} is the pricing currency. Its 1:1 card is hidden.</p>}
+      {unavailable && !err && <div className="notice">No {QUOTES[quote]} rate for this league yet. Choose another pricing currency.</div>}
+      {data && !unavailable && rows.length === 0 && !err && <div className="empty">{isDesktop && watchlist ? 'No other currencies to show. Add a currency above or change the pricing currency.' : 'No watched currencies yet — add some to the watchlist in Settings.'}</div>}
       {data && rows.length > 0 && (
         <motion.div className="price-grid" layout>
           <AnimatePresence mode="popLayout">
             {rows.map((r, i) => {
               const num = numFor(r)
-              return <Tile key={r.id} index={i} r={r} num={num} factor={factorFor(r, num, prices)} prices={prices} numOptions={numOptions}
-                onNum={setNum} onRemove={isDesktop && watchlist ? removeCur : null} onOpen={setOpenId} />
+              return <Tile key={r.id} index={i} r={r} num={num} factor={factorFor(r, num, prices)} prices={prices} numOptions={fixed ? [] : numOptions}
+                onNum={fixed ? null : setNum} onRemove={isDesktop && watchlist ? removeCur : null} onOpen={setOpenId} />
             })}
           </AnimatePresence>
         </motion.div>
@@ -350,7 +390,7 @@ export default function BoardView() {
           if (!openRow) return null
           const num = numFor(openRow)
           return <CardDetail key="detail" r={openRow} num={num} factor={factorFor(openRow, num, prices)} range={rangeLabel(winH)}
-            numOptions={numOptions} onNum={setNum} prices={prices} onClose={() => setOpenId(null)} />
+            numOptions={fixed ? [] : numOptions} onNum={setNum} prices={prices} onClose={() => setOpenId(null)} />
         })()}
       </AnimatePresence>
       {/* A pulse-strip Hold/Mover item expanded into the SAME detail modal as a board currency. */}

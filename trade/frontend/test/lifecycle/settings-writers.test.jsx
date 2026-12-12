@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import BoardView from '../../src/components/BoardView.jsx'
 import CautionSlider from '../../src/components/CautionSlider.jsx'
@@ -68,6 +68,20 @@ it('recovers a failed currency link on retry and shows only the success toast', 
   expect(map.mock.calls).toEqual([['meta', 'chaos'], ['meta', 'chaos']])
   expect(events.mock.calls).toEqual([[{ text: 'Linked', ok: true }]])
   expect(document.body.textContent).toBe(before)
+})
+
+it('adds a currency from the board without changing the app reference or duplicating a card', async () => {
+  useStatus.setState({ settings: { watchlist: ['divine', 'chaos'] } })
+  const write = vi.spyOn(api, 'putSettings').mockImplementation(async patch => patch)
+  render(<BoardView />)
+  await settle()
+  const input = screen.getByLabelText('+ Add currency')
+  fireEvent.focus(input)
+  expect(within(screen.getByRole('listbox')).queryByRole('option', { name: /Divine Orb/ })).toBeNull()
+  fireEvent.change(input, { target: { value: 'vaal' } })
+  fireEvent.keyDown(input, { key: 'Enter' })
+  await advance(1000)
+  expect(write.mock.calls.at(-1)).toEqual([{ watchlist: ['divine', 'chaos', 'vaal'] }])
 })
 
 it('bases a second board removal on the retained watchlist after a failed first removal', async () => {

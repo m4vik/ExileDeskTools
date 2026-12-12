@@ -157,7 +157,7 @@ describe('Economy views lifecycles (Hold, Market, Inflation, Movers)', () => {
     expect(mCells[1].textContent).toContain('Chaos Orb')
     expect(mCells[2].textContent).toBe('20.00')
     expect(mCells[2].classList.contains('num')).toBe(true)
-    expect(mCells[3].textContent).toBe('1,500')
+    expect(mCells[3].textContent).toBe((1500).toLocaleString())
     expect(mCells[3].classList.contains('num')).toBe(true)
     expect(mCells[4].textContent).toBe('2m')
     expect(mCells[4].classList.contains('num')).toBe(true)

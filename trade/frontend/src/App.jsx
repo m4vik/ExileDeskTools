@@ -203,6 +203,7 @@ export default function App() {
     setTab('Trading')
   }, [setTab])
   useEffect(() => nav.on(e => {
+    if (e.type === 'goBoard') setTab('Board')
     if (e.type === 'goTrading') goSub('Trading', e.sub || 'workspace')
     if (e.type === 'goStash') {
       setSubs(m => ({ ...m, Stash: 'stash' }))

@@ -878,7 +878,7 @@ describe('Stash → Merchant (MerchantView) lifecycle', () => {
 
     // 89 divines total (0.178 mirrors) must display in divines even when Stash pins stash_unit='mirror'.
     const summaryWealth = document.querySelector('.merchant-summary .stash-stat .wealth')
-    expect(summaryWealth?.getAttribute('title')).toBe('89 divine (8,900 exalted)')
+    expect(summaryWealth?.getAttribute('title')).toBe('89 divine (' + (8900).toLocaleString() + ' exalted)')
     expect(summaryWealth?.getAttribute('title')).not.toContain('mirror')
 
     // Divine-priced items must not carry a redundant secondary Mirror conversion line.
@@ -932,9 +932,9 @@ describe('Stash → Merchant (MerchantView) lifecycle', () => {
     const second = render(<MerchantView league="Test League" />)
     await waitFor(() => expect(screen.getByText('Mirror Tier Bow')).toBeTruthy())
     const bigSummary = document.querySelector('.merchant-summary .stash-stat .wealth')
-    expect(bigSummary?.getAttribute('title')).toMatch(/^1\.5 mirror\b/)
+    expect(bigSummary?.getAttribute('title')?.startsWith((1.5).toLocaleString() + ' mirror ')).toBe(true)
     const bigEquiv = screen.getByText('Mirror Tier Bow').closest('tr')?.querySelector('.merchant-ask-equiv .wealth')
-    expect(bigEquiv?.getAttribute('title')).toMatch(/^1\.5 mirror\b/)
+    expect(bigEquiv?.getAttribute('title')?.startsWith((1.5).toLocaleString() + ' mirror ')).toBe(true)
     second.unmount()
   })
 

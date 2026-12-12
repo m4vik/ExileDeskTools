@@ -73,6 +73,34 @@ describe('Board, CardDetail, and Cur icon lifecycles', () => {
     expect(calls.filter(c => c.path === '/api/board')).toHaveLength(1)
   })
 
+  it('quotes the board as a group, remembers the choice and restores per-card prices', async () => {
+    localStorage.setItem('board.num.v1', JSON.stringify({ divine: 'exalted' }))
+    const read = vi.fn(() => ({
+      reference: 'exalted', prices: { exalted: 1, chaos: 5, divine: 100 },
+      rows: [{ id: 'divine', mid: 100, pref_num: 'exalted', trend: [] }],
+    }))
+    installApiMock({ '/api/board': read })
+    const first = render(<BoardView />)
+    const last = () => new URL(read.mock.calls.at(-1)[0], 'https://example.test').searchParams.get('nums')
+    await waitFor(() => expect(last()).toBe('divine:exalted'))
+    fireEvent.click(screen.getByRole('button', { name: 'Chaos' }))
+    await waitFor(() => expect(last()).toBe('*:chaos'))
+    await waitFor(() => expect(document.querySelector('.price-tile .pt-num-row')?.textContent).toContain('Chaos'))
+    first.unmount()
+    render(<BoardView />)
+    expect(screen.getByRole('button', { name: 'Chaos' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Per card' }))
+    await waitFor(() => expect(last()).toBe('divine:exalted'))
+  })
+
+  it('does not present a reference rate as a missing quote', async () => {
+    localStorage.setItem('board.quote.v1', 'chaos')
+    installApiMock({ '/api/board': { reference: 'exalted', prices: { exalted: 1 }, rows: [{ id: 'divine', mid: 100 }] } })
+    render(<BoardView />)
+    await screen.findByText(/No Chaos rate/)
+    expect(document.querySelector('.price-tile')).toBeNull()
+  })
+
   it('isolates broken icon retry epochs so healthy Cur icons never remount on a sibling 404', () => {
     vi.useFakeTimers()
     const { unmount } = render(

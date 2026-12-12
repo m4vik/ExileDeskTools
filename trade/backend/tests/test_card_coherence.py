@@ -257,6 +257,24 @@ def test_a_cards_line_ends_where_its_number_is(seeded_board, window_h):
     assert checked >= 2, f"only {checked} cards carried a line"
 
 
+@pytest.mark.parametrize("quote", ["exalted", "chaos", "divine"])
+def test_board_quote_uses_the_same_market_for_history_and_rate(seeded_board, quote):
+    from app import arbitrage
+
+    watched = ["exalted", "chaos", "divine"]
+    db.kv_set("settings", {**BOARD_SETTINGS, "watchlist": watched})
+    arbitrage.invalidate_caches()
+    result = board.board(nums={"*": quote})
+    assert result["reference"] == "exalted"
+    assert {r["id"] for r in result["rows"]} == set(watched) - {quote}
+    for r in result["rows"]:
+        assert r["trend_num"] == quote
+        assert r["trend"][-1]["v"] == pytest.approx(
+            r["mid"] / result["prices"][quote], rel=0.02
+        )
+    assert {r["id"] for r in board.board()["rows"]} == {"divine", "chaos"}
+
+
 def g_priced_by(arbitrage):
     g = arbitrage.graph.cached_graph()
     g.values()

@@ -5,6 +5,7 @@ const subs = new Set()
 let pendingTrading = null   // survives the race when TradingView isn't mounted/subscribed yet
 export const nav = {
   on(fn) { subs.add(fn); return () => subs.delete(fn) },
+  goBoard() { subs.forEach(f => { try { f({ type: 'goBoard' }) } catch { ignoredError('notify board listener') } }) },
   openCurrency(id) { subs.forEach(f => { try { f({ type: 'openCurrency', id }) } catch { ignoredError('notify currency listener') } }) },
   // Ask the Trading tab to switch to a sub-view ('workspace' | 'live'). Records a pending
   // target so a freshly-mounting TradingView lands there even if it missed the event.

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
+import { nav } from '../lib/nav.js'
 import { api, fmt } from '../lib/api.js'
 import { useApi } from '../lib/hooks.js'
 import { matching } from '../lib/search.js'
@@ -33,6 +34,7 @@ export default function MarketView({ currencies }) {
 
   return (
     <div className="single">
+      <div className="board-bar"><button type="button" className="btn" onClick={() => nav.goBoard()}>Price board →</button><span className="muted">Manage currency cards and choose Exalted, Chaos or Divine pricing.</span></div>
       <div className="two-col">
         <div>
           <h2>Pair history</h2>

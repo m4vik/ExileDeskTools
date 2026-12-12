@@ -96,7 +96,11 @@ def _board(window_h: int, nums: dict[str, str]) -> dict:
     scout_hist = leaguehistory.scout_history(
         league
     )  # poe2scout daily trend, by name/slug
-    watched = [c for c in s["watchlist"] if c != R]
+    # A board-wide display quote never changes the reference used by other tools.
+    quote = nums.get("*")
+    if quote not in ("exalted", "chaos", "divine"):
+        quote = None
+    watched = [c for c in s["watchlist"] if c != (quote or R)]
     use_batch = len(watched) > 25 and digest.pair_history is _ORIG_PAIR_HISTORY
     shared = (
         digest.window_history(league, window_h + RATE_WARMUP_H) if use_batch else None
@@ -104,10 +108,16 @@ def _board(window_h: int, nums: dict[str, str]) -> dict:
     history = _priced_history(league, window_h, shared)
     rows = [
         _row(
-            g, rv, ranked, hub_ids, c, nums.get(c), window_h, scout, scout_hist, history
+            g, rv, ranked, hub_ids, c, quote or nums.get(c), window_h, scout, scout_hist, history
         )
         for c in watched
     ]
+    if quote:
+        # A current conversion cannot reconstruct the historical exchange rate.
+        # Keep the spot price, but don't label another market's change as this pair's.
+        for row in rows:
+            if row["trend_num"] != quote:
+                row.update(trend=[], change_pct=None)
     rows.sort(key=lambda r: (r["mid"] is None, -(r["mid"] or 0)))  # most valuable first
     # One price table: every number on a card is a ratio of two of these, so nothing on a card
     # can contradict anything else on it (a cranium once read 16.77 div and 4,620 ex at once).
@@ -115,7 +125,7 @@ def _board(window_h: int, nums: dict[str, str]) -> dict:
         "reference": R,
         "league": league,
         "rows": rows,
-        "prices": _prices(g, rv, rows),
+        "prices": _prices(g, rv, rows, extra=[quote] if quote else []),
         "session": session.status().get("connected", False),
     }
 
@@ -316,6 +326,12 @@ def _series(g, c: str, n: str, window_h: int, history, seen=()) -> list[dict]:
         ]
     if n == g.s["reference"]:
         return _to_ref(g, c, window_h, history, seen)
+    if c == g.s["reference"]:
+        return [
+            {"hour": h["hour"], "rate": 1.0 / h["rate"]}
+            for h in _to_ref(g, n, window_h, history, seen)
+            if h["rate"]
+        ]
     to_ref_c = _to_ref(g, c, window_h, history, seen)
     to_ref_n = _to_ref(g, n, window_h, history, seen)
     if len(to_ref_c) < 2 or len(to_ref_n) < 2:

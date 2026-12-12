@@ -929,7 +929,7 @@ async def inflation_marketcap():
 
 
 def _parse_nums(nums: str | None) -> dict[str, str]:
-    """`nums=omen-of-light:exalted,divine:chaos` → the client's per-card "priced in" picks."""
+    """`nums=omen-of-light:exalted,divine:chaos` → per-card picks. Use *:chaos for a board-wide quote."""
     out = {}
     for part in (nums or "").split(","):
         c, _, n = part.partition(":")
