@@ -119,6 +119,12 @@ export const PERMANENT_BONUSES: PermanentBonus[] = [
   {id: 'a3-blackjaw', act: 'Act 3', zone: 'Jiquani’s Machinarium', bossOrNpc: 'Blackjaw, the Remnant', reward: '+10% Fire Resistance', category: 'resist'},
   {id: 'a3-well', act: 'Act 3', zone: 'Aggorat / Utzaal', bossOrNpc: 'Sacrificial Heart & Well of Souls', reward: '+2 Weapon Set Skill Points + rune/soul core exchange', category: 'rune_well'},
   {id: 'a4-runes', act: 'Act 4', zone: 'Kingsmarch islands', bossOrNpc: 'Rune Rewards / Island trials', reward: '+2 Weapon Set Skill Points + runes and resistances', category: 'rune_well'},
+  {id: 'a5-well', act: 'Act 5', zone: "The Cisterns", bossOrNpc: 'Elwynian · Mysterious Vial', reward: '5% increased Maximum Life', category: 'life_attr'},
+  {id: 'a5-veronica', act: 'Act 5', zone: "The Grand Arena", bossOrNpc: 'Thrax → Cedrus → Elwynian', reward: '+2 Weapon Set Skill Points', category: 'points'},
+  {id: 'a5-skull', act: 'Act 5', zone: "Blighted Crypt", bossOrNpc: 'Blighted Revulsion · Gemcrust Skull', reward: '+40 Spirit', category: 'spirit'},
+  {id: 'a5-armando', act: 'Act 5', zone: "Den of Pleasure", bossOrNpc: 'Armando · check book', reward: '+2 Weapon Set Skill Points', category: 'points'},
+  {id: 'a6-oriana', act: 'Act 6', zone: "Oriana's Dream", bossOrNpc: 'Oriana · pickup unverified', reward: '+2 Weapon Set Skill Points', category: 'points'},
+  {id: 'a6-beast', act: 'Act 6', zone: "Nexus of Nightmare", bossOrNpc: 'The Beast · pickup unverified', reward: '+2 Weapon Set Skill Points', category: 'points'},
 ];
 
 export const ENDGAME_REGEX_PRESETS: RegexPreset[] = [

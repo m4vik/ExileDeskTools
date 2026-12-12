@@ -7,17 +7,17 @@
   "patch": "1.0.0",
   "routes": [
     {
-      "name": "Acts 5–6 · authoring template",
+      "name": "Act 5 · Opening example",
       "steps": [
         {
-          "name": "Act 5 · Manual template",
-          "zone": "",
-          "hint": "Replace with a confirmed destination or split manually after Act 5."
+          "name": "Act 5 · The Hideaway",
+          "zone": "The Hideaway",
+          "hint": "Free Cedrus and defeat Odyg."
         },
         {
-          "name": "Act 6 · Manual template",
-          "zone": "",
-          "hint": "Replace with a confirmed destination or split manually after Act 6."
+          "name": "Act 5 · Slums",
+          "zone": "Slums of Theopolis",
+          "hint": "Speak to Cedrus and the Hooded One."
         }
       ]
     }

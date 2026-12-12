@@ -704,9 +704,9 @@ export const EXAMPLE_GENERIC: GenericZonePatch[] = [
 ];
 
 /** A small pack that shows every part: generic additions and one build. For prompts and the MCP server. */
-const EXAMPLE_ROUTES: PackRoute[] = [{name: 'Acts 5–6 · authoring template', steps: [
-  {name: 'Act 5 · Manual template', zone: '', hint: 'Replace with a confirmed destination or split manually after Act 5.'},
-  {name: 'Act 6 · Manual template', zone: '', hint: 'Replace with a confirmed destination or split manually after Act 6.'},
+const EXAMPLE_ROUTES: PackRoute[] = [{name: 'Act 5 · Opening example', steps: [
+  {name: 'Act 5 · The Hideaway', zone: 'The Hideaway', hint: 'Free Cedrus and defeat Odyg.'},
+  {name: 'Act 5 · Slums', zone: 'Slums of Theopolis', hint: 'Speak to Cedrus and the Hooded One.'},
 ]}];
 
 export function examplePack(patch = '1.0.0') {

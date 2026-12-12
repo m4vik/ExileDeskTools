@@ -1,6 +1,24 @@
 import type {Step} from './native';
 
-// Manual milestones until Client.txt zone names and the quest sequence are confirmed.
+import generic from '../shared/guideData/genericRoute.json' with {type: 'json'};
+import type {ZoneGuide} from '../shared/guide/schema.ts';
+
+// Only story zones carry a next destination. Side trips and the three parallel
+// rescues are tracked by zone hints without imposing a split order.
+const zones: ZoneGuide[] = generic.acts.filter(a => a.id === 'act5' || a.id === 'act6').flatMap(a => a.zones as ZoneGuide[]);
+function storyStep(act: number, zone: string, lines: string[]): Step {
+  const hint = lines.join(' ').replace(/[[[^|]+|([^]]+)]]/g, '$1');
+  return {name: 'Act ' + act + ' · ' + zone, zone, hint,
+    mini: lines.find(line => !line.startsWith('(Optional)'))?.replace(/[[[^|]+|([^]]+)]]/g, '$1')};
+}
+const story = zones.flatMap(z => z.next ? [storyStep(z.areaId === 'G5_16' || z.areaId?.startsWith('G6_') ? 6 : 5, z.next, z.steps)] : []);
+export const actFiveRoute: Step[] = [
+  storyStep(5, 'Oriath Harbour', ['After Tavakai, speak to the Hooded One and travel to Oriath Harbour.']),
+  ...story.filter(s => s.name.startsWith('Act 5')),
+];
+export const actSixRoute = story.filter(s => s.name.startsWith('Act 6'));
+
+// Exact legacy snapshots for migration of untouched presets only.
 export const emptyLateActTemplate = (act: 5 | 6): Step[] => [{
   name: `Act ${act} · Manual template`,
   zone: '',

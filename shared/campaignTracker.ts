@@ -30,6 +30,7 @@ const TOWN_IDS = new Set([
   'g2_town',
   'g3_town',
   'g4_town',
+  'g5_town', 'g6_town', 'g_endgame_town',
   'p1_town',
   'p2_town',
   'p3_town',
@@ -192,6 +193,8 @@ export function detectStepAct(step: CampaignStep, fallback: ActId = 'act1'): Act
     if (upper.startsWith('G2_')) return 'act2';
     if (upper.startsWith('G3_')) return 'act3';
     if (upper.startsWith('G4_')) return 'act4';
+    if (upper.startsWith('G5_') || upper.startsWith('CONQUERORS_')) return 'act5';
+    if (upper.startsWith('G6_') || upper === 'G_ENDGAME_TOWN') return 'act6';
     if (upper.startsWith('P1_') || upper.startsWith('P2_') || upper.startsWith('P3_')) return 'interlude';
   }
   const combined = `${step.name} ${step.hint}`.toLowerCase();

@@ -123,7 +123,7 @@ If a reward or destination for 1.0 lacks a source, omit it. Never fabricate Clie
 
 ## Two layers
 - generic: campaign hints for EVERY build (what to do in a zone, rewards, how to read the map). The app
-  ships the Acts 1–4 guide and empty Act 5/6 sections. Packs can add or replace hints in any act.
+  ships the full Acts 1–6 guide. Packs can add or replace hints in any act.
 - builds: what changes because of the build (gems, supports, gear, breakpoints, vendor regex, boss tactics).
   A build NEVER repeats generic route steps ("kill the boss, take the waypoint"): the generic layer shows them.
 
@@ -134,7 +134,7 @@ If a reward or destination for 1.0 lacks a source, omit it. Never fabricate Clie
   "name": "Human readable name",
   "author": "…", "version": "1", "patch": "1.0.0", "updated": "YYYY-MM-DD", "source": "https://…",
   "description": "one line",
-  "routes": [{"name": "My Act 5", "steps": [{"name": "Act 5 · Manual template", "zone": "", "hint": "Split manually."}]}],
+  "routes": [{"name": "My Act 5", "steps": [{"name": "Act 5 · The Hideaway", "zone": "The Hideaway", "hint": "Free Cedrus and defeat Odyg."}]}],
   "generic": { "zones": [ ZonePatch, … ] },   // optional
   "builds": [ Build, … ],                      // optional
   "entities": { "kind:slug": Entity, … }       // optional, tooltips for [[kind:slug]] markup
@@ -170,7 +170,7 @@ Build ("${BUILD_FORMAT}"; "format" may be left out inside a pack):
                         "targets": {"act1": [["Main skill", "Support 1", "Support 2"]]},
                         "swaps": {"act1": ["what moves where", "what to look for on the weapon"]}}}
 }
-Campaign acts: act1 through act6. Acts 5 and 6 are empty templates until sourced.
+Campaign acts: act1 through act6. Use the supplied zone order. Keep optional detours and parallel Act 6 rescues out of mandatory splits.
 Ignore retired Interlude quests; never move them to these acts just because a level or name is similar.
 
 ## Rules

@@ -82,6 +82,11 @@ export function locateVisit(route: GenericRoute | null | undefined, zone: string
 
 /** The next route entry after a location (crosses act boundaries). */
 export function nextZone(route: GenericRoute, at: ZoneLocation): ZoneLocation | undefined {
+  // In Oriath and the dreams, list order includes detours that aren't the next story stop.
+  if (at.act.id === 'act5' || at.act.id === 'act6') {
+    const destination = at.zone.next || (['G6_2', 'G6_3', 'G6_4'].includes(at.zone.areaId ?? '') ? 'G6_1' : '');
+    return destination ? locateZone(route, destination) : undefined;
+  }
   const act = route.acts[at.actIndex];
   if (at.zoneIndex + 1 < act.zones.length) return {act, zone: act.zones[at.zoneIndex + 1], actIndex: at.actIndex, zoneIndex: at.zoneIndex + 1};
   for (let a = at.actIndex + 1; a < route.acts.length; a++) {

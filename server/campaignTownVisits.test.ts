@@ -124,7 +124,7 @@ const leadsTo = (index: number, zone: string) => ahead(index).slice(0, 2).some(l
   // A town visit can include a short detour written into its own steps (Act 2: Halani Gates and back).
   flat[index].zone.steps.some(step => step.toLowerCase().includes(zone.replace(/^The /, '').toLowerCase()));
 
-// Every town stop of the app's campaign route, acts 1–4 (Acts 5–6 are manual templates until 1.0 data lands).
+// Every town stop of the app's campaign route, acts 1–6 (Acts 5–6 are manual templates until 1.0 data lands).
 // `came` is the zone the player returns from; the picked visit must sit right after it and lead to `next`.
 const TOWN_STOPS: Array<{act: string; town: string; came: string; next: string}> = [
   {act: 'act1', town: 'Clearfell Encampment', came: 'The Riverbank', next: 'Clearfell'},
@@ -149,6 +149,8 @@ const TOWN_STOPS: Array<{act: string; town: string; came: string; next: string}>
   {act: 'act4', town: 'Kingsmarch', came: 'Trial of the Ancestors', next: 'Kedge Bay'},
   {act: 'act4', town: 'Kingsmarch', came: "Journey's End", next: 'Arastas'},
   {act: 'act4', town: 'Kingsmarch', came: 'The Excavation', next: 'Ngakanu'},
+  {act: 'act5', town: 'The Hideaway', came: 'Oriath Harbour', next: 'Slums of Theopolis'},
+  {act: 'act6', town: 'All That Remains', came: 'Square of the Saviour', next: 'Corrupted Expanse'},
 ];
 
 test('the app route visits towns exactly at the stops the table lists (acts 1–4)', () => {

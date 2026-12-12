@@ -3,12 +3,12 @@ import {actOneRoute} from './actOneRoute.ts';
 import {actTwoRoute} from './actTwoRoute.ts';
 import {actThreeRoute} from './actThreeRoute.ts';
 import {actFourRoute} from './actFourRoute.ts';
-import {actFiveTemplate, actSixTemplate, emptyLateActTemplate} from './actFiveSixRoute.ts';
+import {actFiveRoute, actSixRoute, actFiveTemplate, actSixTemplate, emptyLateActTemplate} from './actFiveSixRoute.ts';
 import {interludeRoute} from './interludeRoute.ts';
 
-export const DEFAULT_CAMPAIGN_BUILD = 'Campaign · 1.0 · Acts 5–6 templates';
+export const DEFAULT_CAMPAIGN_BUILD = 'Campaign · 1.0 · Acts 1–6';
 const earlyActs = [...actOneRoute, ...actTwoRoute, ...actThreeRoute, ...actFourRoute];
-export const FULL_CAMPAIGN_STEPS = [...earlyActs, ...actFiveTemplate, ...actSixTemplate];
+export const FULL_CAMPAIGN_STEPS = [...earlyActs, ...actFiveRoute, ...actSixRoute];
 
 type Draft = {build: string; steps: Step[]};
 
@@ -59,8 +59,9 @@ export function campaignDraft(saved: Draft | null): Draft {
   if (!isCampaignDraft(saved)) return {build: DEFAULT_CAMPAIGN_BUILD, steps: FULL_CAMPAIGN_STEPS};
   const emptyAct5 = emptyLateActTemplate(5);
   const emptyAct6 = emptyLateActTemplate(6);
-  if (saved.build === DEFAULT_CAMPAIGN_BUILD &&
-      (originalPreset(saved.steps, FULL_CAMPAIGN_STEPS) || originalPreset(saved.steps, [...earlyActs, ...emptyAct5, ...emptyAct6]))) {
+  if ((saved.build === DEFAULT_CAMPAIGN_BUILD || saved.build === 'Campaign · 1.0 · Acts 5–6 templates') &&
+      (originalPreset(saved.steps, FULL_CAMPAIGN_STEPS) || originalPreset(saved.steps, [...earlyActs, ...actFiveTemplate, ...actSixTemplate])
+        || originalPreset(saved.steps, [...earlyActs, ...emptyAct5, ...emptyAct6]))) {
     return {build: DEFAULT_CAMPAIGN_BUILD, steps: FULL_CAMPAIGN_STEPS};
   }
   if (saved.build === 'Act 1 · full route' && originalPreset(saved.steps, actOneRoute)) {
@@ -69,17 +70,17 @@ export function campaignDraft(saved: Draft | null): Draft {
   if (saved.build === 'Act 4 · Kingsmarch → Tavakai · 0.5.5' && originalPreset(saved.steps, actFourRoute)) {
     return {build: saved.build, steps: actFourRoute};
   }
-  if (saved.build === 'Act 5 · 1.0 template' && originalPreset(saved.steps, emptyAct5)) {
-    return {build: saved.build, steps: actFiveTemplate};
+  if (saved.build === 'Act 5 · 1.0 template' && (originalPreset(saved.steps, emptyAct5) || originalPreset(saved.steps, actFiveTemplate))) {
+    return {build: 'Act 5 · 1.0', steps: actFiveRoute};
   }
-  if (saved.build === 'Act 6 · 1.0 template' && originalPreset(saved.steps, emptyAct6)) {
-    return {build: saved.build, steps: actSixTemplate};
+  if (saved.build === 'Act 6 · 1.0 template' && (originalPreset(saved.steps, emptyAct6) || originalPreset(saved.steps, actSixTemplate))) {
+    return {build: 'Act 6 · 1.0', steps: actSixRoute};
   }
   if (saved.build === 'Campaign to Atlas · 0.5.5' && originalPreset(saved.steps, [...earlyActs, ...interludeRoute])) {
     return {build: DEFAULT_CAMPAIGN_BUILD, steps: FULL_CAMPAIGN_STEPS};
   }
   if (saved.build === 'Interludes · Tavakai → Atlas · 0.5.5' && originalPreset(saved.steps, interludeRoute)) {
-    return {build: 'Act 5 · 1.0 template', steps: actFiveTemplate};
+    return {build: 'Act 5 · 1.0', steps: actFiveRoute};
   }
   return saved;
 }

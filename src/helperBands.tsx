@@ -26,7 +26,7 @@ import {
   isEndgameZone, isHideoutZone, recordMapZone, resolveBandMode, stageProgress,
   type BandMode, type MapSession,
 } from '../shared/endgameProgression';
-import {buildActNotes, buildVendorChecksFor, flattenRoute, locateVisit, locateZone, nextZone, zoneHints, type ZoneLocation} from '../shared/guide/resolve';
+import {matchesEntry, buildActNotes, buildVendorChecksFor, flattenRoute, locateVisit, locateZone, nextZone, zoneHints, type ZoneLocation} from '../shared/guide/resolve';
 import {stepHere} from '../shared/guide/position';
 import type {Hint} from '../shared/guide/schema';
 import {campaignHintTagger} from '../shared/guide/campaignHintTags';
@@ -235,7 +235,9 @@ function useCampaignView(data: BandData) {
   const step = onStep ? steps[position!.stepIndex] : undefined;
   const stepNext = onStep ? steps[position!.stepIndex + 1] : undefined;
   const zone = isManualActTemplate(step) ? '' : observed;
-  const act: ActId = (onStep && position!.act) || actOfZone(zone);
+  const observedAct = actOfZone(zone);
+  const lateZone = observedAct === 'act5' || observedAct === 'act6';
+  const act: ActId = lateZone ? observedAct : (onStep && position!.act) || observedAct;
 
   return useMemo(() => {
     const route = guide?.route ?? null;
@@ -247,12 +249,12 @@ function useCampaignView(data: BandData) {
     const following = route && location ? nextZone(route, location) : undefined;
     // The saved cursor's step only describes where the player is while they are on the route; off it (a hideout,
     // a town the route doesn't visit) its instruction and next zone belong to some other place.
-    const onTrack = onStep && !position!.offRoute;
+    const onTrack = onStep && !position!.offRoute && (!lateZone || !!location && matchesEntry(location.zone, position!.here));
     const nextName = (onTrack ? step?.zone : undefined) || following?.zone.zone;
     const instruction = onTrack && step ? splitCampaignHint(step.hint).instruction : '';
     const fallback = [...(instruction ? [instruction] : []), ...guideLines(zone, act, nextName)];
     const build = guideState.settings.showBuildLayer ? guideState.active : null;
-    const buildZone = onStep && !position!.offRoute && position!.here ? position!.here : zone;
+    const buildZone = onTrack && position!.here ? position!.here : zone;
     const hints = zoneHints({zone, buildZone, level, route, build, act, fallbackGeneric: fallback, location});
     // With a route entry, the Exile-UI lines still add useful tips (they were the fallback otherwise).
     if (location) for (const line of guideLines(zone, act, nextName)) hints.push({layer: 'generic', kind: 'note', text: line});
@@ -572,7 +574,8 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
   const parts = entry ? splitSteps(entry.steps) : null;
   // The active build's gems on this zone's gem rewards ("Skill Gem Lv1 → Contagion"), when the build layer is on.
   const gemCuts = entry && parts && view.settings.showBuildLayer ? linkGemRewards(entry.zone, parts.todo, view.build?.gemPlan) : undefined;
-  const nextName = view.following?.zone.zone || view.nextName;
+  const nextName = view.location?.act.id === 'act5' || view.location?.act.id === 'act6'
+    ? view.following?.zone.zone : view.following?.zone.zone || view.nextName;
   const sideItems: FitItem[] = entry ? [
     ...(entry.cues ?? []).map((cue, i) => ({key: 'cue' + i, className: 'gs-row', node: <VisualCue cue={cue}/>})),
     ...tricksAt(entry.zone).map(trick => ({key: 'skip' + trick.title, className: 'gs-row', drop: 1, node: <span className="gs gs-tip gs-skip" title={trick.how}>
@@ -624,7 +627,7 @@ function LevelingRow({data, view}: {data: BandData; view: CampaignView}) {
               <span>{b.reward}</span><small>{b.bossOrNpc} · {b.zone}</small>
             </button>
           </li>;
-        })}</ul> : <p>{act === 'act5' || act === 'act6' ? 'Act reward locations await verification.' : 'No permanent rewards in this part.'}</p>}
+        })}</ul> : <p>{'No permanent rewards in this part.'}</p>}
       </Card>
 
       <Card kicker={vendorNow ? 'Vendor · now' : inTown || !zone ? 'Vendor' : 'Vendor · next town'} tone={vendorNow ? 'now' : undefined}

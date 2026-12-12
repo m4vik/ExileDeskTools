@@ -64,12 +64,12 @@ test('advice names missing priorities, sourceless targets, out-of-act levels and
 });
 
 test('character levels map to acts from the route area levels', () => {
-  assert.deepEqual(actLevelSpans(route).slice(0, 5), [
+  assert.deepEqual(actLevelSpans(route), [
     {act: 'act1', from: 1, to: 15}, {act: 'act2', from: 16, to: 31}, {act: 'act3', from: 32, to: 45},
-    {act: 'act4', from: 46, to: 53}, {act: 'act5', from: 54},
+    {act: 'act4', from: 46, to: 53}, {act: 'act5', from: 54, to: 60}, {act: 'act6', from: 61, to: 65},
   ]);
-  assert.deepEqual([13, 20, 35, 50, 65].map(level => actForLevel(route, level)), ['act1', 'act2', 'act3', 'act4', 'act5']);
-  assert.match(campaignGemSourcesText(route), /Character level → act .*act1 1–15, act2 16–31, act3 32–45, act4 46–53, act5 54+/);
+  assert.deepEqual([13, 20, 35, 50, 60, 61, 65].map(level => actForLevel(route, level)), ['act1', 'act2', 'act3', 'act4', 'act5', 'act6', 'act6']);
+  assert.match(campaignGemSourcesText(route), /Character level → act .*act1 1–15, act2 16–31, act3 32–45, act4 46–53, act5 54–60, act6 61–65/);
 });
 
 test('advice names acts skipped between covered ones and levels after the act', () => {

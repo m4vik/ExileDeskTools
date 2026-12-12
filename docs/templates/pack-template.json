@@ -8,17 +8,17 @@
   "description": "Delete what you do not change. Generic zones use \"mode\": \"replace\"; switch to \"add\" to keep the built-in lines and add yours.",
   "routes": [
     {
-      "name": "Acts 5–6 · authoring template",
+      "name": "Act 5 · Opening example",
       "steps": [
         {
-          "name": "Act 5 · Manual template",
-          "zone": "",
-          "hint": "Replace with a confirmed destination or split manually after Act 5."
+          "name": "Act 5 · The Hideaway",
+          "zone": "The Hideaway",
+          "hint": "Free Cedrus and defeat Odyg."
         },
         {
-          "name": "Act 6 · Manual template",
-          "zone": "",
-          "hint": "Replace with a confirmed destination or split manually after Act 6."
+          "name": "Act 5 · Slums",
+          "zone": "Slums of Theopolis",
+          "hint": "Speak to Cedrus and the Hooded One."
         }
       ]
     }
@@ -1569,29 +1569,39 @@
         "act": "act5",
         "zone": "Oriath Harbour",
         "areaId": "G5_1",
+        "areaLevel": 54,
+        "next": "The Hideaway",
         "mode": "replace",
         "steps": [
+          "Speak to the Hooded One and head inland to the walls.",
+          "Free Cedrus and speak to him.",
           "Kill [[boss:odyg-the-watch-sergeant|Odyg, the Watch Sergeant]].",
-          "Reach The Hideaway."
+          "Enter The Hideaway."
         ]
       },
       {
         "act": "act5",
         "zone": "The Hideaway",
         "areaId": "G5_town",
+        "areaLevel": 60,
         "town": true,
+        "next": "Slums of Theopolis",
         "mode": "replace",
         "steps": [
-          "Speak to [[npc:elwynian|Elwynian]] about Restoring the Supply.",
-          "Turn in Dear Veronica when ready {Book of Specialisation}."
+          "Follow Cedrus. Speak to him and the Hooded One before leaving for Slums of Theopolis.",
+          "(Optional) Ask [[npc:elwynian|Elwynian]] about the well. Return after clearing the waterwheel and drink the {Mysterious Vial}.",
+          "(Optional) With Veronica, speak to Cedrus then Elwynian. Use the {Book of Specialisation}.",
+          "(Optional) After consuming the Gemcrust Skull, collect a {Level 14 Uncut Skill Gem} from Elwynian.",
+          "(Optional) Pinned Down lists {Boots · item level 44}. Start location unverified.",
+          "(Optional) League mechanic. Talk to Varric for A Call to Arms and Eternal Servants."
         ],
         "rewards": [
           {
-            "kind": "weapon-set",
-            "text": "Book of Specialisation",
-            "permanent": true,
+            "kind": "other",
+            "text": "Boots · item level 44",
+            "quest": "Pinned Down",
             "scope": "optional",
-            "quest": "Dear Veronica",
+            "permanent": false,
             "source": "https://poe2db.tw/us/Act_5"
           }
         ]
@@ -1600,275 +1610,459 @@
         "act": "act5",
         "zone": "Slums of Theopolis",
         "areaId": "G5_2",
+        "areaLevel": 54,
+        "next": "The Cisterns",
         "mode": "replace",
         "steps": [
-          "Follow The Siege of Oriath toward the Cisterns."
+          "Find the entrance to The Cisterns.",
+          "(Optional) Fight Ursea, Matron of the Slumborn if nearby."
         ]
       },
       {
         "act": "act5",
         "zone": "The Cisterns",
         "areaId": "G5_3_1",
+        "areaLevel": 55,
+        "next": "Plaza of Patrons",
         "mode": "replace",
         "steps": [
-          "(Optional) For Restoring the Supply, clear the nests by the waterwheel and return to Elwynian {Mysterious Vial}."
+          "(Optional) Destroy the roach nests blocking the waterwheel. Return to Elwynian for the {Mysterious Vial · 5% increased Maximum Life}.",
+          "Kill the Vermin Lord and exit to Plaza of Patrons."
+        ],
+        "rewards": [
+          {
+            "kind": "life",
+            "text": "5% increased Maximum Life",
+            "quest": "Restoring the Supply",
+            "scope": "optional",
+            "permanent": true,
+            "source": "https://poe2db.tw/us/Restoring_the_Supply"
+          }
         ]
       },
       {
         "act": "act5",
         "zone": "Plaza of Patrons",
         "areaId": "G5_5",
+        "areaLevel": 55,
+        "next": "Eternal Pantheon",
         "mode": "replace",
         "steps": [
-          "(Optional) Look for the entrance to The Grand Arena for Dear Veronica."
+          "(Optional) Activate the waypoint. Summon Cedrus and speak to him about Dear Veronica. Enter The Grand Arena for {+2 Weapon Set Passive Skill Points}.",
+          "Take the exit to Eternal Pantheon."
         ]
       },
       {
         "act": "act5",
         "zone": "The Grand Arena",
         "areaId": "G5_6",
+        "areaLevel": 56,
         "mode": "replace",
         "steps": [
-          "(Optional) Kill [[boss:thrax-cyclops-of-trarthus|Thrax, Cyclops of Trarthus]] and recover Veronica {Book of Specialisation}."
+          "(Optional) Kill [[boss:thrax-cyclops-of-trarthus|Thrax, Cyclops of Trarthus]] and pick up Veronica.",
+          "(Optional) Return to The Hideaway. Speak to Cedrus then Elwynian and use the {Book of Specialisation}. Collect the vial if ready.",
+          "(Optional) Waypoint back to Plaza of Patrons for Eternal Pantheon."
+        ],
+        "rewards": [
+          {
+            "kind": "weapon-set",
+            "text": "+2 Weapon Set Passive Skill Points",
+            "quest": "Dear Veronica",
+            "scope": "optional",
+            "permanent": true,
+            "source": "https://poe2db.tw/us/Dear_Veronica"
+          }
         ]
       },
       {
         "act": "act5",
         "zone": "Eternal Pantheon",
         "areaId": "G5_7",
+        "areaLevel": 56,
+        "next": "The Hallowed Tombs",
         "mode": "replace",
         "steps": [
-          "Kill Phanos, Last Disciple of Auria if the main quest leads you to the Pantheon."
+          "Find the Temple of Innocence. Summon Cedrus and the Hooded One.",
+          "Follow them, speak to Innocence and enter The Hallowed Tombs."
         ]
       },
       {
         "act": "act5",
         "zone": "The Hallowed Tombs",
         "areaId": "G5_8_1",
+        "areaLevel": 56,
+        "next": "Gardens of Cecilia",
         "mode": "replace",
         "steps": [
-          "Follow the story quest through the tombs."
-        ]
-      },
-      {
-        "act": "act5",
-        "zone": "Gardens of Cecilia",
-        "areaId": "G5_9",
-        "mode": "replace",
-        "steps": [
-          "Continue through the gardens toward the estates.",
-          "(Optional) Check the quest marker for Anatolia, the Dawn Artist."
-        ]
-      },
-      {
-        "act": "act5",
-        "zone": "Fallen Estates",
-        "areaId": "G5_10",
-        "mode": "replace",
-        "steps": [
-          "Optional: Look for the entrance to the Den of Pleasure for Pleasure and Pain."
-        ]
-      },
-      {
-        "act": "act5",
-        "zone": "Estate of the High Templar",
-        "areaId": "G5_11",
-        "mode": "replace",
-        "steps": [
-          "Follow the story through the estate."
-        ]
-      },
-      {
-        "act": "act5",
-        "zone": "Den of Pleasure",
-        "areaId": "G5_4",
-        "mode": "replace",
-        "steps": [
-          "Optional: Defeat Armando, the Showman and collect the Pleasure and Pain reward."
-        ],
-        "rewards": [
-          {
-            "kind": "other",
-            "text": "5 × Rogue’s Marker",
-            "quest": "Pleasure and Pain",
-            "scope": "optional",
-            "source": "https://poe2db.tw/us/Pleasure_and_Pain"
-          }
+          "(Optional) Enter Blighted Crypt for {+40 Maximum Spirit}. Return here afterwards.",
+          "(Optional) League mechanic. Check the blood basin for Blood Beneath the Tombs and defeat Sanguar.",
+          "Continue to Gardens of Cecilia."
         ]
       },
       {
         "act": "act5",
         "zone": "Blighted Crypt",
         "areaId": "G5_8_2",
+        "areaLevel": 58,
         "mode": "replace",
         "steps": [
-          "(Optional) Summon [[npc:elwynian|Elwynian]] and destroy the Heart of the Blight for The Blighted {Skill Gem Lv14}.",
-          "Tip: Check for Gemcrust Skull {+40 Spirit}. The drop source is provisional."
+          "(Optional) Summon [[npc:elwynian|Elwynian]]. Clear the waves and destroy the Heart of the Blight.",
+          "(Optional) Defeat the Blighted Revulsion. Pick up and consume the {Gemcrust Skull · +40 Maximum Spirit}.",
+          "(Optional) Claim the {Level 14 Uncut Skill Gem} from Elwynian in The Hideaway. Return to The Hallowed Tombs."
+        ],
+        "rewards": [
+          {
+            "kind": "spirit",
+            "text": "+40 Maximum Spirit",
+            "quest": "The Blighted",
+            "scope": "optional",
+            "permanent": true,
+            "source": "https://poe2db.tw/us/The_Blighted"
+          },
+          {
+            "kind": "other",
+            "text": "Uncut Skill Gem Lv14",
+            "quest": "The Blighted",
+            "scope": "optional",
+            "permanent": false,
+            "source": "https://poe2db.tw/us/The_Blighted"
+          }
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "Gardens of Cecilia",
+        "areaId": "G5_9",
+        "areaLevel": 57,
+        "next": "Fallen Estates",
+        "mode": "replace",
+        "steps": [
+          "Cross the gardens to Fallen Estates."
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "Fallen Estates",
+        "areaId": "G5_10",
+        "areaLevel": 57,
+        "next": "Estate of the High Templar",
+        "mode": "replace",
+        "steps": [
+          "Reach the gate. Summon Cedrus and Elwynian, then speak to Cedrus.",
+          "(Optional) Detour to Den of Pleasure for a {Book of Specialisation}. Another entrance is in The Undercroft.",
+          "Enter Estate of the High Templar."
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "Den of Pleasure",
+        "areaId": "G5_4",
+        "areaLevel": 59,
+        "mode": "replace",
+        "steps": [
+          "(Optional) Defeat Armando, the Showman. Check for and use the {Book of Specialisation}.",
+          "(Optional) Return through the entrance you used to Fallen Estates or The Undercroft."
+        ],
+        "rewards": [
+          {
+            "kind": "weapon-set",
+            "text": "+2 Weapon Set Passive Skill Points · check drop",
+            "quest": "Pleasure and Pain",
+            "scope": "optional",
+            "permanent": true,
+            "source": "https://poe2db.tw/us/Pleasure_and_Pain"
+          },
+          {
+            "kind": "other",
+            "text": "5 × Rogue’s Marker · listed quest reward",
+            "quest": "Pleasure and Pain",
+            "scope": "optional",
+            "permanent": false,
+            "source": "https://poe2db.tw/us/Pleasure_and_Pain"
+          }
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "Estate of the High Templar",
+        "areaId": "G5_11",
+        "areaLevel": 58,
+        "next": "The Undercroft",
+        "mode": "replace",
+        "steps": [
+          "Speak to Elwynian. Collect all four busts. Meet Elwynian in the dining room and place the busts on the plinths.",
+          "Kill Siro, the Tortured Beast and enter The Undercroft."
         ]
       },
       {
         "act": "act5",
         "zone": "The Undercroft",
         "areaId": "G5_12",
+        "areaLevel": 58,
+        "next": "Cradle of the Nine",
         "mode": "replace",
         "steps": [
-          "(Optional) Check the quest log for The Rat Eater or the path to the Den of Pleasure."
+          "(Optional) If you missed Armando, enter Den of Pleasure here.",
+          "(Optional) For The Rat Eater speak to the Deranged Man and follow the clues in the crypt, den and cisterns.",
+          "Find the passage to Cradle of the Nine."
         ]
       },
       {
         "act": "act5",
         "zone": "Cradle of the Nine",
         "areaId": "G5_13",
+        "areaLevel": 59,
+        "next": "The Procession Hall",
         "mode": "replace",
         "steps": [
-          "Follow the Twilight Order storyline."
+          "Summon Cedrus and speak to him. Watch the Choosing Ceremony.",
+          "Meet Essie at the sarcophagus. Defeat Paulius, Protector of the Nine.",
+          "Inspect the Ancient Sarcophagus and speak to Innocence. Watch the transfer, then talk to the Hooded One and Innocence.",
+          "Enter The Procession Hall."
         ]
       },
       {
         "act": "act5",
         "zone": "The Procession Hall",
         "areaId": "G5_14",
+        "areaLevel": 59,
+        "next": "Noble Terraces",
         "mode": "replace",
         "steps": [
-          "Kill [[boss:nero-pontifex-of-utopia|Nero, Pontifex of Utopia]] when the story leads to his arena."
+          "Defeat [[boss:nero-pontifex-of-utopia|Nero, Pontifex of Utopia]].",
+          "Exit to Noble Terraces."
         ]
       },
       {
         "act": "act5",
         "zone": "Noble Terraces",
         "areaId": "G5_15",
+        "areaLevel": 60,
+        "next": "Square of the Saviour",
         "mode": "replace",
         "steps": [
-          "Follow the main quest toward the Square of the Saviour."
+          "Reach the Sea Gate and listen to Lumerius.",
+          "Kill Magnus, Gavel of the Saviour. Open the gate to Square of the Saviour."
         ]
       },
       {
         "act": "act5",
         "zone": "Square of the Saviour",
         "areaId": "G5_16",
+        "areaLevel": 60,
+        "next": "All That Remains",
         "mode": "replace",
         "steps": [
-          "Follow the story to [[boss:lumerius-the-saviour|Lumerius, the Saviour]]."
+          "Speak to the Hooded One. Reach the Beast and defeat [[boss:lumerius-the-saviour|Lumerius, the Saviour]].",
+          "Watch Oriana and the Beast. Continue to All That Remains."
         ]
       },
       {
         "act": "act5",
         "zone": "Enslavement Quarry",
         "areaId": "Conquerors_QuarryCamp",
+        "areaLevel": 55,
         "mode": "replace",
         "steps": [
-          "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
-        ]
-      },
-      {
-        "act": "act5",
-        "zone": "Garrisoned Estate",
-        "areaId": "Conquerors_EstateSiege",
-        "mode": "replace",
-        "steps": [
-          "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+          "(Optional) League mechanic · A Call to Arms. Gather supplies and prepare your troops.",
+          "(Optional) Defeat Valen, Dread Carnifex. Use the {Quarry Key} to open the Treasury. Return to Varric in The Hideaway for Twilight Watchtower."
+        ],
+        "rewards": [
+          {
+            "kind": "other",
+            "text": "Quarry Key → Treasury",
+            "quest": "A Call to Arms",
+            "scope": "league",
+            "permanent": false,
+            "source": "https://poe2db.tw/us/A_Call_to_Arms"
+          }
         ]
       },
       {
         "act": "act5",
         "zone": "Twilight Watchtower",
         "areaId": "Conquerors_Lighthouse",
+        "areaLevel": 60,
         "mode": "replace",
         "steps": [
-          "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+          "(Optional) League mechanic · A Call to Arms. Gather supplies and prepare your troops.",
+          "(Optional) Defeat Pruvius the Unbroken. Use the {Watchtower Key} to open the Treasury."
+        ],
+        "rewards": [
+          {
+            "kind": "other",
+            "text": "Watchtower Key → Treasury",
+            "quest": "A Call to Arms",
+            "scope": "league",
+            "permanent": false,
+            "source": "https://poe2db.tw/us/A_Call_to_Arms"
+          }
+        ]
+      },
+      {
+        "act": "act5",
+        "zone": "Garrisoned Estate",
+        "areaId": "Conquerors_EstateSiege",
+        "areaLevel": 58,
+        "mode": "replace",
+        "steps": [
+          "(Optional) League mechanic · Eternal Servants. Gather supplies and prepare your troops.",
+          "(Optional) Defeat Tirox, Gemling Commander. Use the {Estate Key} to open the Treasury. Return to Varric in The Hideaway for Heretical Temple."
+        ],
+        "rewards": [
+          {
+            "kind": "other",
+            "text": "Estate Key → Treasury",
+            "quest": "Eternal Servants",
+            "scope": "league",
+            "permanent": false,
+            "source": "https://poe2db.tw/us/Eternal_Servants"
+          }
         ]
       },
       {
         "act": "act5",
         "zone": "Heretical Temple",
         "areaId": "Conquerors_Temples",
+        "areaLevel": 60,
         "mode": "replace",
         "steps": [
-          "(Optional) League mechanic. Check the Conquerors of Wraeclast objective before entering."
+          "(Optional) League mechanic · Eternal Servants. Gather supplies and prepare your troops.",
+          "(Optional) Defeat Kyros, the Ruptured. Use the {Temple Key} to open the Treasury."
+        ],
+        "rewards": [
+          {
+            "kind": "other",
+            "text": "Temple Key → Treasury",
+            "quest": "Eternal Servants",
+            "scope": "league",
+            "permanent": false,
+            "source": "https://poe2db.tw/us/Eternal_Servants"
+          }
         ]
       },
       {
         "act": "act6",
         "zone": "All That Remains",
         "areaId": "G6_town",
+        "areaLevel": 64,
         "town": true,
+        "next": "Corrupted Expanse",
         "mode": "replace",
         "steps": [
-          "Follow The Edge of Oblivion into the Corrupted Expanse."
+          "Talk to the Hooded One and travel to Corrupted Expanse."
         ]
       },
       {
         "act": "act6",
         "zone": "Corrupted Expanse",
         "areaId": "G6_1",
+        "areaLevel": 61,
+        "next": "Oriana's Dream",
         "mode": "replace",
         "steps": [
-          "Check the entrances to the dreams. Complete the three rescue quests before continuing the main story."
+          "Speak to the Hooded One. Rescue Asala, Doryani and Tavakai from their dreams. Return here after each rescue.",
+          "After all three, speak to the Hooded One and enter Oriana’s Dream."
         ]
       },
       {
         "act": "act6",
         "zone": "Asala's Dream",
         "areaId": "G6_2",
+        "areaLevel": 61,
         "mode": "replace",
         "steps": [
+          "Talk to the Hooded One inside the dream.",
           "Kill [[boss:asala-the-divine-sekhema|Asala, the Divine Sekhema]].",
-          "Open the cocoon and speak to Asala."
+          "Open the cocoon and speak to Asala. Return to Corrupted Expanse."
         ]
       },
       {
         "act": "act6",
         "zone": "Doryani's Dream",
         "areaId": "G6_3",
+        "areaLevel": 61,
         "mode": "replace",
         "steps": [
+          "Talk to the Hooded One inside the dream.",
           "Kill [[boss:doryani-the-prodigium|Doryani, the Prodigium]].",
-          "Open the cocoon and speak to Doryani."
+          "Open the cocoon and speak to Doryani. Return to Corrupted Expanse."
         ]
       },
       {
         "act": "act6",
         "zone": "Tavakai's Dream",
         "areaId": "G6_4",
+        "areaLevel": 61,
         "mode": "replace",
         "steps": [
+          "Talk to the Hooded One inside the dream.",
           "Kill [[boss:tavakai-the-ngakuramakoi|Tavakai, the Ngakuramakoi]].",
-          "Open the cocoon and speak to Tavakai."
+          "Open the cocoon and speak to Tavakai. Return to Corrupted Expanse."
         ]
       },
       {
         "act": "act6",
         "zone": "Oriana's Dream",
         "areaId": "G6_5",
+        "areaLevel": 63,
+        "next": "Domain of the Beast",
         "mode": "replace",
         "steps": [
+          "Find Oriana. Speak to her and listen to her.",
           "Kill [[boss:oriana-the-fractured|Oriana, the Fractured]].",
-          "Tip: Check for {Book of Specialisation}. The item is listed in the Act 6 files."
+          "Check for a {Book of Specialisation · pickup unverified}. Enter Domain of the Beast."
+        ],
+        "rewards": [
+          {
+            "kind": "weapon-set",
+            "text": "+2 Weapon Set Passive Skill Points · pickup unverified",
+            "quest": "The Edge of Oblivion",
+            "scope": "story",
+            "permanent": true,
+            "source": "https://poe2db.tw/us/Book_of_Specialisation"
+          }
         ]
       },
       {
         "act": "act6",
         "zone": "Domain of the Beast",
         "areaId": "G6_6_1",
+        "areaLevel": 64,
+        "next": "Nexus of Nightmare",
         "mode": "replace",
         "steps": [
-          "Follow The Edge of Oblivion to the Nexus of Nightmare."
+          "Follow The Edge of Oblivion through the domain to Nexus of Nightmare."
         ]
       },
       {
         "act": "act6",
         "zone": "Nexus of Nightmare",
         "areaId": "G6_6_2",
+        "areaLevel": 64,
+        "next": "The Ziggurat Refuge",
         "mode": "replace",
         "steps": [
           "Kill [[boss:the-beast|The Beast]].",
-          "Tip: Check for {Book of Specialisation}. The item is listed in the Act 6 files."
+          "Check for a {Book of Specialisation · pickup unverified}. Watch the Hooded One and speak to [[npc:doryani|Doryani]].",
+          "Use the world map to travel to The Ziggurat Refuge."
+        ],
+        "rewards": [
+          {
+            "kind": "weapon-set",
+            "text": "+2 Weapon Set Passive Skill Points · pickup unverified",
+            "quest": "The Edge of Oblivion",
+            "scope": "story",
+            "permanent": true,
+            "source": "https://poe2db.tw/us/Book_of_Specialisation"
+          }
         ]
       },
       {
         "act": "act6",
         "zone": "The Ziggurat Refuge",
         "areaId": "G_Endgame_Town",
+        "areaLevel": 65,
         "town": true,
         "mode": "replace",
         "steps": [

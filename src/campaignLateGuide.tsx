@@ -5,19 +5,13 @@ import {CampaignArt, CampaignStepArt} from './campaignPageArt';
 import {RewardChips, type GuideMode} from './campaignRewardHint';
 import {HintText} from './hintText';
 
-const DB = 'https://poe2db.tw/us/';
-const rewards: readonly CampaignReward[] = [
-  {zone: 'The Hideaway', kind: 'weapon-set', pick: 'core', reward: '+2 Weapon Set Passive Skill Points', task: 'Turn in Dear Veronica for a Book of Specialisation.', source: DB + 'QuestRewards'},
-  {zone: 'The Cisterns', kind: 'life', pick: 'core', reward: '5% increased Maximum Life', task: 'Finish Restoring the Supply and drink the Mysterious Vial.', source: DB + 'Quest'},
-  {zone: 'Den of Pleasure', kind: 'item', pick: 'skip', reward: '5 × Rogue’s Marker', task: 'Defeat Armando, the Showman for Pleasure and Pain.', source: DB + 'Pleasure_and_Pain'},
-  {zone: 'Blighted Crypt', kind: 'gem', pick: 'skip', reward: 'Uncut Skill Gem Lv14', task: 'Complete The Blighted.', source: DB + 'QuestRewards'},
-  {zone: 'Blighted Crypt', kind: 'spirit', pick: 'useful', reward: '+40 Maximum Spirit · Provisional', task: 'Gemcrust Skull. The item effect is listed in the game data; check the drop source in-game.', source: DB + 'Gemcrust_Skull'},
-  {zone: "Oriana's Dream", kind: 'weapon-set', pick: 'useful', reward: '+2 Weapon Set Passive Skill Points · Provisional', task: 'Book of Specialisation associated with Oriana in the Act 6 files.', source: DB + 'Book_of_Specialisation'},
-  {zone: 'Nexus of Nightmare', kind: 'weapon-set', pick: 'useful', reward: '+2 Weapon Set Passive Skill Points · Provisional', task: 'Book of Specialisation associated with The Beast in the Act 6 files.', source: DB + 'Book_of_Specialisation'},
-];
-
 export function lateActRewards({guide}: LateActProgress): CampaignReward[] {
-  return rewards.filter(item => guide.zones.some(zone => zoneMatches(zone.zone, item.zone)));
+  return guide.zones.flatMap(zone => (zone.rewards ?? []).map((r): CampaignReward => ({
+    zone: zone.zone,
+    kind: r.scope === 'league' ? 'league' : r.kind === 'other' ? (/Skill Gem/.test(r.text) ? 'gem' : 'item')
+      : r.kind === 'skill' ? 'passive' : r.kind === 'charm' ? 'item' : r.kind,
+    pick: r.permanent ? 'core' : 'skip', reward: r.text, task: r.quest ?? r.text, source: r.source,
+  })));
 }
 
 export function LateCampaignGuide({progress, mode, toggled, onToggle, formatTime}: {
@@ -46,7 +40,7 @@ export function LateCampaignGuide({progress, mode, toggled, onToggle, formatTime
           <div role="cell">
             <button type="button" className="loc-toggle" aria-expanded={open} onClick={() => onToggle(key)}>
               <CampaignArt name={zone.town ? 'town' : zone.waypoint ? 'waypoint' : 'in-out2'}/>
-              <b>{zoneName}</b>
+              <b>{zoneName}</b>{zone.areaLevel && !zone.town && <small>Lv {zone.areaLevel}</small>}
               <small>{current ? 'Here now' : visited ? 'Visited' : 'Upcoming'}</small>
               {durationMs !== null && <small className="mono">{formatTime(durationMs)}</small>}
               <span aria-hidden="true">{open ? '▾' : '▸'}</span>

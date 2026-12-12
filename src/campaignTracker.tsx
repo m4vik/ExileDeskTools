@@ -15,7 +15,7 @@ import {
   type ActId,
   type ActSummary,
 } from '../shared/campaignTracker';
-import {actFiveTemplate, actSixTemplate} from './actFiveSixRoute';
+import {actFiveRoute, actSixRoute} from './actFiveSixRoute';
 import {actFourRoute} from './actFourRoute';
 import {actOneRoute, displayZone} from './actOneRoute';
 import {actThreeRoute} from './actThreeRoute';
@@ -66,7 +66,7 @@ const ROUTE_PRESETS: Array<{
   {
     id: 'full',
     label: 'Full campaign',
-    subtitle: 'Acts 1–6 · Manual splits for Acts 5–6',
+    subtitle: 'Acts 1–6 · Story splits',
     build: DEFAULT_CAMPAIGN_BUILD,
     icon: 'waystone',
     steps: FULL_CAMPAIGN_STEPS,
@@ -104,12 +104,12 @@ const ROUTE_PRESETS: Array<{
     steps: actFourRoute,
   },
   {
-    id: 'act5', label: 'Act 5', subtitle: 'Quest rewards · Manual split',
-    build: 'Act 5 · 1.0 template', icon: 'divine', steps: actFiveTemplate,
+    id: 'act5', label: 'Act 5', subtitle: 'Oriath Harbour → Square of the Saviour',
+    build: 'Act 5 · 1.0', icon: 'divine', steps: actFiveRoute,
   },
   {
-    id: 'act6', label: 'Act 6', subtitle: 'Quest rewards · Manual split',
-    build: 'Act 6 · 1.0 template', icon: 'chaos', steps: actSixTemplate,
+    id: 'act6', label: 'Act 6', subtitle: 'All That Remains → The Ziggurat Refuge',
+    build: 'Act 6 · 1.0', icon: 'chaos', steps: actSixRoute,
   },
   {
     id: 'drill',
@@ -282,8 +282,8 @@ export function CampaignTracker({
   const actProgress = (id: ActId) => {
     const act = visibleActs.find(item => item.id === id);
     const late = lateGuideByAct.get(id);
-    const total = late?.rows.length ?? act?.totalSteps ?? 0;
-    const count = late?.visited ?? act?.completedSteps ?? 0;
+    const total = act?.totalSteps ?? late?.rows.length ?? 0;
+    const count = act?.completedSteps ?? late?.visited ?? 0;
     return {act, late, total, count, status: late?.current ? 'active' : act?.status ?? 'upcoming',
       label: act?.shortLabel ?? late?.guide.name, percent: total ? Math.round(count / total * 100) + '%' : '0%'};
   };
@@ -405,7 +405,7 @@ export function CampaignTracker({
           {actTabs.map(id => {
             const {act, late, total, count, status, label, percent} = actProgress(id);
             return <span key={id} style={{flexGrow: total}} data-status={status}
-              title={late ? label + ' · ' + count + '/' + total + ' zones visited' : act?.label}>
+              title={late ? label + ' · ' + count + '/' + total + ' route stops' : act?.label}>
               <i style={{width: percent}}/><small>{label}</small>
             </span>;
           })}
@@ -471,7 +471,7 @@ export function CampaignTracker({
         <div className="act-detail-head">
           <div>
             <h2>{shownAct === 'all' ? 'Whole route' : acts.find(a => a.id === shownAct)?.label ?? lateGuide?.guide.name ?? 'Route'}</h2>
-            <small>{lateGuide ? 'Zone visits tracked from Client.txt · Act splits remain manual' : comparison ? `Comparing: ${comparison.label.toLowerCase()} · ${short(comparison.run.elapsed)}` : 'Step times record automatically'}</small>
+            <small>{lateGuide ? 'Client.txt · Story progress and individual zone visits' : comparison ? `Comparing: ${comparison.label.toLowerCase()} · ${short(comparison.run.elapsed)}` : 'Step times record automatically'}</small>
           </div>
           <div className="act-detail-controls">
             <div className="ctl-group">

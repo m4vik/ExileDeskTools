@@ -18,10 +18,10 @@ pub fn is_town(zone:&str)->bool{
  let names=aliases();
  zone.split('|').map(str::trim).filter(|t|!t.is_empty()).any(|token|{
   matches!(token.to_ascii_lowercase().as_str(),
-   "g1_town"|"g2_town"|"g3_town"|"g4_town"|"p1_town"|"p2_town"|"p3_town")
+   "g1_town"|"g2_town"|"g3_town"|"g4_town"|"g5_town"|"g6_town"|"g_endgame_town"|"p1_town"|"p2_town"|"p3_town")
   || names.iter().any(|(id,name)|{
    let low=id.to_ascii_lowercase();
-   matches!(low.as_str(),"g1_town"|"g2_town"|"g3_town"|"g4_town"|"p1_town"|"p2_town"|"p3_town")
+   matches!(low.as_str(),"g1_town"|"g2_town"|"g3_town"|"g4_town"|"g5_town"|"g6_town"|"g_endgame_town"|"p1_town"|"p2_town"|"p3_town")
     && name.eq_ignore_ascii_case(token)
   })
  })
@@ -81,7 +81,7 @@ fn zone_id(zone:&str)->Option<String>{
 fn starts_in_act_one(zone:&str,text:&str)->bool{
  if let Some(id)=zone_id(zone){
   let id=id.to_ascii_uppercase();
-  if ["G1_","G2_","G3_","G4_","P1_","P2_","P3_"].iter().any(|p|id.starts_with(p)){return id.starts_with("G1_");}
+  if ["G1_","G2_","G3_","G4_","G5_","G6_","P1_","P2_","P3_"].iter().any(|p|id.starts_with(p)){return id.starts_with("G1_");}
  }
  let text=text.to_lowercase();
  let act56=["акт5","акт 5","акт6","акт 6","act5","act 5","act6","act 6"].iter().any(|k|text.contains(k));
@@ -136,6 +136,8 @@ mod tests{
  fn auto_advances_across_boss_milestone_without_skipping_on_town_portal(){
   let route=["Clearfell Encampment","Clearfell","Freythorn","Ogham Farmlands","","Vastiri Outskirts"];
   assert!(is_town("G1_town"));
+  assert!(is_town("The Hideaway") && is_town("G6_town") && is_town("The Ziggurat Refuge"));
+  assert!(matches("The Hallowed Tombs","G5_8_1") && matches("Oriana\x27s Dream","G6_5"));
   assert_eq!(resolve_advance(&route,4,"G2_1"),Some(5));
   assert_eq!(resolve_advance(&route,2,"Ogham Farmlands"),Some(3));
   assert_eq!(resolve_advance(&route,1,"G1_town"),None);
